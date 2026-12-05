@@ -24,10 +24,6 @@ on:
   watch:
     types: [started]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 env:
   UPSTREAM_REPO: neutron42-jp/github-mobile-maxxing
   UPSTREAM_BRANCH: main
@@ -141,22 +137,15 @@ jobs:
         run: |
           set -euo pipefail
           # Release tags must match vMAJOR.MINOR.PATCH (scripts/validate-release-tag.sh).
-          LATEST=$(git tag -l 'v*' --sort=-v:refname \
+          # The patch number is the commit count of the merged main, so the tag is
+          # deterministic: re-running on the same history reuses the same tag and
+          # the build workflow skips publishing an already existing release.
+          LATEST=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
-          if [ -z "$LATEST" ]; then
-            MAJOR=1
-            MINOR=0
-            PATCH=0
-          else
-            IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
-          fi
+          MAJOR_MINOR="$(printf '%s' "$LATEST" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
+          MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
 
-          # Never reuse an existing tag: bump the patch number until it is free.
-          while git ls-remote --tags origin "refs/tags/v${MAJOR}.${MINOR}.${PATCH}" | grep -q .; do
-            PATCH=$((PATCH + 1))
-          done
-
-          TAG="v${MAJOR}.${MINOR}.${PATCH}"
+          TAG="v${MAJOR_MINOR}.$(git rev-list --count HEAD)"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "computed release tag: ${TAG}"
 
