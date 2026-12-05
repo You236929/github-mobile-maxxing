@@ -183,7 +183,7 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          COMMIT_COUNT="$(git rev-list --count HEAD)"
+          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
           SHORT_SHA="$(git rev-parse --short HEAD)"
           LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
@@ -377,7 +377,7 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          COMMIT_COUNT="$(git rev-list --count HEAD)"
+          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
           LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
           MAJOR_MINOR="$(printf '%s' "$LATEST_TAG" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
@@ -482,7 +482,7 @@ jobs:
               | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
             MAJOR_MINOR="$(printf '%s' "$LATEST" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
             MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
-            TAG="v${MAJOR_MINOR}.$(git rev-list --count HEAD)"
+            TAG="v${MAJOR_MINOR}.$(git rev-list --count "${GITHUB_SHA}")"
             echo "computed tag: $TAG"
           fi
           echo "tag=${TAG#v}" >> "$GITHUB_OUTPUT"
