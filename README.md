@@ -23,6 +23,8 @@ A fast, custom **GitHub client** built with **Kotlin Multiplatform (KMP)** and *
 - **Material 3 Expressive (MD3E) & Typography**:
   - `MaterialExpressiveTheme` + `MotionScheme.expressive()` + MaterialKolor `SPEC_2025` dynamic palettes + Android 12+ Wallpaper Dynamic Color.
   - Curated seed color presets, interactive **Custom Accent Color** picker (HSV pad, Hue bar, `#RRGGBB` input), and customizable **Primary + per-glyph Fallback** fonts (system fonts, generic families, and `.ttf`/`.otf`/`.ttc` import; Android & Linux Desktop).
+- **Localization**:
+  - UI in English, Japanese, Simplified Chinese (`zh-Hans`), and Traditional Chinese (`zh-Hant`), switchable instantly in Settings; translations live in `core/ui/i18n/strings.csv` (see [`core/ui/i18n/README.md`](core/ui/i18n/README.md)).
 
 ## Downloads
 - **Stable Releases**: Signed Android APK (`github-mobile-maxxing-release.apk`) and Linux `x86_64` AppImage (`github-mobile-maxxing-x86_64.AppImage`) on the [Releases](https://github.com/neutron42-jp/github-mobile-maxxing/releases) page.

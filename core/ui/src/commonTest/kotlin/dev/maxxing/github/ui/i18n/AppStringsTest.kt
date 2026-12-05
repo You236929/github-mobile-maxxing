@@ -35,6 +35,8 @@ class AppStringsTest {
     fun stringsForReturnsExpectedTable() {
         assertSame(EnglishStrings, stringsFor(AppLanguage.DEFAULT))
         assertSame(JapaneseStrings, stringsFor(AppLanguage.JAPANESE))
+        assertSame(SimplifiedChineseStrings, stringsFor(AppLanguage.SIMPLIFIED_CHINESE))
+        assertSame(TraditionalChineseStrings, stringsFor(AppLanguage.TRADITIONAL_CHINESE))
     }
 
     @Test
@@ -60,10 +62,29 @@ class AppStringsTest {
 
     @Test
     fun languageOptionsAreAlwaysShownInTheirOwnLanguage() {
-        listOf(EnglishStrings, JapaneseStrings).forEach { strings ->
+        listOf(EnglishStrings, JapaneseStrings, SimplifiedChineseStrings, TraditionalChineseStrings).forEach { strings ->
             assertEquals("English", strings.languageOptionLabel(AppLanguage.DEFAULT))
             assertEquals("日本語", strings.languageOptionLabel(AppLanguage.JAPANESE))
+            assertEquals("简体中文", strings.languageOptionLabel(AppLanguage.SIMPLIFIED_CHINESE))
+            assertEquals("繁體中文", strings.languageOptionLabel(AppLanguage.TRADITIONAL_CHINESE))
         }
+    }
+
+    @Test
+    fun chineseLabelsAreLocalizedAndFollowTheSimplifiedAndTraditionalColumns() {
+        assertEquals("设置与外观", SimplifiedChineseStrings.settingsTitle)
+        assertEquals("設定與外觀", TraditionalChineseStrings.settingsTitle)
+        assertEquals("创建仓库", SimplifiedChineseStrings.createRepoTitle)
+        assertEquals("建立倉庫", TraditionalChineseStrings.createRepoTitle)
+        assertEquals("拉取请求", SimplifiedChineseStrings.subjectPullRequest)
+        assertEquals("拉取請求", TraditionalChineseStrings.subjectPullRequest)
+        assertEquals("已关闭 #12", SimplifiedChineseStrings.issueClosedMessage(12))
+        assertEquals("已關閉 #12", TraditionalChineseStrings.issueClosedMessage(12))
+        // Same sentence structure as English; the API values are translated, not echoed.
+        assertEquals("已合并 #5（压缩合并）", SimplifiedChineseStrings.issueMergedMessage(5, MergeMethod.SQUASH))
+        assertEquals("成功", SimplifiedChineseStrings.formatCheckRollupState("SUCCESS"))
+        assertEquals("@alice 关闭了此项", SimplifiedChineseStrings.formatTimelineLine("alice", "closed this"))
+        assertEquals("@alice 合併到了 main", TraditionalChineseStrings.formatTimelineLine("alice", "merged into main"))
     }
 
     @Test

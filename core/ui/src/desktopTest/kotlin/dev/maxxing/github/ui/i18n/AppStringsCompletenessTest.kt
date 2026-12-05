@@ -37,6 +37,31 @@ class AppStringsCompletenessTest {
         "othersInstanceUrlPlaceholder" // "https://codeberg.org" (URL placeholder)
     )
 
+    /** Keys whose Simplified or Traditional Chinese value is intentionally identical to English. */
+    private val identicalInChineseAllowlist = setOf(
+        "fork",                        // "Fork"
+        "reasonCi",                    // "CI"
+        "repoDetailTabActions",        // "Actions" (product name)
+        "repoHeadLabel",               // "Head" (git ref role)
+        "repoBaseLabel",               // "Base" (git ref role)
+        "subjectIssue",                // "Issue" (GitHub term kept in the Chinese UI)
+        "fileDefaultCreateCommitMsg",  // commit messages stay English
+        "fileDefaultUpdateCommitMsg",
+        "fileDefaultDeleteCommitMsg",
+        "fontPreviewPrimarySample",    // Latin pangram sample
+        "checkRollupLabel",            // "CI: {0}"
+        "editorMetricsLabel",          // "{0} · {1}" joins the line and character counts
+        "actorSubject",                // "{0}": actor + phrase
+        "timelineUnrecognized",        // "{0} {1}": actor + GitHub's own phrase
+        "providerGitHub",              // "GitHub" (product name)
+        "othersCodebergPreset",        // "Codeberg" (product name)
+        "othersInstanceUrlPlaceholder" // "https://codeberg.org" (URL placeholder)
+    )
+
+    private val allLocalizedStrings = listOf(
+        EnglishStrings, JapaneseStrings, SimplifiedChineseStrings, TraditionalChineseStrings
+    )
+
     private val stringSentinels = listOf("zqa1", "zqb2", "zqc3")
     private val intSentinels = listOf(7301, 7302, 7303)
     private val longSentinels = listOf(9301L, 9302L, 9303L)
@@ -91,9 +116,9 @@ class AppStringsCompletenessTest {
     }
 
     @Test
-    fun everyKeyIsNonBlankAndKeepsEveryPlaceholderInBothLanguages() {
+    fun everyKeyIsNonBlankAndKeepsEveryPlaceholderInEveryLanguage() {
         val problems = mutableListOf<String>()
-        for (strings in listOf(EnglishStrings, JapaneseStrings)) {
+        for (strings in allLocalizedStrings) {
             for (getter in keyGetters) {
                 val (text, args) = render(strings, getter)
                 val who = "${strings::class.simpleName}.${keyName(getter)}"
@@ -115,6 +140,12 @@ class AppStringsCompletenessTest {
 
     @Test
     fun japaneseValuesMatchTheGoldenFile() = assertMatchesGolden(JapaneseStrings, "japanese")
+
+    @Test
+    fun simplifiedChineseValuesMatchTheGoldenFile() = assertMatchesGolden(SimplifiedChineseStrings, "simplified")
+
+    @Test
+    fun traditionalChineseValuesMatchTheGoldenFile() = assertMatchesGolden(TraditionalChineseStrings, "traditional")
 
     private fun assertMatchesGolden(strings: AppStrings, name: String) {
         val actual = keyGetters.joinToString(separator = "\n", postfix = "\n") { getter ->
@@ -149,6 +180,52 @@ class AppStringsCompletenessTest {
             identicalInJapaneseAllowlist - identical,
             "allowlisted keys that are now translated should be removed from the allowlist"
         )
+    }
+
+    @Test
+    fun chineseValuesDifferFromEnglishUnlessAllowlisted() {
+        for (strings in listOf(SimplifiedChineseStrings, TraditionalChineseStrings)) {
+            val identical = keyGetters
+                .filter { render(strings, it).first == render(EnglishStrings, it).first }
+                .map(::keyName)
+                .toSet()
+            assertEquals(
+                emptySet(),
+                identical - identicalInChineseAllowlist,
+                "${strings::class.simpleName} value equals English (untranslated?)"
+            )
+            assertEquals(
+                emptySet(),
+                identicalInChineseAllowlist - identical,
+                "allowlisted keys that are now translated should be removed from the Chinese allowlist"
+            )
+        }
+    }
+
+    @Test
+    fun chineseTextUsesConsistentTerminology() {
+        val simplified = keyGetters.map { render(SimplifiedChineseStrings, it).first }
+        val simplifiedBanned = mapOf(
+            "登入" to "use 登录",
+            "提取要求" to "use 拉取请求",
+            "议题" to "use Issue",
+            "复刻" to "use Fork"
+        )
+        val simplifiedHits =
+            simplified.flatMap { text -> simplifiedBanned.keys.filter { text.contains(it) }.map { "$it in \"$text\" (${simplifiedBanned[it]})" } }
+        assertEquals(emptyList(), simplifiedHits)
+
+        val traditional = keyGetters.map { render(TraditionalChineseStrings, it).first }
+        val traditionalBanned = mapOf(
+            "登录" to "use 登入",
+            "拉取请求" to "use 拉取請求",
+            "设置与" to "use 設定與",
+            "默认" to "use 預設"
+        )
+        val traditionalHits = traditional.flatMap { text ->
+            traditionalBanned.keys.filter { text.contains(it) }.map { "$it in \"$text\" (${traditionalBanned[it]})" }
+        }
+        assertEquals(emptyList(), traditionalHits)
     }
 
     @Test
