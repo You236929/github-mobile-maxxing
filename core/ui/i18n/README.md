@@ -13,17 +13,19 @@ file and branch names).
 ## Format
 
 ```csv
-key,args,en,ja
+key,args,en,ja,zh-Hans,zh-Hant
 # Settings screen
-settingsTitle,,Settings & Appearance,設定と外観
-pollIntervalMinutes,Int,{0} min,{0} 分
-signInCodeCopiedManual,String;String,Code {0} copied. Open {1} in your browser.,コード {0} をコピーしました。ブラウザで {1} を開いてください。
+settingsTitle,,Settings & Appearance,設定と外観,设置与外观,設定與外觀
+pollIntervalMinutes,Int,{0} min,{0} 分,{0} 分钟,{0} 分鐘
+signInCodeCopiedManual,String;String,Code {0} copied. Open {1} in your browser.,コード {0} をコピーしました。ブラウザで {1} を開いてください。,代码 {0} 已复制。请在浏览器中打开 {1}。,程式碼 {0} 已複製。請在瀏覽器中開啟 {1}。
 ```
 
 - **key**: the property name used in code (lowerCamelCase). Keys must be unique.
 - **args**: the argument types, separated by `;` (`String`, `Int` or `Long`). Leave it empty for plain text.
-- **en, ja, …**: one column per language. `{0}`, `{1}`, … are replaced by the arguments in order. A
-  translation may reorder them, but it must use every one of them.
+- **en, ja, zh-Hans, zh-Hant, …**: one column per language. `{0}`, `{1}`, … are replaced by the arguments
+  in order. A translation may reorder them, but it must use every one of them. The language code is the
+  `code` of the `AppLanguage` entry and is also the name of its golden file; a code may carry a script
+  subtag (`zh-Hans`, `zh-Hant`, `pt-BR`).
 - A row whose key starts with `#` is a section heading and is ignored. It is still a CSV row, so quote it
   if it contains a comma or a `"`.
 - An empty cell in a language other than English falls back to the cell of the `en` column. In the
@@ -49,14 +51,15 @@ translators. Other languages show their translation.
 2. Use the key in code as `strings.<key>`. The build regenerates the properties. A key must not reuse a
    member name of `AppStrings` (such as `language` or `gistFileCount`); the compiler reports it.
 3. Run `./gradlew :core:ui:desktopTest`. `AppStringsCompletenessTest` checks that no key is blank, that
-   no placeholder is dropped, and that no Japanese text is identical to English unless the key is
-   allowlisted. It also pins every value to `src/desktopTest/resources/i18n/english-strings.golden.txt` and
-   `japanese-strings.golden.txt`. If you meant to change a text, copy `core/ui/build/<language>-strings.actual.txt`
+   no placeholder is dropped, and that no translation is identical to English unless the key is
+   allowlisted. It also pins every value to one golden file per language under
+   `src/desktopTest/resources/i18n/` (`english-`, `japanese-`, `simplified-`, `traditional-strings.golden.txt`).
+   If you meant to change a text, copy `core/ui/build/<language>-strings.actual.txt`
    over the golden file.
 
 ## Adding a language
 
-1. Add a column to `strings.csv` with the language code as its header, e.g. `ko` or `pt-BR`, and fill
+1. Add a column to `strings.csv` with the language code as its header, e.g. `ko`, `pt-BR` or `zh-Hant`, and fill
    it in. Cells you leave empty show English.
 2. Add an entry to `AppLanguage` (`core/model/.../ThemeModels.kt`) with that code. The entry name is what
    the settings store, so do not rename existing entries.

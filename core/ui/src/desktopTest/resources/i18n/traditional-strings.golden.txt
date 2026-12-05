@@ -1,0 +1,1112 @@
+languageName	繁體中文
+loading	正在載入...
+retry	重試
+tryAgain	再試一次
+cannotOpenApp	無法開啟 zqa1
+secureStorageLoadFailed	無法載入會話：安全儲存不可用zqa1。如果裝置剛剛重啟，請解鎖後重試。
+secureStorageSaveFailed	無法儲存會話：安全儲存不可用zqa1。如果裝置剛剛重啟，請解鎖後重試。
+secureStorageSignOutFailed	無法退出登入：安全儲存不可用zqa1。如果裝置剛剛重啟，請解鎖後重試。
+cancel	取消
+save	儲存
+apply	應用
+done	完成
+refresh	重新整理
+back	返回
+clear	清除
+create	建立
+creating	正在建立...
+newAction	新建
+searchAction	搜尋
+selectOption	選擇
+selectedOption	已選擇
+star	星標
+starred	已星標
+stars	星標
+follow	關注
+followingLabel	關注中
+writeMode	編輯
+previewMode	預覽
+closeEditor	關閉編輯器
+closeAction	關閉
+openInBrowser	在瀏覽器中開啟
+copyUrl	複製 URL
+share	分享
+shareEllipsis	分享...
+shareRepository	分享倉庫
+gistsAction	Gist
+privateBadge	私有
+privateRepo	私有倉庫
+publicRepo	公開倉庫
+fork	Fork
+notStarred	未加星標
+statusDraft	草稿
+statusOpen	開啟
+statusMerged	已合併
+statusClosed	已關閉
+unknownError	未知錯誤
+failedLoadDetails	載入詳情失敗
+openDetails	開啟詳情
+startingApp	正在啟動 zqa1...
+navHome	首頁
+navInbox	收件箱
+navIssues	Issue
+navRepos	倉庫
+navSettings	設定
+signInSubtitle	面向 Android 與 Linux 的快速 Material 3 Expressive GitHub 客戶端。
+signInSubtitleIos	面向 Android、iOS 與 Linux 的快速 Material 3 Expressive GitHub 客戶端。
+signInClientIdLabel	GitHub OAuth App 客戶端 ID
+signInWithGitHubButton	使用 GitHub 登入
+signInUseCustomClientId	使用自訂 OAuth 客戶端 ID
+signInHideCustomClientId	隱藏自訂 OAuth 客戶端 ID
+signInClientIdDefaultSupporting	預設為 zqa1。如需修改，請在該 OAuth App 中啟用 Device Flow。
+signInResetClientId	恢復預設值
+signInRequestingCode	正在從 GitHub 獲取裝置程式碼...
+signInEnterCode	請在 GitHub 上輸入此程式碼
+signInWaitingAuth	正在等待授權...
+signInCopyCode	複製程式碼
+signInOpenGitHub	開啟 GitHub
+signInCopiedValue	已複製 zqa1
+signInCodeCopiedOpening	程式碼 zqa1 已複製，正在開啟 GitHub...
+signInCodeCopiedManual	程式碼 zqa1 已複製。請在瀏覽器中開啟 zqb2。
+signInWelcome	歡迎，@zqa1！
+settingsTitle	設定與外觀
+githubUserFallback	GitHub 使用者
+unknownUser	未知
+signOut	退出登入
+apiRateLimit	GitHub API 速率限制
+osNotificationsTitle	GitHub 系統通知
+enableOsAlerts	啟用系統通知
+enableOsAlertsDesc	Android 通知（含“標為已讀”“完成”操作）以及 Linux notify-send 通知。
+enableOsAlertsDescIos	推送與提醒通知（含“標為已讀”“完成”操作）。
+urgentOnly	僅重要通知
+urgentOnlyDesc	僅對審查請求、提及、指派和安全警報傳送通知。
+foregroundSyncInterval	前臺同步間隔
+pollIntervalMinutes	7301 分鐘
+sendTestNotification	傳送測試通知
+testNotificationSent	測試通知已傳送
+testNotificationBlocked	通知被阻止，或 notify-send 不可用——請檢查系統權限
+testNotificationBlockedIos	通知未獲允許——請檢查 iOS 設定
+osNotificationsBlockedWarning	通知已被系統阻止，警報不會顯示。
+openNotificationSettings	開啟通知設定
+failedOpenNotificationSettings	無法開啟通知設定
+themeTitle	Material 3 Expressive 主題
+appearanceLabel	外觀模式
+appearanceSystem	跟隨系統
+appearanceLight	淺色
+appearanceDark	深色
+seedAccentLabel	Expressive 主題強調色 (SPEC_2025)
+customColorLabel	自訂
+pickCustomColorDesc	選擇自訂顏色
+customAccentColorTitle	自訂強調色
+hexColorLabel	十六進位制 (#RRGGBB)
+dynamicColorTitle	Android 桌布動態取色
+dynamicColorDesc	在 Android 12 及以上使用 Material You 系統配色，在 Linux 上使用上方的強調色。
+languageSectionTitle	語言
+languageLabel	顯示語言
+languageDesc	即時切換應用介面的顯示語言。
+linkHandlingTitle	GitHub 連結處理
+linkHandlingEnabledDesc	github.com 連結已設定為在 github-mobile-maxxing 中開啟。
+linkHandlingOfficialClaimsDesc	官方 GitHub Mobile 目前佔用了 github.com 連結。請先在其設定中關閉“開啟支援的連結”，再在此啟用 github.com。
+linkHandlingOfficialInstalledDesc	已安裝官方 GitHub Mobile。若它攔截 github.com 連結，請先解除關聯，再為此應用啟用 github.com。
+linkHandlingDefaultDesc	在“預設開啟”中啟用 github.com，網頁連結即可直接在此應用中開啟。
+unlinkGitHubMobile	解除 GitHub Mobile 關聯
+manageAppLinks	管理應用連結
+enableGitHubLinks	啟用 github.com 連結
+failedOpenGitHubMobileLinkSettings	無法開啟 GitHub Mobile 的應用連結設定
+failedOpenAppLinkSettings	無法開啟應用連結設定
+oauthConfigTitle	OAuth 客戶端配置
+oauthClientIdLabel	GitHub OAuth 客戶端 ID
+savedClientId	已儲存客戶端 ID
+settingsCategoryAppearance	外觀
+settingsCategoryNotifications	通知
+settingsCategoryGeneral	通用
+settingsCategoryAppInfo	應用資訊
+settingsSummaryDynamicColor	動態取色
+settingsSummaryNotificationsOn	開
+settingsSummaryNotificationsOff	關
+settingsSummaryNotificationsBlocked	已被系統阻止
+settingsSummaryLinksEnabled	github.com 連結已啟用
+settingsSummaryLinksOff	github.com 連結已關閉
+appInfoSubtitle	面向 Android、iOS 與 Linux 的快速 Material 3 Expressive GitHub 客戶端。
+appInfoVersionLabel	版本
+appInfoCommitLabel	提交
+appInfoBuildLabel	構建
+appInfoCopyBuildInfo	複製構建資訊
+appInfoCopiedBuildInfo	已複製構建資訊
+appInfoViewRepository	在 GitHub 上檢視
+appUpdateSectionTitle	應用更新
+appUpdateCheckButton	檢查更新
+appUpdateChecking	正在檢查更新...
+appUpdateUpToDate	已是最新版本
+appUpdateAvailableSummary	有可用更新：zqa1
+appUpdateViewAndDownload	檢視更新
+appUpdateIncludePrereleases	包含預釋出版本 (Nightly)
+appUpdateIncludePrereleasesDesc	自動接收 Nightly 構建。Nightly 版本預設啟用。
+appUpdateAutoCheckTitle	啟動時檢查更新
+appUpdateAutoCheckDesc	釋出新版本時自動通知。
+appUpdateSheetTitle	有可用更新
+appUpdateChannelNightly	Nightly 構建
+appUpdateChannelStable	穩定版
+appUpdateVersionTransition	當前 zqa1 → 新版本 zqb2
+appUpdateReleaseNotesTitle	發行說明
+appUpdateDownloadAndInstall	下載並安裝
+appUpdateDownloadInBrowser	在瀏覽器中下載
+appUpdateLater	稍後
+appUpdateDownloading	正在下載... zqa1
+appUpdatePermissionRequired	請在 Android 設定中允許從此來源安裝應用，然後繼續。
+appUpdateOpenInstallSettings	允許安裝應用
+appUpdateInstallNow	安裝更新
+appUpdateFailedCheck	檢查更新失敗
+appUpdateFailedDownload	下載更新失敗
+appUpdateFailedOpenInstaller	無法啟動軟體包安裝器
+appUpdateFailedOpenBrowser	無法在瀏覽器中開啟下載頁面
+loadingHome	正在載入 GitHub 首頁...
+failedLoadActivity	載入動態失敗
+pinnedBookmarks	固定書籤
+pinnedBookmarksShowAll	顯示全部 (7301)
+recentRepositories	最近訪問的倉庫
+activityFeed	動態
+feedTabFollowing	關注中
+feedTabMyActivity	我的動態
+noRecentActivity	暫無最近動態。
+contributionsTitle	貢獻
+contributionsInLastYear	過去一年 7301
+contributionsLess	少
+contributionsMore	多
+inboxTitle	收件箱
+inboxFilterUnread	未讀
+inboxFilterParticipating	已參與
+inboxFilterAll	全部
+reasonAll	全部原因
+reasonReviews	審查請求
+reasonMentions	提及
+reasonAssigned	指派
+reasonCi	CI
+filterNotificationsPlaceholder	按倉庫或標題篩選...
+syncingNotifications	正在同步通知...
+failedLoadNotifications	載入通知失敗
+inboxZeroTitle	收件箱已清空！
+inboxZeroUnreadHint	沒有未讀通知。已讀的會話可在“全部”中檢視，或點“重新整理”獲取新通知。
+inboxZeroFilteredHint	沒有與“zqa1”匹配的通知。
+inboxUpToDate	收件箱已是最新（0 條未讀）
+syncedUnreadCount	已同步 7301 條未讀通知
+syncedCount	已同步 7301 條通知
+markedDone	已標為完成
+doneAction	完成
+markDoneAction	標為完成
+markAllReadAction	全部標為已讀
+allNotificationsMarkedRead	所有通知已標為已讀
+selectNotificationToTriage	選擇要處理的通知
+issuesAndPrsTitle	Issue 與 PR
+fetchingIssuesAndPrs	正在獲取你的 Issue 與 PR...
+failedLoadIssuesAndPrs	載入 Issue 與 PR 失敗
+presetCreated	我建立的
+presetAssigned	指派給我的
+presetReviews	審查請求
+presetMentioned	提及我的
+stateOpen	開啟
+stateClosed	已關閉
+stateAll	全部
+selectIssueOrPr	選擇一個 Issue 或拉取請求
+exploreTitle	探索
+repositoriesTitle	倉庫
+repoTabMine	我的倉庫
+repoTabStarred	已星標
+repoTabExplore	探索
+searchInLabel	搜尋範圍
+searchKindRepos	倉庫
+searchKindIssuesPrs	Issue / PR
+searchKindCode	程式碼
+searchKindUsers	使用者
+searchReposPlaceholder	搜尋倉庫...
+searchIssuesPlaceholder	搜尋 Issue 與 PR...
+searchCodePlaceholder	搜尋程式碼（如 remember repo:foo/bar）...
+searchUsersPlaceholder	搜尋 GitHub 使用者與組織...
+trendingAll	全部語言
+loadingTrending	正在載入熱門倉庫...
+loadingResults	正在載入結果...
+noTrendingFound	未找到熱門倉庫。
+noSearchMatches	沒有與“zqb2”匹配的zqa1。
+noStarredRepos	未找到星標倉庫。
+noReposFound	未找到倉庫。
+failedLoadTrending	載入熱門倉庫失敗
+failedLoadRepos	載入倉庫失敗
+failedLoadStarredRepos	載入星標倉庫失敗
+repoSearchFailed	倉庫搜尋失敗
+issueSearchFailed	Issue 搜尋失敗
+codeSearchFailed	程式碼搜尋失敗
+userSearchFailed	使用者搜尋失敗
+createRepoTitle	建立倉庫
+repoNameLabel	倉庫名稱
+repoDescLabel	說明（可選）
+initWithReadme	用 README 初始化
+createdRepoMessage	已建立 zqa1
+failedCreateRepo	建立倉庫失敗
+loadingUser	正在載入 @zqa1...
+failedLoadProfile	載入個人資料失敗
+orgBadge	組織
+organizationsTitle	組織
+profileTabRepos	倉庫
+profileTabStarred	已星標
+profileTabActivity	動態
+profileTabFollowers	關注者
+profileTabFollowing	關注中
+noPublicRepos	暫無公開倉庫。
+noStarredReposProfile	暫無星標倉庫。
+noRecentPublicActivity	暫無公開動態。
+noFollowersYet	暫無關注者。
+notFollowingAnyoneYet	暫未關注任何人。
+followedUser	已關注 @zqa1
+unfollowedUser	已取消關注 @zqa1
+followUpdateFailed	關注狀態更新失敗
+gistsTitle	Gist
+userGistsTitle	@zqa1 的 Gist
+gistsTabMine	我的 Gist
+gistsTabStarred	已星標
+missingGistScopeNotice	當前登入令牌缺少 'gist' 權限範圍。請在設定中退出登入並重新登入，以建立、編輯、加星標或檢視私密 Gist。
+loadingGists	正在載入 Gist...
+failedLoadGists	載入 Gist 失敗
+failedLoadGistDetails	載入 Gist 詳情失敗
+noGistsFound	未找到 Gist。
+copiedGistLink	已複製 Gist 連結
+starredGist	已給 Gist 加星標
+unstarredGist	已取消 Gist 星標
+gistStarUpdateFailed	更新星標狀態失敗
+gistPublicBadge	公開
+gistSecretBadge	私密
+gistFileCountOne	7301 個檔案
+gistFileCountOther	7301 個檔案
+gistNewTitle	新建 Gist
+gistEditTitle	編輯 Gist
+gistDeleteTitle	刪除 Gist
+gistDeleteConfirm	永久刪除此 Gist（zqa1）？
+gistCreatedMessage	已建立 Gist
+gistUpdatedMessage	已更新 Gist
+gistDeletedMessage	已刪除 Gist
+gistSaveFailed	儲存 Gist 失敗
+gistDeleteFailed	刪除 Gist 失敗
+gistFilenameLabel	檔名（如 notes.md）
+gistContentsLabel	內容
+gistPublicToggle	公開 Gist
+gistPublicDesc	所有人可見
+gistSecretDesc	私密（僅限知道連結的人）
+gistEditAction	編輯 Gist
+gistDeleteAction	刪除 Gist
+deleteAction	刪除
+deletingAction	正在刪除...
+savingAction	正在儲存...
+repoDetailTabCode	程式碼
+repoDetailTabIssues	Issue
+repoDetailTabPulls	PR
+repoDetailTabActions	Actions
+repoDetailTabReleases	發行版
+repoDetailTabDiscussions	討論
+repoDetailTabSecurity	安全
+repoDetailTabInsights	統計
+repoPinnedMessage	已將 zqa1 固定到首頁
+repoUnpinnedMessage	已取消固定 zqa1
+repoPinAction	固定倉庫
+repoUnpinAction	取消固定
+repoForkedFrom	Fork 自 zqa1
+repoForkLabel	Fork 倉庫
+repoStarredMessage	已給 zqa1 加星標
+repoUnstarredMessage	已取消 zqa1 的星標
+repoWatching	訂閱中
+repoWatch	訂閱
+repoWatchingMessage	已訂閱 zqa1
+repoUnwatchedMessage	已取消訂閱 zqa1
+repoWatchUpdateFailed	訂閱狀態更新失敗
+repoForking	正在 Fork...
+repoForkedMessage	已 Fork 到 zqa1
+repoForkFailed	Fork 失敗
+repoNetwork	網路
+repoNetworkTitle	zqa1 的網路
+repoCompare	比較
+repoCompareUpstream	與上游比較
+repoCommitsButton	提交
+repoEditFile	編輯檔案
+repoDeleteFile	刪除檔案
+repoBinaryFile	二進位制檔案（9301 位元組）
+repoBranchOrTag	分支或標籤
+repoSwitchBranchOrTag	切換分支或標籤
+repoCheckingDivergence	正在檢查與 zqa1 的差異...
+repoEvenWithUpstream	與 zqa1 一致（zqb2 上沒有 Fork 獨有的提交）
+repoZeroAheadBehind	領先 0 個提交 · 比 zqa1 落後 7301 個提交（共享祖先歷史）
+repoAheadBehind	比 zqa1 領先 7301 個提交 · 落後 7302 個提交
+repoAllCommits	全部提交
+repoForkOnlyCommits	僅 Fork (7301)
+repoLoadingCommits	正在載入提交...
+repoNoCommitsFound	zqa1 沒有提交
+repoForkSortStarred	星標最多
+repoForkSortNewest	最新
+repoNoStargazers	暫無星標使用者。
+repoNoForks	暫無 Fork。
+repoNoContributors	暫無貢獻者資訊。
+repoPeopleTabStars	星標
+repoPeopleTabForks	Fork
+repoPeopleTabContributors	貢獻者
+repoUpdatedDate	更新於 zqa1
+repoNewIssueTitle	新建 Issue
+repoNewPrTitle	新建拉取請求
+repoCreatePrButton	建立 PR
+repoIssueTitleLabel	標題
+repoPrTitleLabel	PR 標題
+repoDraftPrToggle	建立為草稿 PR
+repoDescriptionMarkdown	說明 (Markdown)
+repoCreatedIssueMessage	已建立 Issue #7301
+repoCreatedPrMessage	已建立 PR #7301
+repoCreateIssueFailed	建立 Issue 失敗
+repoHeadLabel	Head
+repoBaseLabel	Base
+repoLoadingIssues	正在載入 Issue...
+repoLoadingPulls	正在載入拉取請求...
+repoRefreshIssues	重新整理 Issue
+repoRefreshPulls	重新整理拉取請求
+failedLoadDiscussions	載入討論失敗
+failedLoadDiscussion	載入討論詳情失敗
+failedLoadSecurity	載入安全概覽失敗
+failedLoadInsights	載入統計失敗
+failedLoadReleases	載入發行版失敗
+failedLoadActions	載入 Actions 執行記錄失敗
+failedLoadJobs	載入任務失敗
+failedLoadCommits	載入提交失敗
+failedLoadCommitDiff	載入提交差異失敗
+compareFailed	比較失敗
+failedLoadStargazers	載入星標使用者失敗
+failedLoadForks	載入 Fork 列表失敗
+failedLoadContributors	載入貢獻者失敗
+failedLoadDirectory	載入目錄失敗
+failedLoadFile	載入檔案失敗
+failedLoadIssues	載入 Issue 失敗
+failedLoadPulls	載入拉取請求失敗
+failedCreateRelease	建立發行版失敗
+repoMetadataNotReady	倉庫後設資料尚未就緒
+failedCreateDiscussion	建立討論失敗
+failedCreatePr	建立拉取請求失敗
+failedPostComment	發表評論失敗
+commitVerifiedBadge	已驗證
+commitVerifiedDesc	已驗證的提交
+commitFilesChangedSummary	+7301 / -7302（7303 個檔案）
+commitLoading	正在載入提交 zqa1...
+commitDetailsUnavailable	無法獲取提交詳情。
+commitParentLabel	父提交 zqa1
+compareLoading	正在比較 zqa1...zqb2...
+compareSelectRefs	請選擇兩個要比較的分支或標籤。
+compareAheadBehind	領先 7301 · 落後 7302
+compareSummaryCounts	7301 個提交 · 7302 個變更檔案
+compareCommitsHeader	提交 (7301)
+compareChangedFilesHeader	變更檔案 (7301)
+actionsAllRuns	全部
+actionsRunButton	執行
+actionsRefreshRuns	重新整理執行記錄
+actionsLoadingRuns	正在載入工作流執行記錄...
+actionsNoRuns	暫無工作流執行記錄
+actionsRunsBack	執行列表
+actionsRefreshJobs	重新整理任務
+actionsLoadingJobs	正在載入任務...
+actionsCancelRun	取消執行
+actionsRerunAll	全部重新執行
+actionsRerunFailed	重新執行失敗任務
+actionsLogsButton	日誌
+actionsViewInBrowser	在瀏覽器中檢視
+actionsLogsAfterJobFinishes	任務完成後可檢視日誌
+actionsJobsBack	任務列表
+actionsLoadingLogs	正在載入日誌...
+actionsNoLogs	此任務沒有返回日誌。
+actionsRunWorkflowTitle	執行工作流
+actionsSelectWorkflow	選擇工作流
+actionsBranchOrTagLabel	分支或標籤引用（如 zqa1）
+actionsInputsLabel	輸入引數（可選，每行 key=value）
+actionsStarting	正在啟動...
+actionsDispatchedMessage	已在 zqa1 上啟動工作流
+actionsDispatchFailed	工作流啟動失敗
+actionsRerunFailedError	重新執行失敗
+actionsCancelFailedError	取消失敗
+actionsLogsUnavailable	日誌不可用（請檢查 repo 權限範圍 / 是否已過期）
+fileUntitledName	檔案
+fileCreateTitle	建立檔案
+fileEditTitle	編輯檔案
+fileCommitting	正在提交...
+fileCommitButton	提交
+fileContentsLabel	檔案內容
+filePathLabel	路徑（如 docs/notes.md）
+fileCommitMessageLabel	提交資訊
+fileBranchLabel	分支
+fileDefaultCreateCommitMsg	Create zqa1
+fileDefaultUpdateCommitMsg	Update zqa1
+fileDefaultDeleteCommitMsg	Delete zqa1
+fileMetadataSummary	zqa1 · 分支: zqb2 · zqc3
+fileCommittedMessageWithSha	已提交 zqa1（zqb2）
+fileCommittedMessageNoSha	已提交 zqa1
+fileCommitFailed	提交檔案失敗
+fileDeleteTitle	刪除檔案
+fileDeleteConfirm	在分支 zqb2 上刪除 zqa1？這會建立一個刪除該檔案的新提交。
+fileDeletedMessageWithSha	已刪除 zqa1（zqb2）
+fileDeletedMessageNoSha	已刪除 zqa1
+fileDeleteFailed	刪除檔案失敗
+insightsLoading	正在載入倉庫統計...
+insightsHeader	動態與語言
+insightsComputingNotice	GitHub 正在生成提交與貢獻者的分析資料。請稍後再點重新整理。
+insightsLast4wCommits	近 4 周提交
+insights52wCommits	近 52 周提交
+insightsLanguages	語言
+insightsNoLanguages	此倉庫暫無語言統計。
+insightsWeeklyPulse	每週提交趨勢（16 周）
+insightsComputingPulse	GitHub 正在統計提交頻率。
+insightsNoWeeklyPulse	暫無最近每週提交活動記錄。
+insightsPulseSummary	峰值周: 7301 個提交 • 16 周合計: 7302 個提交
+insightsTopContributors	主要貢獻者
+insightsNoContributors	暫無貢獻者統計。
+insightsCommitCount	7301 個提交
+releasesCount	7301 個發行版
+releasesHeader	發行版
+releasesNew	新建發行版
+releasesLoading	正在載入發行版...
+releasesNoneTitle	尚未釋出發行版
+releasesNoneWithTags	找到 7301 個標籤。可從任意標籤建立或釋出發行版。
+releasesNoneEmpty	建立發行版以打包二進位制檔案和發行說明。
+releaseLatest	最新
+releasePrerelease	預釋出
+releaseShowNotes	顯示發行說明
+releaseHideNotes	隱藏發行說明
+releaseAssetsCount	資源 (7301)
+releaseSourceZip	原始碼 (zip)
+releaseSourceTarGz	原始碼 (tar.gz)
+releaseDownloadsCount	zqa1 次下載
+releaseDownloadArchiveDesc	下載壓縮包
+releaseCreateTitle	建立發行版
+releaseTargetBranchSubtitle	目標: zqa1
+releasePublishing	正在釋出...
+releaseSaveDraft	儲存草稿
+releasePublish	釋出
+releaseNotesLabel	發行說明 (Markdown)
+releaseTagLabel	標籤名（如 v1.2.0）
+releaseTitleLabel	發行版標題（可選）
+releaseTargetLabel	目標分支或 SHA
+releaseAutoNotes	自動生成發行說明
+releaseDraftToggle	儲存為草稿
+discussionsCount	7301 個討論
+discussionsHeader	討論
+discussionsLoading	正在載入討論...
+discussionsDisabledOrEmpty	討論功能已禁用或暫無討論
+discussionsEmpty	暫無討論
+discussionsHint	與社群發起問答、想法或公告話題。
+discussionAnswered	已解答
+discussionAnswer	最佳答案
+discussionRepliesCount	7301 條回覆
+discussionReplyAction	回覆
+discussionReplyingTo	正在回覆 @zqa1
+discussionWriteReply	寫下回復...
+discussionAddComment	新增評論...
+discussionUpvoteDesc	贊同
+discussionAuthorInCategory	@zqa1 · 分類: zqb2
+discussionNewTitle	新建討論
+discussionCategoryLabel	分類
+discussionBodyLabel	正文 (Markdown)
+securityHeader	安全與 Dependabot
+securityChecking	正在檢查安全警報...
+securityDependabotCount	Dependabot 警報 (7301)
+securityAdvisoriesCount	安全公告 (7301)
+securityAllClearTitle	沒有未處理的 Dependabot 警報或安全公告
+securityAllClearDesc	此倉庫的依賴與安全公告均無問題。
+securityAffected	受影響: zqa1
+securityFix	修復: zqa1
+issueDetailTabChat	對話
+issueDetailTabChecks	檢查
+issueDetailTabFiles	檔案
+issueLoadingNumber	正在載入 #7301...
+issueLoadingChecks	正在載入 CI 檢查結果...
+issueNoChecks	沒有 CI 檢查結果
+issueRefreshChecks	重新整理檢查
+issueRefreshChecksDesc	重新整理檢查
+issueCheckRunCountOne	7301 次檢查
+issueCheckRunCountOther	7301 次檢查
+issueReviewAction	審查
+issueReopenAction	重新開啟
+issueCloseAction	關閉
+issueMergeAction	合併
+issueConflictingAction	衝突
+issueConflictingBadge	存在衝突
+issueMergeConfirmTitle	合併 #7301？
+issueMergeFailed	合併失敗
+issueReopenConfirmTitle	重新開啟 #7301？
+issueCloseConfirmTitle	關閉 #7301？
+issueStateUpdateFailed	更新狀態失敗
+issueCommentTitle	評論 #7301
+issueCommentPost	發表
+issueCommentLabel	評論 (Markdown)
+issueCommentPosted	評論已發表
+issueCommentPostFailed	發表評論失敗
+issueSubmitReviewTitle	提交 PR 審查
+issueSubmitAction	提交
+issueReviewSummaryLabel	審查總結（批准時可選）
+issueReviewSubmitted	審查已提交（zqa1）
+issueReviewFailed	提交審查失敗
+issueDecisionLabel	結論
+labelsTitle	標籤
+selectLabelsTitle	選擇標籤
+loadingLabels	正在載入標籤...
+issueManageLabelsTitle	管理標籤
+issueNoLabels	倉庫中沒有標籤。
+issueNewLabel	新建標籤
+createLabelAction	建立標籤
+createdLabelMessage	已建立標籤 zqa1
+failedCreateLabel	建立標籤失敗
+failedLoadLabels	載入標籤失敗
+issueLabelsUpdated	標籤已更新
+failedUpdateLabels	更新標籤失敗
+issueManageAssigneesTitle	管理指派
+issueNoAssignees	沒有可指派的使用者。
+failedLoadAssignees	載入可指派使用者失敗
+issueAssigneesUpdated	指派已更新
+failedUpdateAssignees	更新指派失敗
+issueSelectMilestoneTitle	選擇里程碑
+issueNoMilestone	無里程碑
+failedLoadMilestones	載入里程碑失敗
+issueMilestoneUpdated	里程碑已更新
+issueMilestoneCleared	已清除里程碑
+failedUpdateMilestone	更新里程碑失敗
+milestoneDue	截止 zqa1
+failedLoadCiChecks	載入 CI 檢查失敗
+issueMergeBlockedPendingChecks	CI 檢查仍在執行。請等待檢查結束後再合併。
+issueMergeBlockedConflicts	此拉取請求存在合併衝突，必須先解決衝突才能合併。
+issueMergeBlockedBehind	此分支已落後於基礎分支。請先更新分支再合併。
+issueMergeBlockedReview	合併前需要透過審查批准。
+issueMergeBlockedPolicy	當前因倉庫規則或必需的狀態檢查而無法合併。
+issueCheckOpenRunInApp	開啟 CI 執行
+issueCheckOpenInBrowser	在瀏覽器中開啟
+issueCheckLoadingRun	正在載入工作流執行...
+issueCheckFailedLoadRun	載入工作流執行詳情失敗
+failedUpdateDraftState	更新草稿狀態失敗
+reactionFailed	表情回應失敗
+addReactionDesc	新增表情回應
+reactedDesc	已回應
+noFileDiffs	此拉取請求沒有檔案差異。
+filterPullFilesPlaceholder	按檔名篩選...
+noMatchingPullFiles	沒有符合篩選條件的檔案。
+reviewCommentLineTitle	審查評論: zqa1:7301
+fileCommentTitle	檔案評論: zqa1
+addedInlineDiffComment	已新增行內差異評論
+failedPostDiffComment	發表差異評論失敗
+issueEditCommentTitle	編輯評論
+commentOnIssueSubtitle	@zqa1 於 #7301
+issueCommentUpdated	評論已更新
+failedUpdateComment	更新評論失敗
+issueDeleteCommentTitle	刪除評論？
+issueDeleteCommentConfirm	確定要刪除 @zqa1 的這條評論嗎？
+issueCommentDeleted	評論已刪除
+failedDeleteComment	刪除評論失敗
+editCommentDesc	編輯評論
+deleteCommentDesc	刪除評論
+issueRequestReviewersTitle	請求審查
+issueUsernameLabel	GitHub 使用者名稱
+issueRequestAction	請求
+addReviewerDesc	新增審查者
+requestedReviewersMessage	已請求審查: zqa1
+failedRequestReviewers	請求審查失敗
+reviewersHeader	審查者:
+systemActorFallback	系統
+issueLabelsCount	標籤 (7301)
+issueAssigneesCount	指派 (7301)
+issueMilestoneFallback	里程碑
+issueReviewersCount	審查者 (7301)
+issueReadyForReview	標記為可審查
+issueConvertToDraft	轉為草稿
+issueDraftNoticeTitle	此拉取請求仍是草稿
+issueDraftNoticeBody	在標記為可審查之前無法合併。
+issueReactAction	回應
+mergeSquashLabel	壓縮合併
+mergeCommitLabel	建立合併提交
+mergeRebaseLabel	變基合併
+mergeSquashShortLabel	壓縮
+mergeCommitShortLabel	合併
+mergeRebaseShortLabel	變基
+reviewApproveLabel	批准
+reviewRequestChangesLabel	請求修改
+reviewCommentLabel	評論
+collapseDetails	收起詳情
+expandDetails	展開詳情
+nothingToPreview	暫無可預覽內容。
+monospaceCodeHint	等寬程式碼
+markdownSupportedHint	支援 Markdown
+openFullScreenDiff	開啟全屏差異
+closeDiffViewer	關閉差異檢視器
+commentOnFile	評論檔案
+diffScrollMode	橫向滾動
+diffWrapMode	自動換行
+diffPrevFile	上一個檔案
+diffNextFile	下一個檔案
+diffTapLineHint	點選任意差異行即可新增審查評論。
+diffBinaryOrLarge	二進位制檔案或差異過大，無法行內顯示。
+diffEmptyPatch	空白補丁。
+notifUpdatedAt	更新於 zqa1
+notifOpenOnGitHub	在 GitHub 上開啟
+notifLoadingDetails	正在載入 zqa1 詳情...
+notifCheckRunsTitle	檢查執行
+notifWorkflowRunsTitle	最近的工作流執行
+notifRerunningFailed	正在重新執行失敗的任務
+notifRerunningWorkflow	正在重新執行工作流
+notifCancelRequested	已請求取消
+subjectIssue	Issue
+subjectPullRequest	拉取請求
+subjectCommit	提交
+subjectRelease	發行版
+subjectDiscussion	討論
+subjectCheckSuite	CI / 檢查套件
+subjectNotification	通知
+osNotifUrgentChannelName	提及與審查請求
+osNotifUrgentChannelDesc	高優先順序的 GitHub 提及、審查請求與指派。
+osNotifActivityChannelName	倉庫動態
+osNotifActivityChannelDesc	GitHub 倉庫更新與已訂閱會話的常規通知。
+osNotifMarkReadAction	標為已讀
+osNotifBatchTitle	有 7301 條新的 GitHub 通知
+osNotifOverflowTitle	還有 7301 條 GitHub 通知
+osNotifOverflowBody	開啟收件箱檢視所有新通知。
+osNotifLockScreenBody	你有新的通知
+osNotifTestReadyTitle	zqa1 通知已就緒
+osNotifTestReadyBody	新的提及與審查請求將在此顯示，並帶有“標為已讀”“完成”操作。
+osNotifDesktopTestTitle	zqa1 測試通知
+osNotifDesktopTestBody	桌面通知已啟用並正常工作！
+fontSectionTitle	字型與排版
+primaryFontLabel	主字型
+primaryFontDesc	優先用於拉丁文字、數字和符號
+fallbackFontLabel	備用字型
+fallbackFontDesc	用於中文 / CJK 以及主字型缺失的字形
+fallbackFontRequiresAndroid10	需要 Android 10 或更高版本
+resetFontsToSystemDefault	恢復系統預設
+fontPreviewTitle	預覽
+fontPreviewPrimarySample	The quick brown fox jumps over the lazy dog 0123456789
+fontPreviewSecondarySample	敏捷的棕色狐狸躍過那隻懶狗 — GitHub 拉取請求 #42
+selectPrimaryFontTitle	選擇主字型
+selectFallbackFontTitle	選擇備用字型
+importedFontMessage	已匯入字型: zqa1
+failedImportFont	匯入字型檔案失敗
+importFontFileButton	匯入字型檔案 (.ttf / .otf / .ttc)
+searchSystemFontsPlaceholder	搜尋系統字型...
+systemDefaultLabel	系統預設
+fontGenericSans	無襯線
+fontGenericSerif	襯線
+fontGenericMonospace	等寬
+importedFontFilesHeader	已匯入的字型檔案
+genericFontFamiliesHeader	通用字型族
+loadingSystemFonts	正在載入系統字型...
+systemFontsHeader	系統字型
+noMatchingSystemFonts	沒有匹配的系統字型
+deleteImportedFontTitle	刪除已匯入的字型？
+deleteSelectedFontInUseDesc	該字型當前正在使用，刪除後將改用系統預設字型。
+failedDeleteFontFile	刪除字型檔案失敗
+deleteImportedFontDesc	刪除已匯入字型
+issueClosedMessage	已關閉 #7301
+issueReopenedMessage	已重新開啟 #7301
+prConvertedToDraftMessage	已將 PR 轉為草稿
+prMarkedReadyMessage	已將 PR 標記為可審查
+diffCommentBodyLabel	評論 (Markdown)
+editCommentBodyLabel	評論內容 (Markdown)
+discussionCategoryAll	全部
+failedLoadWorkflowRuns	載入工作流執行失敗
+failedLoadCommit	載入提交失敗
+failedLoadLogs	載入日誌失敗
+failedRerunWorkflow	重新執行工作流失敗
+failedCancelRun	取消執行失敗
+markAllReadFailed	失敗
+refreshDiscussionsDesc	重新整理討論
+refreshDiscussionDesc	重新載入討論
+backToDiscussionsDesc	返回討論列表
+discussionLoading	正在載入討論...
+cancelReplyDesc	取消回覆
+sendCommentDesc	傳送評論
+refreshSecurityDesc	重新整理安全警報
+refreshReleasesDesc	重新整理發行版
+openReleaseInBrowserDesc	在瀏覽器中開啟發行版
+downloadAssetDesc	下載資源
+repoNewFileButton	檔案
+refreshCommitsDesc	重新整理提交
+refreshCompareDesc	重新整理比較
+swapBaseHeadDesc	交換 base 與 head
+copyGistLinkDesc	複製 Gist 連結
+gistScopeErrorHint	你的令牌可能缺少 'gist' 權限範圍——請退出登入並重新登入（或新增 'gist' 權限）。
+followScopeErrorHint	你的令牌可能缺少 'user:follow' 權限範圍——請退出登入並重新登入（或新增 'user:follow' 權限）。
+authMethodDeviceFlow	OAuth 裝置流程
+authMethodPat	個人訪問令牌
+fontFileChooserTitle	選擇字型檔案 (.ttf / .otf / .ttc)
+fontFileFilterLabel	字型檔案 (*.ttf, *.otf, *.ttc)
+windowTitle	zqa1 — GitHub 客戶端
+badgeDraft	草稿
+badgeOpen	開啟
+badgeMerged	已合併
+badgeClosed	已關閉
+checkRollupLabel	CI: zqa1
+fileStatusAdded	新增
+fileStatusModified	修改
+fileStatusChanged	變更
+fileStatusRemoved	刪除
+fileStatusRenamed	重新命名
+fileStatusCopied	複製
+notificationReasonAssign	指派
+notificationReasonAuthor	作者
+notificationReasonComment	評論
+notificationReasonCiActivity	CI 活動
+notificationReasonInvitation	邀請
+notificationReasonManual	手動訂閱
+notificationReasonMention	提及
+notificationReasonReviewRequested	審查請求
+notificationReasonSecurityAlert	安全警報
+notificationReasonStateChange	狀態變更
+notificationReasonSubscribed	已訂閱
+notificationReasonTeamMention	團隊提及
+notificationReasonOther	其他
+editorLineCountOne	7301 行
+editorLineCountOther	7301 行
+editorCharCountOne	7301 字元
+editorCharCountOther	7301 字元
+editorMetricsLabel	zqa1 · zqb2
+noIssuesOrPrsTitleOpen	沒有開啟的 Issue 或 PR
+noIssuesOrPrsTitleClosed	沒有已關閉的 Issue 或 PR
+noIssuesOrPrsTitleAll	沒有 Issue 或 PR
+noIssuesOrPrsBodyOpen	沒有與“zqa1”匹配的開啟項。
+noIssuesOrPrsBodyClosed	沒有與“zqa1”匹配的已關閉項。
+noIssuesOrPrsBodyAll	沒有與“zqa1”匹配的項。
+noIssuesPresetCreated	我建立的
+noIssuesPresetAssigned	指派給我的
+noIssuesPresetReviewRequested	審查請求
+noIssuesPresetMentioned	提及我的
+repoIssuesEmptyTitleOpen	沒有開啟的 Issue
+repoIssuesEmptyTitleClosed	沒有已關閉的 Issue
+repoIssuesEmptyTitleAll	沒有 Issue
+repoIssuesEmptyBodyOpen	此倉庫中沒有開啟的 Issue。
+repoIssuesEmptyBodyClosed	此倉庫中沒有已關閉的 Issue。
+repoIssuesEmptyBodyAll	此倉庫中沒有 Issue。
+repoPullsEmptyTitleOpen	沒有開啟的拉取請求
+repoPullsEmptyTitleClosed	沒有已關閉的拉取請求
+repoPullsEmptyTitleAll	沒有拉取請求
+repoPullsEmptyBodyOpen	此倉庫中沒有開啟的拉取請求。
+repoPullsEmptyBodyClosed	此倉庫中沒有已關閉的拉取請求。
+repoPullsEmptyBodyAll	此倉庫中沒有拉取請求。
+issueMergedSquash	已合併 #7301（壓縮合併）
+issueMergedMerge	已合併 #7301（合併提交）
+issueMergedRebase	已合併 #7301（變基合併）
+mergeConfirmQuestionInto	確定要在 zqa1 上執行zqb2嗎？
+mergeConfirmQuestionIntoBase	確定要在基礎分支上執行zqa1嗎？
+confirmCloseIssue	確定要關閉此 Issue 嗎？
+confirmClosePullRequest	確定要關閉此拉取請求嗎？
+confirmReopenIssue	確定要重新開啟此 Issue 嗎？
+confirmReopenPullRequest	確定要重新開啟此拉取請求嗎？
+errorWithHttpStatus	zqa1（HTTP 7301）
+errorSignInAgainSuffix	。請重新登入。
+errorHintSuffix	。zqa1
+errorWithDetail	zqa1\n詳情: zqb2
+jobLogsErrorNetwork	日誌不可用。請檢查網路連線。
+jobLogsErrorHttp	日誌不可用（HTTP 7301）。請檢查 repo 權限範圍以及日誌是否已過期。
+dependabotNoticeForbidden	檢視 Dependabot 警報需要倉庫管理員權限或 security_events 權限。
+dependabotNoticeDisabled	此倉庫未啟用 Dependabot 漏洞警報。
+dependabotNoticeFailed	無法載入 Dependabot 警報。
+dependabotNoticeFailedHttp	無法載入 Dependabot 警報（HTTP 7301）。
+deviceFlowWaitCodeIssued	請在 GitHub 上輸入此程式碼以授權 zqa1。
+deviceFlowWaitPending	正在等待瀏覽器中的授權...
+deviceFlowWaitNetworkRetry	臨時網路錯誤，正在重試...
+deviceFlowWaitSlowDown	GitHub 要求降低請求頻率。正在每 7301 秒檢查一次...
+deviceFlowVerifying	正在登入...
+deviceFlowErrorMissingClientId	請輸入 OAuth 客戶端 ID。
+deviceFlowErrorRejected	GitHub 拒絕簽發裝置程式碼。請檢查客戶端 ID。
+deviceFlowErrorRejectedHttp	GitHub 拒絕簽發裝置程式碼（HTTP 7301）。請檢查客戶端 ID。
+deviceFlowErrorNetwork	無法連線到 GitHub。請檢查網路連線。
+deviceFlowErrorExpired	裝置程式碼已過期。請獲取新程式碼。
+deviceFlowErrorDenied	瀏覽器中的授權被拒絕。
+deviceFlowErrorTimedOut	未在時限內完成授權。請重試。
+deviceFlowErrorFailed	與 GitHub 的認證失敗。請重試。
+deviceFlowErrorDisabled	此 OAuth App 未啟用 Device Flow。請在 GitHub 的 OAuth App 設定中開啟“Enable Device Flow”（錯誤: zqa1）。
+deviceFlowErrorBadClientId	客戶端 ID 無效。請檢查輸入的客戶端 ID（錯誤: zqa1）。
+deviceFlowErrorFailedWithCode	與 GitHub 的認證失敗（錯誤: zqa1）。
+checkRollupSuccess	成功
+checkRollupFailure	失敗
+checkRollupPending	等待中
+checkRollupExpected	預期中
+checkConclusionSuccess	成功
+checkConclusionFailure	失敗
+checkConclusionTimedOut	超時
+checkConclusionCancelled	已取消
+checkConclusionSkipped	已跳過
+checkConclusionNeutral	中性
+checkConclusionActionRequired	需要操作
+checkConclusionStale	過時
+checkConclusionQueued	已排隊
+checkConclusionPending	等待中
+checkConclusionInProgress	進行中
+checkConclusionCompleted	已完成
+compareStatusAhead	領先
+compareStatusBehind	落後
+compareStatusDiverged	分叉
+compareStatusIdentical	一致
+reviewStateApproved	已批准
+reviewStateChangesRequested	請求修改
+reviewStateCommented	已評論
+reviewStateReviewRequired	需要審查
+reviewStateDismissed	已駁回
+reviewStatePending	待處理
+authorAssociationOwner	所有者
+authorAssociationMember	成員
+authorAssociationCollaborator	協作者
+authorAssociationContributor	貢獻者
+authorAssociationFirstTimeContributor	首次貢獻者
+authorAssociationFirstTimer	首次參與
+authorAssociationMannequin	佔位賬號
+reactionThumbsUp	贊
+reactionThumbsDown	踩
+reactionLaugh	大笑
+reactionHooray	慶祝
+reactionConfused	困惑
+reactionHeart	愛心
+reactionRocket	火箭
+reactionEyes	關注
+severityCritical	嚴重
+severityHigh	高
+severityMedium	中
+severityLow	低
+actorSubject	zqa1
+systemActorSubject	系統
+timelineClosed	zqa1 關閉了此項
+timelineReopened	zqa1 重新開啟了此項
+timelineMergedIntoBase	zqa1 合併到了基礎分支
+timelineMergedInto	zqa1 合併到了 zqb2
+timelineUnrecognized	zqa1 zqb2
+activityPushed	zqa1 向 zqb2 推送了 7301 個提交
+activityPrOpened	zqa1 建立了拉取請求 #7301
+activityPrOpenedNoNumber	zqa1 建立了一個拉取請求
+activityPrMerged	zqa1 合併了拉取請求 #7301
+activityPrMergedNoNumber	zqa1 合併了一個拉取請求
+activityPrClosed	zqa1 關閉了拉取請求 #7301
+activityPrClosedNoNumber	zqa1 關閉了一個拉取請求
+activityPrReopened	zqa1 重新開啟了拉取請求 #7301
+activityPrReopenedNoNumber	zqa1 重新開啟了一個拉取請求
+activityPrEdited	zqa1 編輯了拉取請求 #7301
+activityPrEditedNoNumber	zqa1 編輯了一個拉取請求
+activityPrReadyForReview	zqa1 將拉取請求 #7301 標記為可審查
+activityPrReadyForReviewNoNumber	zqa1 將一個拉取請求標記為可審查
+activityPrConvertedToDraft	zqa1 將拉取請求 #7301 轉為草稿
+activityPrConvertedToDraftNoNumber	zqa1 將一個拉取請求轉為草稿
+activityPrReviewRequested	zqa1 請求了對拉取請求 #7301 的審查
+activityPrReviewRequestedNoNumber	zqa1 請求了對一個拉取請求的審查
+activityPrAssigned	zqa1 更改了拉取請求 #7301 的指派
+activityPrAssignedNoNumber	zqa1 更改了一個拉取請求的指派
+activityPrUpdated	zqa1 更新了拉取請求 #7301
+activityPrUpdatedNoNumber	zqa1 更新了一個拉取請求
+activityIssueOpened	zqa1 建立了 Issue #7301
+activityIssueOpenedNoNumber	zqa1 建立了一個 Issue
+activityIssueClosed	zqa1 關閉了 Issue #7301
+activityIssueClosedNoNumber	zqa1 關閉了一個 Issue
+activityIssueReopened	zqa1 重新開啟了 Issue #7301
+activityIssueReopenedNoNumber	zqa1 重新開啟了一個 Issue
+activityIssueEdited	zqa1 編輯了 Issue #7301
+activityIssueEditedNoNumber	zqa1 編輯了一個 Issue
+activityIssueAssigned	zqa1 更改了 Issue #7301 的指派
+activityIssueAssignedNoNumber	zqa1 更改了一個 Issue 的指派
+activityIssueUpdated	zqa1 更新了 Issue #7301
+activityIssueUpdatedNoNumber	zqa1 更新了一個 Issue
+activityCommentedOn	zqa1 評論了 #7301
+activityCommentedOnThread	zqa1 評論了一個話題
+activityReviewApproved	zqa1 批准了拉取請求 #7301
+activityReviewApprovedNoNumber	zqa1 批准了一個拉取請求
+activityReviewChangesRequested	zqa1 對拉取請求 #7301 請求了修改
+activityReviewChangesRequestedNoNumber	zqa1 對一個拉取請求請求了修改
+activityReviewReviewed	zqa1 審查了拉取請求 #7301
+activityReviewReviewedNoNumber	zqa1 審查了一個拉取請求
+activityStarred	zqa1 為此倉庫加了星標
+activityForked	zqa1 Fork 了此倉庫
+activityMadePublic	zqa1 將此倉庫設為公開
+activityCreatedBranch	zqa1 建立了分支 zqb2
+activityCreatedBranchNoName	zqa1 建立了一個分支
+activityCreatedTag	zqa1 建立了標籤 zqb2
+activityCreatedTagNoName	zqa1 建立了一個標籤
+activityCreatedRepository	zqa1 建立了倉庫 zqb2
+activityCreatedRepositoryNoName	zqa1 建立了一個倉庫
+activityCreatedRef	zqa1 建立了引用 zqb2
+activityCreatedRefNoName	zqa1 建立了一個引用
+activityDeletedBranch	zqa1 刪除了分支 zqb2
+activityDeletedBranchNoName	zqa1 刪除了一個分支
+activityDeletedTag	zqa1 刪除了標籤 zqb2
+activityDeletedTagNoName	zqa1 刪除了一個標籤
+activityDeletedRepository	zqa1 刪除了倉庫 zqb2
+activityDeletedRepositoryNoName	zqa1 刪除了一個倉庫
+activityDeletedRef	zqa1 刪除了引用 zqb2
+activityDeletedRefNoName	zqa1 刪除了一個引用
+activityReleasePublished	zqa1 釋出了發行版 zqb2
+activityReleasePublishedNoTag	zqa1 釋出了一個發行版
+activityReleaseCreated	zqa1 建立了發行版 zqb2
+activityReleaseCreatedNoTag	zqa1 建立了一個發行版
+activityReleaseEdited	zqa1 編輯了發行版 zqb2
+activityReleaseEditedNoTag	zqa1 編輯了一個發行版
+activityReleaseDeleted	zqa1 刪除了發行版 zqb2
+activityReleaseDeletedNoTag	zqa1 刪除了一個發行版
+activityReleaseUnpublished	zqa1 取消了發行版 zqb2 的釋出
+activityReleaseUnpublishedNoTag	zqa1 取消了一個發行版的釋出
+activityReleaseUpdated	zqa1 更新了發行版 zqb2
+activityReleaseUpdatedNoTag	zqa1 更新了一個發行版
+activityPrereleased	zqa1 釋出了預釋出版 zqb2
+activityPrereleasedNoTag	zqa1 釋出了一個預釋出版
+activityMemberAdded	zqa1 將 zqb2 新增為協作者
+activityMemberAddedNoName	zqa1 新增了一位協作者
+activityMemberRemoved	zqa1 移除了協作者 zqb2
+activityMemberRemovedNoName	zqa1 移除了一位協作者
+activityMemberEdited	zqa1 更改了 zqb2 的權限
+activityMemberEditedNoName	zqa1 更改了協作者的權限
+activityCommitComment	zqa1 評論了提交
+activityWikiUpdated	zqa1 更新了 Wiki
+activityUnknown	zqa1 的動態
+activityUnknownWithDetail	zqa1 的動態（zqb2）
+repoIssuesSectionSwitchDesc	切換欄目
+repoIssuesSectionIssues	Issue
+repoIssuesSectionLabels	標籤
+repoIssuesSectionMilestones	里程碑
+repoRefreshLabels	重新整理標籤
+repoRefreshMilestones	重新整理里程碑
+repoNoMilestones	倉庫中沒有里程碑。
+labelNewTitle	新建標籤
+labelEditTitle	編輯標籤
+labelNameLabel	名稱
+labelDescriptionLabel	說明（可選）
+labelColorLabel	顏色 (Hex)
+labelUpdatedMessage	已更新標籤 zqa1
+failedUpdateLabel	更新標籤失敗
+labelDeleteTitle	刪除標籤？
+labelDeleteConfirm	刪除標籤“zqa1”？帶有此標籤的 Issue 和拉取請求將不再包含它。
+labelDeletedMessage	已刪除標籤 zqa1
+failedDeleteLabel	刪除標籤失敗
+editLabelDesc	編輯標籤
+deleteLabelDesc	刪除標籤
+milestoneNewTitle	新建里程碑
+milestoneEditTitle	編輯里程碑
+milestoneTitleLabel	標題
+milestoneDescriptionLabel	說明（可選）
+milestoneDueDateLabel	截止日期（YYYY-MM-DD，可選）
+milestoneDueDateError	請輸入 YYYY-MM-DD 格式的有效日期。
+milestoneProgressSummary	已完成 7301%（7302 / 7303 已關閉）
+milestoneCountsSummary	開啟 7301 · 已關閉 7302
+milestoneCloseAction	關閉里程碑
+milestoneReopenAction	重新開啟里程碑
+milestoneEditDesc	編輯里程碑
+milestoneDeleteDesc	刪除里程碑
+milestoneDeleteTitle	刪除里程碑？
+milestoneDeleteConfirm	刪除里程碑“zqa1”？關聯的 Issue 和拉取請求會保留原狀態，僅移除里程碑。
+milestoneCreatedMessage	已建立里程碑 zqa1
+failedCreateMilestone	建立里程碑失敗
+milestoneUpdatedMessage	已更新里程碑 zqa1
+milestoneDeletedMessage	已刪除里程碑 zqa1
+failedDeleteMilestone	刪除里程碑失敗
+editorAttachMedia	附件
+editorAttachingMedia	正在上傳...
+editorAttachFailed	無法附加檔案。請檢查連線後重試。
+editorAttachEmpty	所選檔案為空。
+editorAttachUnsupportedType	此處無法附加該型別的檔案。請使用 GitHub 網頁上傳檔案，再將生成的連結貼上到編輯器。
+editorAttachImageTooLarge	圖片需小於等於 10 MB。請選擇更小的圖片。
+editorAttachVideoTooLarge	影片需小於等於 100 MB。請選擇更小的影片。
+editorAttachWritePermission	附加檔案需要此倉庫的寫入權限以及支援附件的令牌。請使用 GitHub 網頁上傳檔案，再將連結貼上到此處。
+editorAttachCredentialUnsupported	此登入方式無法附加檔案。請使用 GitHub 網頁上傳檔案後貼上連結，或使用支援附件的令牌登入。
+editorAttachRejected	GitHub 拒絕了該附件。請使用 GitHub 網頁上傳檔案，再將連結貼上到此處。
+editorAttachUnexpectedResponse	GitHub 返回了意外的響應。未附加任何檔案。
+editorAttachRedirected	GitHub 返回了意外的重定向。未附加任何檔案。
+editorAttachAccountChanged	已登入賬號發生變更。請重新選擇檔案。
+editorAttachChooserTitle	選擇照片、影片或檔案
+editorAttachPickPhotoVideo	照片或影片
+editorAttachPickFile	瀏覽檔案
+reviewModeStartAction	審查
+reviewModeContinueAction	繼續審查
+reviewModeTitle	審查模式
+reviewModeCloseDesc	退出審查模式
+reviewModeViewedCounter	已檢視 7301/7302
+reviewModeFilesListDesc	檔案列表
+reviewModeFilesListTitle	變更檔案
+reviewModeViewedBadge	已檢視
+reviewModeDismissedBadge	有更新
+reviewModeUnviewedBadge	未檢視
+reviewModeMarkViewedAndNext	已檢視
+reviewModeUnmarkViewed	取消已檢視
+reviewModePrevFileDesc	上一個檔案
+reviewModeNextFileDesc	下一個檔案
+reviewModePendingBadge	待處理
+reviewModePendingCount	待處理 (7301)
+reviewModeDraftsButton	待處理的草稿
+reviewModeSubmitReviewButton	審查
+reviewModeAutoCollapsedGenerated	自動生成或 lock 檔案已摺疊，便於移動端審查。
+reviewModeAutoCollapsedDeleted	純刪除檔案已摺疊，便於移動端審查。
+reviewModeAutoCollapsedBinary	二進位制或大檔案無法行內顯示差異。
+reviewModeShowDiffAction	顯示差異
+reviewModeHideDiffAction	收起差異
+reviewModeLineTapHint	點選任意行即可評論或建議修改。
+reviewModeCommentMode	評論
+reviewModeSuggestionMode	修改建議
+reviewModeSuggestedCodeLabel	建議程式碼
+reviewModeSuggestionNoteLabel	說明（可選）
+reviewModeAddPendingAction	新增到待處理審查
+reviewModePostSingleAction	發表單條評論
+reviewModeSaveEditAction	更新評論
+reviewModePendingAdded	已新增到待處理審查
+reviewModePendingUpdated	已更新待處理評論
+reviewModePendingDeleted	已刪除待處理評論
+reviewModePendingDiscarded	已丟棄待處理審查
+reviewModeDiscardPendingTitle	丟棄待處理審查？
+reviewModeDiscardPendingConfirm	丟棄 7301 條待處理草稿評論？此操作無法撤銷。
+reviewModeDiscardAction	丟棄
+reviewModeEditCommentTitle	編輯待處理評論
+reviewModeDeleteCommentDesc	刪除待處理評論
+reviewModeEditCommentDesc	編輯待處理評論
+reviewModeResolvedBadge	已解決
+reviewModeOutdatedBadge	已過時
+reviewModeAllViewedTitle	已審查全部檔案（7301/7302）
+reviewModeAllViewedWithPending	可以提交審查，並附帶 7301 條待處理草稿評論。
+reviewModeAllViewedReady	可選擇審查結論，或合併此拉取請求。
+reviewModePendingCommentsHeader	待處理草稿評論 (7301)
+reviewModeNoPendingComments	暫無待處理草稿評論。
+reviewModeLineRangeLabel	第 7301–7302 行
+reviewModeLineSingleLabel	第 7301 行
+reviewModeExpandRangeUp	向上擴充套件起始行
+reviewModeShrinkRange	恢復為單行
+reviewModeSubmitPendingLabel	提交審查 (7301)
+reviewModeViewedError	更新已檢視狀態失敗
+reviewModeSyncError	同步審查進度失敗
+reviewModePendingSaveError	儲存待處理評論失敗
+reviewModePendingDeleteError	刪除待處理評論失敗
+reviewModePendingDiscardError	丟棄待處理審查失敗
+reviewModeRenamedFrom	重新命名自 zqa1
+reviewModeSmartOrderNote	自動生成和已刪除檔案已置於末尾
+reviewModeDiffCommentCount	7301 條評論
+reviewModeHeaderCtaOne	在審查模式中審查變更（7301 個檔案）
+reviewModeHeaderCtaOther	在審查模式中審查變更（7301 個檔案）
+reviewModeHeaderResumeCta	繼續審查模式（已檢視 7301/7302）
+reviewModeBannerSubtitle	單手逐個滑動審查檔案
+gistDuplicateFilenameError	此 Gist 中已存在名為“zqa1”的檔案。
+gistTruncatedNotice	此檔案內容已被 GitHub 截斷。你可以只修改說明，而不改動檔案內容。
+gistFileListTruncatedNotice	GitHub 僅返回了此 Gist 的部分檔案列表，因此無法重新命名。你仍可編輯說明或此檔案的內容。
+accountsTitle	賬號
+accountsSummaryCount	7301 個賬號
+accountsSummarySingle	1 個賬號
+accountsSummaryNone	尚未登入任何賬號
+manageAction	管理
+manageAccountsTitle	管理賬號
+providerGitHub	GitHub
+providerOthers	其他
+providerLocal	本地
+addAction	新增
+logoutAction	退出登入
+switchAccountTitle	切換賬號
+accountActiveBadge	使用中
+accountReauthRequired	會話已過期 — 需要重新認證
+accountReauthBanner	@zqa1 的認證已過期。請重新認證或切換賬號。
+reauthAction	重新認證
+othersInstanceUrlLabel	例項 URL
+othersInstanceUrlPlaceholder	https://codeberg.org
+othersCodebergPreset	Codeberg
+othersPatLabel	個人訪問令牌
+othersPatPlaceholder	貼上你的訪問令牌
+othersOpenTokenPage	生成令牌
+othersOpenTokenPageDesc	在瀏覽器中開啟 zqa1
+othersVerifyAndAdd	驗證並新增
+othersVerifying	正在驗證令牌...
+othersNoAccounts	尚未新增 Codeberg / Forgejo / Gitea 賬號。
+githubNoAccounts	尚未新增 GitHub 賬號。
+localWipTitle	開發中
+localWipBody	本地倉庫管理仍在開發中，將在後續版本提供。
+providerUnsupportedFeature	zqa1 在此服務提供方不可用。
+featureRepoInsightsNotice	詳細的貢獻者與提交圖表需要 GitHub；語言分佈顯示在下方。
+fileCommittedMessage	已提交 zqa1（zqb2）
+fileDeletedMessage	已刪除 zqa1（zqb2）
+gistFileCount	7301 個檔案
