@@ -34,10 +34,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 env:
   APP_NAME: github-mobile-maxxing
   TAG_INPUT: ${{ github.event.inputs.tag_name || github.event.client_payload.tag_name }}
@@ -187,7 +183,7 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          COMMIT_COUNT="$(git rev-list --count HEAD)"
+          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
           SHORT_SHA="$(git rev-parse --short HEAD)"
           LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
@@ -381,7 +377,7 @@ jobs:
         id: version
         run: |
           set -euo pipefail
-          COMMIT_COUNT="$(git rev-list --count HEAD)"
+          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
           LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
             | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
           MAJOR_MINOR="$(printf '%s' "$LATEST_TAG" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
@@ -479,17 +475,14 @@ jobs:
             TAG="$(bash scripts/validate-release-tag.sh "${TAG_INPUT}")"
             echo "using input tag: $TAG"
           else
-            LATEST="$(git tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
-            if [ -z "$LATEST" ]; then
-              TAG="v1.0.0"
-            else
-              IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST#v}"
-              PATCH=$((PATCH + 1))
-              while git ls-remote --tags origin "refs/tags/v${MAJOR}.${MINOR}.${PATCH}" | grep -q .; do
-                PATCH=$((PATCH + 1))
-              done
-              TAG="v${MAJOR}.${MINOR}.${PATCH}"
-            fi
+            # TAG = v<major.minor>.<commit count>: the same commit always maps to
+            # the same tag, so re-running the workflow cannot publish a new
+            # release for unchanged code (upload-release skips existing tags).
+            LATEST="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
+              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+            MAJOR_MINOR="$(printf '%s' "$LATEST" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
+            MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
+            TAG="v${MAJOR_MINOR}.$(git rev-list --count "${GITHUB_SHA}")"
             echo "computed tag: $TAG"
           fi
           echo "tag=${TAG#v}" >> "$GITHUB_OUTPUT"
@@ -789,7 +782,22 @@ jobs:
           sha256sum ./*.apk ./*.AppImage > checksums.txt
           ls -lh
 
+      - name: Check whether the release already exists
+        id: existing
+        env:
+          GH_TOKEN: ${{ secrets.MY_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "v${{ needs.translate-release.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "release v${{ needs.translate-release.outputs.tag }} already exists, skipping publish"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish release
+        if: steps.existing.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.translate-release.outputs.tag }}
