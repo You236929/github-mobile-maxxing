@@ -70,7 +70,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.maxxing.github.app"
+        applicationId = "dev.maxxing.github.app.you"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = resolvedVersionCode
