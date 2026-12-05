@@ -1,1146 +1,1148 @@
-key,args,en,ja
+key,args,en,ja,zh-Hans,zh-Hant
 # Language
-languageName,,English,日本語
+languageName,,English,日本語,简体中文,繁體中文
 # Common
-loading,,Loading...,読み込み中...
-retry,,Retry,再試行
-tryAgain,,Try again,もう一度試す
-cannotOpenApp,String,Can't open {0},{0} を開けません
-secureStorageLoadFailed,String,"Couldn't load your session: secure storage is unavailable{0}. If the device was just restarted, unlock it and try again.",セッションを読み込めません: セキュアストレージを利用できません{0}。端末を再起動した直後の場合は、ロックを解除してからもう一度お試しください。
-secureStorageSaveFailed,String,"Couldn't save your session: secure storage is unavailable{0}. If the device was just restarted, unlock it and try again.",セッションを保存できません: セキュアストレージを利用できません{0}。端末を再起動した直後の場合は、ロックを解除してからもう一度お試しください。
-secureStorageSignOutFailed,String,"Couldn't sign out: secure storage is unavailable{0}. If the device was just restarted, unlock it and try again.",サインアウトできません: セキュアストレージを利用できません{0}。端末を再起動した直後の場合は、ロックを解除してからもう一度お試しください。
-cancel,,Cancel,キャンセル
-save,,Save,保存
-apply,,Apply,適用
-done,,Done,完了
-refresh,,Refresh,更新
-back,,Back,戻る
-clear,,Clear,クリア
-create,,Create,作成
-creating,,Creating...,作成中...
-newAction,,New,新規
-searchAction,,Search,検索
-selectOption,,Select option,選択
-selectedOption,,Selected,選択済み
-star,,Star,スター
-starred,,Starred,スター済み
-stars,,Stars,スター
-follow,,Follow,フォロー
-followingLabel,,Following,フォロー中
-writeMode,,Write,編集
-previewMode,,Preview,プレビュー
-closeEditor,,Close editor,エディタを閉じる
-closeAction,,Close,閉じる
-openInBrowser,,Open in browser,ブラウザで開く
-copyUrl,,Copy URL,URL をコピー
-share,,Share,共有
-shareEllipsis,,Share...,共有...
-shareRepository,,Share repository,リポジトリを共有
-gistsAction,,Gists,Gist
-privateBadge,,Private,非公開
-privateRepo,,Private repository,非公開リポジトリ
-publicRepo,,Public repository,公開リポジトリ
-fork,,Fork,フォーク
-notStarred,,Not starred,スターなし
-statusDraft,,Draft,下書き
-statusOpen,,Open,オープン
-statusMerged,,Merged,マージ済み
-statusClosed,,Closed,クローズ
-unknownError,,Unknown error,不明なエラー
-failedLoadDetails,,Failed to load details,詳細の読み込みに失敗しました
-openDetails,,Open details,詳細を開く
+loading,,Loading...,読み込み中...,正在加载...,正在載入...
+retry,,Retry,再試行,重试,重試
+tryAgain,,Try again,もう一度試す,再试一次,再試一次
+cannotOpenApp,String,Can't open {0},{0} を開けません,无法打开 {0},無法開啟 {0}
+secureStorageLoadFailed,String,"Couldn't load your session: secure storage is unavailable{0}. If the device was just restarted, unlock it and try again.",セッションを読み込めません: セキュアストレージを利用できません{0}。端末を再起動した直後の場合は、ロックを解除してからもう一度お試しください。,无法加载会话：安全存储不可用{0}。如果设备刚刚重启，请解锁后重试。,無法載入會話：安全儲存不可用{0}。如果裝置剛剛重啟，請解鎖後重試。
+secureStorageSaveFailed,String,"Couldn't save your session: secure storage is unavailable{0}. If the device was just restarted, unlock it and try again.",セッションを保存できません: セキュアストレージを利用できません{0}。端末を再起動した直後の場合は、ロックを解除してからもう一度お試しください。,无法保存会话：安全存储不可用{0}。如果设备刚刚重启，请解锁后重试。,無法儲存會話：安全儲存不可用{0}。如果裝置剛剛重啟，請解鎖後重試。
+secureStorageSignOutFailed,String,"Couldn't sign out: secure storage is unavailable{0}. If the device was just restarted, unlock it and try again.",サインアウトできません: セキュアストレージを利用できません{0}。端末を再起動した直後の場合は、ロックを解除してからもう一度お試しください。,无法退出登录：安全存储不可用{0}。如果设备刚刚重启，请解锁后重试。,無法退出登入：安全儲存不可用{0}。如果裝置剛剛重啟，請解鎖後重試。
+cancel,,Cancel,キャンセル,取消,取消
+save,,Save,保存,保存,儲存
+apply,,Apply,適用,应用,應用
+done,,Done,完了,完成,完成
+refresh,,Refresh,更新,刷新,重新整理
+back,,Back,戻る,返回,返回
+clear,,Clear,クリア,清除,清除
+create,,Create,作成,创建,建立
+creating,,Creating...,作成中...,正在创建...,正在建立...
+newAction,,New,新規,新建,新建
+searchAction,,Search,検索,搜索,搜尋
+selectOption,,Select option,選択,选择,選擇
+selectedOption,,Selected,選択済み,已选择,已選擇
+star,,Star,スター,星标,星標
+starred,,Starred,スター済み,已星标,已星標
+stars,,Stars,スター,星标,星標
+follow,,Follow,フォロー,关注,關注
+followingLabel,,Following,フォロー中,关注中,關注中
+writeMode,,Write,編集,编辑,編輯
+previewMode,,Preview,プレビュー,预览,預覽
+closeEditor,,Close editor,エディタを閉じる,关闭编辑器,關閉編輯器
+closeAction,,Close,閉じる,关闭,關閉
+openInBrowser,,Open in browser,ブラウザで開く,在浏览器中打开,在瀏覽器中開啟
+copyUrl,,Copy URL,URL をコピー,复制 URL,複製 URL
+share,,Share,共有,分享,分享
+shareEllipsis,,Share...,共有...,分享...,分享...
+shareRepository,,Share repository,リポジトリを共有,分享仓库,分享倉庫
+gistsAction,,Gists,Gist,Gist,Gist
+privateBadge,,Private,非公開,私有,私有
+privateRepo,,Private repository,非公開リポジトリ,私有仓库,私有倉庫
+publicRepo,,Public repository,公開リポジトリ,公开仓库,公開倉庫
+fork,,Fork,フォーク,Fork,Fork
+notStarred,,Not starred,スターなし,未加星标,未加星標
+statusDraft,,Draft,下書き,草稿,草稿
+statusOpen,,Open,オープン,开启,開啟
+statusMerged,,Merged,マージ済み,已合并,已合併
+statusClosed,,Closed,クローズ,已关闭,已關閉
+unknownError,,Unknown error,不明なエラー,未知错误,未知錯誤
+failedLoadDetails,,Failed to load details,詳細の読み込みに失敗しました,加载详情失败,載入詳情失敗
+openDetails,,Open details,詳細を開く,打开详情,開啟詳情
 # App startup & navigation
-startingApp,String,Starting {0}...,{0} を起動中...
-navHome,,Home,ホーム
-navInbox,,Inbox,受信箱
-navIssues,,Issues,Issue
-navRepos,,Repos,リポジトリ
-navSettings,,Settings,設定
+startingApp,String,Starting {0}...,{0} を起動中...,正在启动 {0}...,正在啟動 {0}...
+navHome,,Home,ホーム,首页,首頁
+navInbox,,Inbox,受信箱,收件箱,收件箱
+navIssues,,Issues,Issue,Issue,Issue
+navRepos,,Repos,リポジトリ,仓库,倉庫
+navSettings,,Settings,設定,设置,設定
 # Sign-in screen
-signInSubtitle,,"Fast, Material 3 Expressive GitHub client for Android & Linux.",Android・Linux 向けの高速な Material 3 Expressive GitHub クライアント。
-signInSubtitleIos,,"Fast, Material 3 Expressive GitHub client for Android, iOS & Linux.",Android・iOS・Linux 向けの高速な Material 3 Expressive GitHub クライアント。
-signInClientIdLabel,,GitHub OAuth App Client ID,GitHub OAuth App クライアント ID
-signInWithGitHubButton,,Sign in with GitHub,GitHub でサインイン
-signInUseCustomClientId,,Use custom OAuth Client ID,独自の OAuth クライアント ID を使う
-signInHideCustomClientId,,Hide custom OAuth Client ID,独自の OAuth クライアント ID を隠す
-signInClientIdDefaultSupporting,String,Defaults to {0}. Enable Device Flow if overriding.,既定値は {0} です。変更する場合は、その OAuth App で Device Flow を有効にしてください。
-signInResetClientId,,Reset to default,既定値に戻す
-signInRequestingCode,,Requesting device code from GitHub...,GitHub からデバイスコードを取得中...
-signInEnterCode,,Enter this code on GitHub,GitHub でこのコードを入力してください
-signInWaitingAuth,,Waiting for authorization...,認証の完了を待機中...
-signInCopyCode,,Copy Code,コードをコピー
-signInOpenGitHub,,Open GitHub,GitHub を開く
-signInCopiedValue,String,Copied {0},{0} をコピーしました
-signInCodeCopiedOpening,String,Code {0} copied. Opening GitHub...,コード {0} をコピーしました。GitHub を開きます...
-signInCodeCopiedManual,String;String,Code {0} copied. Open {1} in your browser.,コード {0} をコピーしました。ブラウザで {1} を開いてください。
-signInWelcome,String,"Welcome, @{0}!",ようこそ、@{0} さん！
+signInSubtitle,,"Fast, Material 3 Expressive GitHub client for Android & Linux.",Android・Linux 向けの高速な Material 3 Expressive GitHub クライアント。,面向 Android 与 Linux 的快速 Material 3 Expressive GitHub 客户端。,面向 Android 與 Linux 的快速 Material 3 Expressive GitHub 客戶端。
+signInSubtitleIos,,"Fast, Material 3 Expressive GitHub client for Android, iOS & Linux.",Android・iOS・Linux 向けの高速な Material 3 Expressive GitHub クライアント。,面向 Android、iOS 与 Linux 的快速 Material 3 Expressive GitHub 客户端。,面向 Android、iOS 與 Linux 的快速 Material 3 Expressive GitHub 客戶端。
+signInClientIdLabel,,GitHub OAuth App Client ID,GitHub OAuth App クライアント ID,GitHub OAuth App 客户端 ID,GitHub OAuth App 客戶端 ID
+signInWithGitHubButton,,Sign in with GitHub,GitHub でサインイン,使用 GitHub 登录,使用 GitHub 登入
+signInUseCustomClientId,,Use custom OAuth Client ID,独自の OAuth クライアント ID を使う,使用自定义 OAuth 客户端 ID,使用自訂 OAuth 客戶端 ID
+signInHideCustomClientId,,Hide custom OAuth Client ID,独自の OAuth クライアント ID を隠す,隐藏自定义 OAuth 客户端 ID,隱藏自訂 OAuth 客戶端 ID
+signInClientIdDefaultSupporting,String,Defaults to {0}. Enable Device Flow if overriding.,既定値は {0} です。変更する場合は、その OAuth App で Device Flow を有効にしてください。,默认为 {0}。如需修改，请在该 OAuth App 中启用 Device Flow。,預設為 {0}。如需修改，請在該 OAuth App 中啟用 Device Flow。
+signInResetClientId,,Reset to default,既定値に戻す,恢复默认值,恢復預設值
+signInRequestingCode,,Requesting device code from GitHub...,GitHub からデバイスコードを取得中...,正在从 GitHub 获取设备代码...,正在從 GitHub 獲取裝置程式碼...
+signInEnterCode,,Enter this code on GitHub,GitHub でこのコードを入力してください,请在 GitHub 上输入此代码,請在 GitHub 上輸入此程式碼
+signInWaitingAuth,,Waiting for authorization...,認証の完了を待機中...,正在等待授权...,正在等待授權...
+signInCopyCode,,Copy Code,コードをコピー,复制代码,複製程式碼
+signInOpenGitHub,,Open GitHub,GitHub を開く,打开 GitHub,開啟 GitHub
+signInCopiedValue,String,Copied {0},{0} をコピーしました,已复制 {0},已複製 {0}
+signInCodeCopiedOpening,String,Code {0} copied. Opening GitHub...,コード {0} をコピーしました。GitHub を開きます...,代码 {0} 已复制，正在打开 GitHub...,程式碼 {0} 已複製，正在開啟 GitHub...
+signInCodeCopiedManual,String;String,Code {0} copied. Open {1} in your browser.,コード {0} をコピーしました。ブラウザで {1} を開いてください。,代码 {0} 已复制。请在浏览器中打开 {1}。,程式碼 {0} 已複製。請在瀏覽器中開啟 {1}。
+signInWelcome,String,"Welcome, @{0}!",ようこそ、@{0} さん！,欢迎，@{0}！,歡迎，@{0}！
 # Settings screen
-settingsTitle,,Settings & Appearance,設定と外観
-githubUserFallback,,GitHub User,GitHub ユーザー
-unknownUser,,unknown,不明
-signOut,,Sign Out,サインアウト
-apiRateLimit,,GitHub API Rate Limit,GitHub API レート制限
-osNotificationsTitle,,GitHub OS Notifications,OS 通知設定
-enableOsAlerts,,Enable OS Alerts,OS 通知を有効化
-enableOsAlertsDesc,,Android notifications with Mark Read / Done actions & Linux notify-send.,Android 通知（既読・完了アクション付き）および Linux notify-send を使用します。
-enableOsAlertsDescIos,,Push & alert notifications with Mark Read / Done actions.,プッシュ通知とアラート通知（既読・完了アクション付き）を使用します。
-urgentOnly,,Urgent Only,重要な通知のみ
-urgentOnlyDesc,,"Only alert for Review Requests, Mentions, Assignments, and Security.",レビュー依頼、メンション、アサイン、セキュリティ警告のみ通知します。
-foregroundSyncInterval,,Foreground Sync Interval,フォアグラウンド同期間隔
-pollIntervalMinutes,Int,{0} min,{0} 分
-sendTestNotification,,Send Test Notification,テスト通知を送信
-testNotificationSent,,Test notification dispatched,テスト通知を送信しました
-testNotificationBlocked,,Notifications blocked or notify-send unavailable — check OS permissions,通知がブロックされているか notify-send を利用できません。OS の権限を確認してください
-testNotificationBlockedIos,,Notifications are not allowed — check iOS Settings,通知が許可されていません。iOS の設定を確認してください
-osNotificationsBlockedWarning,,"Notifications are blocked by the system, so alerts won't appear.",システムで通知がブロックされているため、通知は表示されません。
-openNotificationSettings,,Open notification settings,通知設定を開く
-failedOpenNotificationSettings,,Could not open notification settings,通知設定を開けませんでした
-themeTitle,,Material 3 Expressive Theme,Material 3 Expressive テーマ
-appearanceLabel,,Appearance,外観モード
-appearanceSystem,,System,システム
-appearanceLight,,Light,ライト
-appearanceDark,,Dark,ダーク
-seedAccentLabel,,Expressive Seed Accent (SPEC_2025),アクセントカラー
-customColorLabel,,Custom,カスタム
-pickCustomColorDesc,,Pick custom color,カスタムカラーを選択
-customAccentColorTitle,,Custom Accent Color,カスタムカラー
-hexColorLabel,,Hex (#RRGGBB),カラーコード (#RRGGBB)
-dynamicColorTitle,,Android Wallpaper Dynamic Color,Android 壁紙ダイナミックカラー
-dynamicColorDesc,,"Uses Material You system palette on Android 12+, falls back to seed on Linux.",Android 12 以降では Material You のシステム配色を使用し、Linux では上のアクセントカラーを使用します。
-languageSectionTitle,,Language,言語
-languageLabel,,Display language,表示言語
-languageDesc,,Switch the UI display language immediately.,アプリの UI 表示言語を即座に切り替えます。
-linkHandlingTitle,,GitHub Link Handling,GitHub リンクの開き方
-linkHandlingEnabledDesc,,github.com links are set to open in github-mobile-maxxing.,github.com のリンクは github-mobile-maxxing で開くよう設定されています。
-linkHandlingOfficialClaimsDesc,,"Official GitHub Mobile currently claims github.com links. Disable ""Open supported links"" there first, then enable github.com here.",公式 GitHub Mobile アプリが github.com リンクに関連付けられています。先に公式アプリ側で対応リンクを開く設定を無効にしてから、こちらを有効にしてください。
-linkHandlingOfficialInstalledDesc,,"Official GitHub Mobile is installed. Unlink it if it intercepts github.com links, then enable github.com for this app.",公式 GitHub Mobile アプリがインストールされています。リンクが奪われる場合は関連付けを解除し、このアプリで github.com を有効にしてください。
-linkHandlingDefaultDesc,,Enable github.com under Open by default so web links launch directly in this app.,デフォルトで開く設定から github.com を有効にすると、Web リンクをこのアプリで直接開けます。
-unlinkGitHubMobile,,Unlink GitHub Mobile,GitHub Mobile の関連付けを解除
-manageAppLinks,,Manage App Links,アプリリンクを管理
-enableGitHubLinks,,Enable github.com Links,github.com リンクを有効化
-failedOpenGitHubMobileLinkSettings,,Could not open GitHub Mobile app link settings,GitHub Mobile のアプリリンク設定を開けませんでした
-failedOpenAppLinkSettings,,Could not open app link settings,アプリリンク設定を開けませんでした
-oauthConfigTitle,,OAuth Client Configuration,OAuth クライアント設定
-oauthClientIdLabel,,GitHub OAuth Client ID,GitHub OAuth クライアント ID
-savedClientId,,Saved Client ID,クライアント ID を保存しました
-settingsCategoryAppearance,,Appearance,外観
-settingsCategoryNotifications,,Notifications,通知
-settingsCategoryGeneral,,General,一般
-settingsCategoryAppInfo,,App Info,アプリ情報
-settingsSummaryDynamicColor,,Dynamic Color,ダイナミックカラー
-settingsSummaryNotificationsOn,,On,オン
-settingsSummaryNotificationsOff,,Off,オフ
-settingsSummaryNotificationsBlocked,,Blocked by system,システムでブロック中
-settingsSummaryLinksEnabled,,github.com links on,github.com リンク有効
-settingsSummaryLinksOff,,github.com links off,github.com リンク無効
-appInfoSubtitle,,"Fast, Material 3 Expressive GitHub client for Android, iOS & Linux.",Android・iOS・Linux 向けの高速な Material 3 Expressive GitHub クライアント。
-appInfoVersionLabel,,Version,バージョン
-appInfoCommitLabel,,Commit,コミット
-appInfoBuildLabel,,Build,ビルド
-appInfoCopyBuildInfo,,Copy build info,ビルド情報をコピー
-appInfoCopiedBuildInfo,,Copied build info,ビルド情報をコピーしました
-appInfoViewRepository,,View on GitHub,GitHub で見る
-appUpdateSectionTitle,,App Updates,アプリのアップデート
-appUpdateCheckButton,,Check for updates,アップデートを確認
-appUpdateChecking,,Checking for updates...,アップデートを確認中...
-appUpdateUpToDate,,You're on the latest version,最新バージョンを利用中です
-appUpdateAvailableSummary,String,Update available: {0},新しいバージョンが利用可能: {0}
-appUpdateViewAndDownload,,View update,アップデートを見る
-appUpdateIncludePrereleases,,Include prereleases (Nightly),プレリリース (Nightly) を含める
-appUpdateIncludePrereleasesDesc,,Receive Nightly builds automatically. Enabled by default when running Nightly.,Nightly ビルドも更新対象に含めます（Nightly 版では既定でオン）。
-appUpdateAutoCheckTitle,,Check on app launch,起動時にアップデートを確認
-appUpdateAutoCheckDesc,,Automatically notify when a newer release is published.,アプリ起動時に新しいリリースがあるか自動で確認します。
-appUpdateSheetTitle,,Update available,アップデートがあります
-appUpdateChannelNightly,,Nightly build,Nightly ビルド
-appUpdateChannelStable,,Stable,安定版
-appUpdateVersionTransition,String;String,Current {0} → New {1},現在 {0} → 新規 {1}
-appUpdateReleaseNotesTitle,,Release notes,リリースノート
-appUpdateDownloadAndInstall,,Download & install,ダウンロードしてインストール
-appUpdateDownloadInBrowser,,Download in browser,ブラウザでダウンロード
-appUpdateLater,,Later,あとで
-appUpdateDownloading,String,Downloading... {0},ダウンロード中... {0}
-appUpdatePermissionRequired,,"Allow installing apps from this source in Android settings, then continue.",Android の設定で「この提供元のアプリを許可」をオンにしてからインストールを続行してください。
-appUpdateOpenInstallSettings,,Allow app installs,インストール許可を開く
-appUpdateInstallNow,,Install update,インストールする
-appUpdateFailedCheck,,Failed to check for updates,アップデートの確認に失敗しました
-appUpdateFailedDownload,,Failed to download update,アップデートのダウンロードに失敗しました
-appUpdateFailedOpenInstaller,,Could not start the package installer,インストーラを起動できませんでした
-appUpdateFailedOpenBrowser,,Could not open download page in browser,ブラウザでダウンロードページを開けませんでした
+settingsTitle,,Settings & Appearance,設定と外観,设置与外观,設定與外觀
+githubUserFallback,,GitHub User,GitHub ユーザー,GitHub 用户,GitHub 使用者
+unknownUser,,unknown,不明,未知,未知
+signOut,,Sign Out,サインアウト,退出登录,退出登入
+apiRateLimit,,GitHub API Rate Limit,GitHub API レート制限,GitHub API 速率限制,GitHub API 速率限制
+osNotificationsTitle,,GitHub OS Notifications,OS 通知設定,GitHub 系统通知,GitHub 系統通知
+enableOsAlerts,,Enable OS Alerts,OS 通知を有効化,启用系统通知,啟用系統通知
+enableOsAlertsDesc,,Android notifications with Mark Read / Done actions & Linux notify-send.,Android 通知（既読・完了アクション付き）および Linux notify-send を使用します。,Android 通知（含“标为已读”“完成”操作）以及 Linux notify-send 通知。,Android 通知（含“標為已讀”“完成”操作）以及 Linux notify-send 通知。
+enableOsAlertsDescIos,,Push & alert notifications with Mark Read / Done actions.,プッシュ通知とアラート通知（既読・完了アクション付き）を使用します。,推送与提醒通知（含“标为已读”“完成”操作）。,推送與提醒通知（含“標為已讀”“完成”操作）。
+urgentOnly,,Urgent Only,重要な通知のみ,仅重要通知,僅重要通知
+urgentOnlyDesc,,"Only alert for Review Requests, Mentions, Assignments, and Security.",レビュー依頼、メンション、アサイン、セキュリティ警告のみ通知します。,仅对审查请求、提及、指派和安全警报发送通知。,僅對審查請求、提及、指派和安全警報傳送通知。
+foregroundSyncInterval,,Foreground Sync Interval,フォアグラウンド同期間隔,前台同步间隔,前臺同步間隔
+pollIntervalMinutes,Int,{0} min,{0} 分,{0} 分钟,{0} 分鐘
+sendTestNotification,,Send Test Notification,テスト通知を送信,发送测试通知,傳送測試通知
+testNotificationSent,,Test notification dispatched,テスト通知を送信しました,测试通知已发送,測試通知已傳送
+testNotificationBlocked,,Notifications blocked or notify-send unavailable — check OS permissions,通知がブロックされているか notify-send を利用できません。OS の権限を確認してください,通知被阻止，或 notify-send 不可用——请检查系统权限,通知被阻止，或 notify-send 不可用——請檢查系統權限
+testNotificationBlockedIos,,Notifications are not allowed — check iOS Settings,通知が許可されていません。iOS の設定を確認してください,通知未获允许——请检查 iOS 设置,通知未獲允許——請檢查 iOS 設定
+osNotificationsBlockedWarning,,"Notifications are blocked by the system, so alerts won't appear.",システムで通知がブロックされているため、通知は表示されません。,通知已被系统阻止，警报不会显示。,通知已被系統阻止，警報不會顯示。
+openNotificationSettings,,Open notification settings,通知設定を開く,打开通知设置,開啟通知設定
+failedOpenNotificationSettings,,Could not open notification settings,通知設定を開けませんでした,无法打开通知设置,無法開啟通知設定
+themeTitle,,Material 3 Expressive Theme,Material 3 Expressive テーマ,Material 3 Expressive 主题,Material 3 Expressive 主題
+appearanceLabel,,Appearance,外観モード,外观模式,外觀模式
+appearanceSystem,,System,システム,跟随系统,跟隨系統
+appearanceLight,,Light,ライト,浅色,淺色
+appearanceDark,,Dark,ダーク,深色,深色
+seedAccentLabel,,Expressive Seed Accent (SPEC_2025),アクセントカラー,Expressive 主题强调色 (SPEC_2025),Expressive 主題強調色 (SPEC_2025)
+customColorLabel,,Custom,カスタム,自定义,自訂
+pickCustomColorDesc,,Pick custom color,カスタムカラーを選択,选择自定义颜色,選擇自訂顏色
+customAccentColorTitle,,Custom Accent Color,カスタムカラー,自定义强调色,自訂強調色
+hexColorLabel,,Hex (#RRGGBB),カラーコード (#RRGGBB),十六进制 (#RRGGBB),十六進位制 (#RRGGBB)
+dynamicColorTitle,,Android Wallpaper Dynamic Color,Android 壁紙ダイナミックカラー,Android 壁纸动态取色,Android 桌布動態取色
+dynamicColorDesc,,"Uses Material You system palette on Android 12+, falls back to seed on Linux.",Android 12 以降では Material You のシステム配色を使用し、Linux では上のアクセントカラーを使用します。,在 Android 12 及以上使用 Material You 系统配色，在 Linux 上使用上方的强调色。,在 Android 12 及以上使用 Material You 系統配色，在 Linux 上使用上方的強調色。
+languageSectionTitle,,Language,言語,语言,語言
+languageLabel,,Display language,表示言語,显示语言,顯示語言
+languageDesc,,Switch the UI display language immediately.,アプリの UI 表示言語を即座に切り替えます。,即时切换应用界面的显示语言。,即時切換應用介面的顯示語言。
+linkHandlingTitle,,GitHub Link Handling,GitHub リンクの開き方,GitHub 链接处理,GitHub 連結處理
+linkHandlingEnabledDesc,,github.com links are set to open in github-mobile-maxxing.,github.com のリンクは github-mobile-maxxing で開くよう設定されています。,github.com 链接已设置为在 github-mobile-maxxing 中打开。,github.com 連結已設定為在 github-mobile-maxxing 中開啟。
+linkHandlingOfficialClaimsDesc,,"Official GitHub Mobile currently claims github.com links. Disable ""Open supported links"" there first, then enable github.com here.",公式 GitHub Mobile アプリが github.com リンクに関連付けられています。先に公式アプリ側で対応リンクを開く設定を無効にしてから、こちらを有効にしてください。,官方 GitHub Mobile 目前占用了 github.com 链接。请先在其设置中关闭“打开支持的链接”，再在此启用 github.com。,官方 GitHub Mobile 目前佔用了 github.com 連結。請先在其設定中關閉“開啟支援的連結”，再在此啟用 github.com。
+linkHandlingOfficialInstalledDesc,,"Official GitHub Mobile is installed. Unlink it if it intercepts github.com links, then enable github.com for this app.",公式 GitHub Mobile アプリがインストールされています。リンクが奪われる場合は関連付けを解除し、このアプリで github.com を有効にしてください。,已安装官方 GitHub Mobile。若它拦截 github.com 链接，请先解除关联，再为此应用启用 github.com。,已安裝官方 GitHub Mobile。若它攔截 github.com 連結，請先解除關聯，再為此應用啟用 github.com。
+linkHandlingDefaultDesc,,Enable github.com under Open by default so web links launch directly in this app.,デフォルトで開く設定から github.com を有効にすると、Web リンクをこのアプリで直接開けます。,在“默认打开”中启用 github.com，网页链接即可直接在此应用中打开。,在“預設開啟”中啟用 github.com，網頁連結即可直接在此應用中開啟。
+unlinkGitHubMobile,,Unlink GitHub Mobile,GitHub Mobile の関連付けを解除,解除 GitHub Mobile 关联,解除 GitHub Mobile 關聯
+manageAppLinks,,Manage App Links,アプリリンクを管理,管理应用链接,管理應用連結
+enableGitHubLinks,,Enable github.com Links,github.com リンクを有効化,启用 github.com 链接,啟用 github.com 連結
+failedOpenGitHubMobileLinkSettings,,Could not open GitHub Mobile app link settings,GitHub Mobile のアプリリンク設定を開けませんでした,无法打开 GitHub Mobile 的应用链接设置,無法開啟 GitHub Mobile 的應用連結設定
+failedOpenAppLinkSettings,,Could not open app link settings,アプリリンク設定を開けませんでした,无法打开应用链接设置,無法開啟應用連結設定
+oauthConfigTitle,,OAuth Client Configuration,OAuth クライアント設定,OAuth 客户端配置,OAuth 客戶端配置
+oauthClientIdLabel,,GitHub OAuth Client ID,GitHub OAuth クライアント ID,GitHub OAuth 客户端 ID,GitHub OAuth 客戶端 ID
+savedClientId,,Saved Client ID,クライアント ID を保存しました,已保存客户端 ID,已儲存客戶端 ID
+settingsCategoryAppearance,,Appearance,外観,外观,外觀
+settingsCategoryNotifications,,Notifications,通知,通知,通知
+settingsCategoryGeneral,,General,一般,通用,通用
+settingsCategoryAppInfo,,App Info,アプリ情報,应用信息,應用資訊
+settingsSummaryDynamicColor,,Dynamic Color,ダイナミックカラー,动态取色,動態取色
+settingsSummaryNotificationsOn,,On,オン,开,開
+settingsSummaryNotificationsOff,,Off,オフ,关,關
+settingsSummaryNotificationsBlocked,,Blocked by system,システムでブロック中,已被系统阻止,已被系統阻止
+settingsSummaryLinksEnabled,,github.com links on,github.com リンク有効,github.com 链接已启用,github.com 連結已啟用
+settingsSummaryLinksOff,,github.com links off,github.com リンク無効,github.com 链接已关闭,github.com 連結已關閉
+appInfoSubtitle,,"Fast, Material 3 Expressive GitHub client for Android, iOS & Linux.",Android・iOS・Linux 向けの高速な Material 3 Expressive GitHub クライアント。,面向 Android、iOS 与 Linux 的快速 Material 3 Expressive GitHub 客户端。,面向 Android、iOS 與 Linux 的快速 Material 3 Expressive GitHub 客戶端。
+appInfoVersionLabel,,Version,バージョン,版本,版本
+appInfoCommitLabel,,Commit,コミット,提交,提交
+appInfoBuildLabel,,Build,ビルド,构建,構建
+appInfoCopyBuildInfo,,Copy build info,ビルド情報をコピー,复制构建信息,複製構建資訊
+appInfoCopiedBuildInfo,,Copied build info,ビルド情報をコピーしました,已复制构建信息,已複製構建資訊
+appInfoViewRepository,,View on GitHub,GitHub で見る,在 GitHub 上查看,在 GitHub 上檢視
+appUpdateSectionTitle,,App Updates,アプリのアップデート,应用更新,應用更新
+appUpdateCheckButton,,Check for updates,アップデートを確認,检查更新,檢查更新
+appUpdateChecking,,Checking for updates...,アップデートを確認中...,正在检查更新...,正在檢查更新...
+appUpdateUpToDate,,You're on the latest version,最新バージョンを利用中です,已是最新版本,已是最新版本
+appUpdateAvailableSummary,String,Update available: {0},新しいバージョンが利用可能: {0},有可用更新：{0},有可用更新：{0}
+appUpdateViewAndDownload,,View update,アップデートを見る,查看更新,檢視更新
+appUpdateIncludePrereleases,,Include prereleases (Nightly),プレリリース (Nightly) を含める,包含预发布版本 (Nightly),包含預釋出版本 (Nightly)
+appUpdateIncludePrereleasesDesc,,Receive Nightly builds automatically. Enabled by default when running Nightly.,Nightly ビルドも更新対象に含めます（Nightly 版では既定でオン）。,自动接收 Nightly 构建。Nightly 版本默认启用。,自動接收 Nightly 構建。Nightly 版本預設啟用。
+appUpdateAutoCheckTitle,,Check on app launch,起動時にアップデートを確認,启动时检查更新,啟動時檢查更新
+appUpdateAutoCheckDesc,,Automatically notify when a newer release is published.,アプリ起動時に新しいリリースがあるか自動で確認します。,发布新版本时自动通知。,釋出新版本時自動通知。
+appUpdateSheetTitle,,Update available,アップデートがあります,有可用更新,有可用更新
+appUpdateChannelNightly,,Nightly build,Nightly ビルド,Nightly 构建,Nightly 構建
+appUpdateChannelStable,,Stable,安定版,稳定版,穩定版
+appUpdateVersionTransition,String;String,Current {0} → New {1},現在 {0} → 新規 {1},当前 {0} → 新版本 {1},當前 {0} → 新版本 {1}
+appUpdateReleaseNotesTitle,,Release notes,リリースノート,发行说明,發行說明
+appUpdateDownloadAndInstall,,Download & install,ダウンロードしてインストール,下载并安装,下載並安裝
+appUpdateDownloadInBrowser,,Download in browser,ブラウザでダウンロード,在浏览器中下载,在瀏覽器中下載
+appUpdateLater,,Later,あとで,稍后,稍後
+appUpdateDownloading,String,Downloading... {0},ダウンロード中... {0},正在下载... {0},正在下載... {0}
+appUpdatePermissionRequired,,"Allow installing apps from this source in Android settings, then continue.",Android の設定で「この提供元のアプリを許可」をオンにしてからインストールを続行してください。,请在 Android 设置中允许从此来源安装应用，然后继续。,請在 Android 設定中允許從此來源安裝應用，然後繼續。
+appUpdateOpenInstallSettings,,Allow app installs,インストール許可を開く,允许安装应用,允許安裝應用
+appUpdateInstallNow,,Install update,インストールする,安装更新,安裝更新
+appUpdateFailedCheck,,Failed to check for updates,アップデートの確認に失敗しました,检查更新失败,檢查更新失敗
+appUpdateFailedDownload,,Failed to download update,アップデートのダウンロードに失敗しました,下载更新失败,下載更新失敗
+appUpdateFailedOpenInstaller,,Could not start the package installer,インストーラを起動できませんでした,无法启动软件包安装器,無法啟動軟體包安裝器
+appUpdateFailedOpenBrowser,,Could not open download page in browser,ブラウザでダウンロードページを開けませんでした,无法在浏览器中打开下载页面,無法在瀏覽器中開啟下載頁面
 # Home screen
-loadingHome,,Loading GitHub home...,GitHub ホームを読み込み中...
-failedLoadActivity,,Failed to load activity feed,アクティビティフィードの読み込みに失敗しました
-pinnedBookmarks,,Pinned Bookmarks,ピン留めブックマーク
-pinnedBookmarksShowAll,Int,Show all ({0}),すべて表示 ({0})
-recentRepositories,,Recent Repositories,最近のリポジトリ
-activityFeed,,Activity Feed,アクティビティフィード
-feedTabFollowing,,Following,フォロー中
-feedTabMyActivity,,My Activity,自分のアクティビティ
-noRecentActivity,,No recent activity events yet.,最近のアクティビティはまだありません。
-contributionsTitle,,Contributions,コントリビューション
-contributionsInLastYear,Int,{0} in the last year,過去 1 年間で {0} 件
-contributionsLess,,Less,少
-contributionsMore,,More,多
+loadingHome,,Loading GitHub home...,GitHub ホームを読み込み中...,正在加载 GitHub 首页...,正在載入 GitHub 首頁...
+failedLoadActivity,,Failed to load activity feed,アクティビティフィードの読み込みに失敗しました,加载动态失败,載入動態失敗
+pinnedBookmarks,,Pinned Bookmarks,ピン留めブックマーク,固定书签,固定書籤
+pinnedBookmarksShowAll,Int,Show all ({0}),すべて表示 ({0}),显示全部 ({0}),顯示全部 ({0})
+recentRepositories,,Recent Repositories,最近のリポジトリ,最近访问的仓库,最近訪問的倉庫
+activityFeed,,Activity Feed,アクティビティフィード,动态,動態
+feedTabFollowing,,Following,フォロー中,关注中,關注中
+feedTabMyActivity,,My Activity,自分のアクティビティ,我的动态,我的動態
+noRecentActivity,,No recent activity events yet.,最近のアクティビティはまだありません。,暂无最近动态。,暫無最近動態。
+contributionsTitle,,Contributions,コントリビューション,贡献,貢獻
+contributionsInLastYear,Int,{0} in the last year,過去 1 年間で {0} 件,过去一年 {0},過去一年 {0}
+contributionsLess,,Less,少,少,少
+contributionsMore,,More,多,多,多
 # Inbox / Notifications screen
-inboxTitle,,Inbox,受信箱
-inboxFilterUnread,,Unread,未読
-inboxFilterParticipating,,Participating,関与中
-inboxFilterAll,,All,すべて
-reasonAll,,All Reasons,すべての理由
-reasonReviews,,Review Req,レビュー依頼
-reasonMentions,,Mentions,メンション
-reasonAssigned,,Assigned,アサイン
-reasonCi,,CI,CI
-filterNotificationsPlaceholder,,Filter by repo or title...,通知を絞り込み...
-syncingNotifications,,Syncing notifications...,通知を同期中...
-failedLoadNotifications,,Failed to load notifications,通知の読み込みに失敗しました
-inboxZeroTitle,,Inbox Zero!,受信箱は空です！
-inboxZeroUnreadHint,,No unread notifications. Check 'All' for already-read threads or tap Refresh.,未読の通知はありません。既読のスレッドは「すべて」で確認できます。新しい通知は更新して確認してください。
-inboxZeroFilteredHint,String,No notifications matching '{0}'.,「{0}」に一致する通知はありません。
-inboxUpToDate,,Inbox is up to date (0 unread),受信箱は最新です（未読 0 件）
-syncedUnreadCount,Int,Synced {0} unread notifications,{0} 件の未読通知を同期しました
-syncedCount,Int,Synced {0} notifications,{0} 件の通知を同期しました
-markedDone,,Marked done,完了にしました
-doneAction,,Done,完了
-markDoneAction,,Mark done,完了にする
-markAllReadAction,,Mark all read,すべて既読にする
-allNotificationsMarkedRead,,All notifications marked read,すべての通知を既読にしました
-selectNotificationToTriage,,Select a notification to triage,確認する通知を選択してください
+inboxTitle,,Inbox,受信箱,收件箱,收件箱
+inboxFilterUnread,,Unread,未読,未读,未讀
+inboxFilterParticipating,,Participating,関与中,已参与,已參與
+inboxFilterAll,,All,すべて,全部,全部
+reasonAll,,All Reasons,すべての理由,全部原因,全部原因
+reasonReviews,,Review Req,レビュー依頼,审查请求,審查請求
+reasonMentions,,Mentions,メンション,提及,提及
+reasonAssigned,,Assigned,アサイン,指派,指派
+reasonCi,,CI,CI,CI,CI
+filterNotificationsPlaceholder,,Filter by repo or title...,通知を絞り込み...,按仓库或标题筛选...,按倉庫或標題篩選...
+syncingNotifications,,Syncing notifications...,通知を同期中...,正在同步通知...,正在同步通知...
+failedLoadNotifications,,Failed to load notifications,通知の読み込みに失敗しました,加载通知失败,載入通知失敗
+inboxZeroTitle,,Inbox Zero!,受信箱は空です！,收件箱已清空！,收件箱已清空！
+inboxZeroUnreadHint,,No unread notifications. Check 'All' for already-read threads or tap Refresh.,未読の通知はありません。既読のスレッドは「すべて」で確認できます。新しい通知は更新して確認してください。,没有未读通知。已读的会话可在“全部”中查看，或点“刷新”获取新通知。,沒有未讀通知。已讀的會話可在“全部”中檢視，或點“重新整理”獲取新通知。
+inboxZeroFilteredHint,String,No notifications matching '{0}'.,「{0}」に一致する通知はありません。,没有与“{0}”匹配的通知。,沒有與“{0}”匹配的通知。
+inboxUpToDate,,Inbox is up to date (0 unread),受信箱は最新です（未読 0 件）,收件箱已是最新（0 条未读）,收件箱已是最新（0 條未讀）
+syncedUnreadCount,Int,Synced {0} unread notifications,{0} 件の未読通知を同期しました,已同步 {0} 条未读通知,已同步 {0} 條未讀通知
+syncedCount,Int,Synced {0} notifications,{0} 件の通知を同期しました,已同步 {0} 条通知,已同步 {0} 條通知
+markedDone,,Marked done,完了にしました,已标为完成,已標為完成
+doneAction,,Done,完了,完成,完成
+markDoneAction,,Mark done,完了にする,标为完成,標為完成
+markAllReadAction,,Mark all read,すべて既読にする,全部标为已读,全部標為已讀
+allNotificationsMarkedRead,,All notifications marked read,すべての通知を既読にしました,所有通知已标为已读,所有通知已標為已讀
+selectNotificationToTriage,,Select a notification to triage,確認する通知を選択してください,选择要处理的通知,選擇要處理的通知
 # Issues & PRs screen
-issuesAndPrsTitle,,Issues & PRs,Issue と PR
-fetchingIssuesAndPrs,,Fetching your issues & PRs...,Issue と PR を取得中...
-failedLoadIssuesAndPrs,,Failed to load issues and PRs,Issue と PR の読み込みに失敗しました
-presetCreated,,Created,自分が作成
-presetAssigned,,Assigned,自分にアサイン
-presetReviews,,Reviews,レビュー依頼
-presetMentioned,,Mentioned,メンション
-stateOpen,,Open,オープン
-stateClosed,,Closed,クローズ
-stateAll,,All,すべて
-selectIssueOrPr,,Select an Issue or Pull Request,Issue またはプルリクエストを選択してください
+issuesAndPrsTitle,,Issues & PRs,Issue と PR,Issue 与 PR,Issue 與 PR
+fetchingIssuesAndPrs,,Fetching your issues & PRs...,Issue と PR を取得中...,正在获取你的 Issue 与 PR...,正在獲取你的 Issue 與 PR...
+failedLoadIssuesAndPrs,,Failed to load issues and PRs,Issue と PR の読み込みに失敗しました,加载 Issue 与 PR 失败,載入 Issue 與 PR 失敗
+presetCreated,,Created,自分が作成,我创建的,我建立的
+presetAssigned,,Assigned,自分にアサイン,指派给我的,指派給我的
+presetReviews,,Reviews,レビュー依頼,审查请求,審查請求
+presetMentioned,,Mentioned,メンション,提及我的,提及我的
+stateOpen,,Open,オープン,开启,開啟
+stateClosed,,Closed,クローズ,已关闭,已關閉
+stateAll,,All,すべて,全部,全部
+selectIssueOrPr,,Select an Issue or Pull Request,Issue またはプルリクエストを選択してください,选择一个 Issue 或拉取请求,選擇一個 Issue 或拉取請求
 # Repos list & search screen
-exploreTitle,,Explore,探索
-repositoriesTitle,,Repositories,リポジトリ
-repoTabMine,,My Repos,自分
-repoTabStarred,,Starred,スター
-repoTabExplore,,Explore,探索
-searchInLabel,,Search in,検索対象
-searchKindRepos,,Repos,リポジトリ
-searchKindIssuesPrs,,Issues/PRs,Issue / PR
-searchKindCode,,Code,コード
-searchKindUsers,,Users,ユーザー
-searchReposPlaceholder,,Search repositories...,リポジトリを検索...
-searchIssuesPlaceholder,,Search issues & PRs...,Issue と PR を検索...
-searchCodePlaceholder,,Search code (e.g. remember repo:foo/bar)...,コードを検索（例: remember repo:foo/bar）...
-searchUsersPlaceholder,,Search GitHub users & orgs...,GitHub ユーザー・Org を検索...
-trendingAll,,Trending All,すべての言語
-loadingTrending,,Loading trending repositories...,トレンドリポジトリを読み込み中...
-loadingResults,,Loading results...,検索結果を読み込み中...
-noTrendingFound,,No trending repositories found.,トレンドリポジトリが見つかりません。
-noSearchMatches,String;String,"No {0} matched ""{1}"".",「{1}」に一致する結果はありません（検索対象: {0}）。
-noStarredRepos,,No starred repositories found.,スター済みのリポジトリはありません。
-noReposFound,,No repositories found.,リポジトリが見つかりません。
-failedLoadTrending,,Failed to load trending repositories,トレンドリポジトリの読み込みに失敗しました
-failedLoadRepos,,Failed to load repositories,リポジトリの読み込みに失敗しました
-failedLoadStarredRepos,,Failed to load starred repositories,スター済みリポジトリの読み込みに失敗しました
-repoSearchFailed,,Repository search failed,リポジトリ検索に失敗しました
-issueSearchFailed,,Issue search failed,Issue 検索に失敗しました
-codeSearchFailed,,Code search failed,コード検索に失敗しました
-userSearchFailed,,User search failed,ユーザー検索に失敗しました
-createRepoTitle,,Create repository,リポジトリを作成
-repoNameLabel,,Repository name,リポジトリ名
-repoDescLabel,,Description (optional),説明（任意）
-initWithReadme,,Initialize with README,README で初期化する
-createdRepoMessage,String,Created {0},{0} を作成しました
-failedCreateRepo,,Failed to create repository,リポジトリの作成に失敗しました
+exploreTitle,,Explore,探索,探索,探索
+repositoriesTitle,,Repositories,リポジトリ,仓库,倉庫
+repoTabMine,,My Repos,自分,我的仓库,我的倉庫
+repoTabStarred,,Starred,スター,已星标,已星標
+repoTabExplore,,Explore,探索,探索,探索
+searchInLabel,,Search in,検索対象,搜索范围,搜尋範圍
+searchKindRepos,,Repos,リポジトリ,仓库,倉庫
+searchKindIssuesPrs,,Issues/PRs,Issue / PR,Issue / PR,Issue / PR
+searchKindCode,,Code,コード,代码,程式碼
+searchKindUsers,,Users,ユーザー,用户,使用者
+searchReposPlaceholder,,Search repositories...,リポジトリを検索...,搜索仓库...,搜尋倉庫...
+searchIssuesPlaceholder,,Search issues & PRs...,Issue と PR を検索...,搜索 Issue 与 PR...,搜尋 Issue 與 PR...
+searchCodePlaceholder,,Search code (e.g. remember repo:foo/bar)...,コードを検索（例: remember repo:foo/bar）...,搜索代码（如 remember repo:foo/bar）...,搜尋程式碼（如 remember repo:foo/bar）...
+searchUsersPlaceholder,,Search GitHub users & orgs...,GitHub ユーザー・Org を検索...,搜索 GitHub 用户与组织...,搜尋 GitHub 使用者與組織...
+trendingAll,,Trending All,すべての言語,全部语言,全部語言
+loadingTrending,,Loading trending repositories...,トレンドリポジトリを読み込み中...,正在加载热门仓库...,正在載入熱門倉庫...
+loadingResults,,Loading results...,検索結果を読み込み中...,正在加载结果...,正在載入結果...
+noTrendingFound,,No trending repositories found.,トレンドリポジトリが見つかりません。,未找到热门仓库。,未找到熱門倉庫。
+noSearchMatches,String;String,"No {0} matched ""{1}"".",「{1}」に一致する結果はありません（検索対象: {0}）。,没有与“{1}”匹配的{0}。,沒有與“{1}”匹配的{0}。
+noStarredRepos,,No starred repositories found.,スター済みのリポジトリはありません。,未找到星标仓库。,未找到星標倉庫。
+noReposFound,,No repositories found.,リポジトリが見つかりません。,未找到仓库。,未找到倉庫。
+failedLoadTrending,,Failed to load trending repositories,トレンドリポジトリの読み込みに失敗しました,加载热门仓库失败,載入熱門倉庫失敗
+failedLoadRepos,,Failed to load repositories,リポジトリの読み込みに失敗しました,加载仓库失败,載入倉庫失敗
+failedLoadStarredRepos,,Failed to load starred repositories,スター済みリポジトリの読み込みに失敗しました,加载星标仓库失败,載入星標倉庫失敗
+repoSearchFailed,,Repository search failed,リポジトリ検索に失敗しました,仓库搜索失败,倉庫搜尋失敗
+issueSearchFailed,,Issue search failed,Issue 検索に失敗しました,Issue 搜索失败,Issue 搜尋失敗
+codeSearchFailed,,Code search failed,コード検索に失敗しました,代码搜索失败,程式碼搜尋失敗
+userSearchFailed,,User search failed,ユーザー検索に失敗しました,用户搜索失败,使用者搜尋失敗
+createRepoTitle,,Create repository,リポジトリを作成,创建仓库,建立倉庫
+repoNameLabel,,Repository name,リポジトリ名,仓库名称,倉庫名稱
+repoDescLabel,,Description (optional),説明（任意）,说明（可选）,說明（可選）
+initWithReadme,,Initialize with README,README で初期化する,用 README 初始化,用 README 初始化
+createdRepoMessage,String,Created {0},{0} を作成しました,已创建 {0},已建立 {0}
+failedCreateRepo,,Failed to create repository,リポジトリの作成に失敗しました,创建仓库失败,建立倉庫失敗
 # User profile screen
-loadingUser,String,Loading @{0}...,@{0} を読み込み中...
-failedLoadProfile,,Failed to load profile,プロフィールの読み込みに失敗しました
-orgBadge,,Org,Org
-organizationsTitle,,Organizations,Organization
-profileTabRepos,,Repos,リポジトリ
-profileTabStarred,,Starred,スター済み
-profileTabActivity,,Activity,アクティビティ
-profileTabFollowers,,Followers,フォロワー
-profileTabFollowing,,Following,フォロー中
-noPublicRepos,,No public repositories.,公開リポジトリはありません。
-noStarredReposProfile,,No starred repositories.,スター済みリポジトリはありません。
-noRecentPublicActivity,,No recent public activity.,最近の公開アクティビティはありません。
-noFollowersYet,,No followers yet.,フォロワーはまだいません。
-notFollowingAnyoneYet,,Not following anyone yet.,まだ誰もフォローしていません。
-followedUser,String,Following @{0},@{0} をフォローしました
-unfollowedUser,String,Unfollowed @{0},@{0} のフォローを解除しました
-followUpdateFailed,,Follow update failed,フォロー状態の更新に失敗しました
+loadingUser,String,Loading @{0}...,@{0} を読み込み中...,正在加载 @{0}...,正在載入 @{0}...
+failedLoadProfile,,Failed to load profile,プロフィールの読み込みに失敗しました,加载个人资料失败,載入個人資料失敗
+orgBadge,,Org,Org,组织,組織
+organizationsTitle,,Organizations,Organization,组织,組織
+profileTabRepos,,Repos,リポジトリ,仓库,倉庫
+profileTabStarred,,Starred,スター済み,已星标,已星標
+profileTabActivity,,Activity,アクティビティ,动态,動態
+profileTabFollowers,,Followers,フォロワー,关注者,關注者
+profileTabFollowing,,Following,フォロー中,关注中,關注中
+noPublicRepos,,No public repositories.,公開リポジトリはありません。,暂无公开仓库。,暫無公開倉庫。
+noStarredReposProfile,,No starred repositories.,スター済みリポジトリはありません。,暂无星标仓库。,暫無星標倉庫。
+noRecentPublicActivity,,No recent public activity.,最近の公開アクティビティはありません。,暂无公开动态。,暫無公開動態。
+noFollowersYet,,No followers yet.,フォロワーはまだいません。,暂无关注者。,暫無關注者。
+notFollowingAnyoneYet,,Not following anyone yet.,まだ誰もフォローしていません。,暂未关注任何人。,暫未關注任何人。
+followedUser,String,Following @{0},@{0} をフォローしました,已关注 @{0},已關注 @{0}
+unfollowedUser,String,Unfollowed @{0},@{0} のフォローを解除しました,已取消关注 @{0},已取消關注 @{0}
+followUpdateFailed,,Follow update failed,フォロー状態の更新に失敗しました,关注状态更新失败,關注狀態更新失敗
 # Gists screen
-gistsTitle,,Gists,Gist
-userGistsTitle,String,@{0} Gists,@{0} の Gist
-gistsTabMine,,My Gists,自分の Gist
-gistsTabStarred,,Starred,スター済み
-missingGistScopeNotice,,"Your current sign-in token lacks 'gist' scope. Sign out in Settings and sign in again to create, edit, star, or view secret Gists.",現在のトークンには 'gist' スコープがありません。Gist の作成・編集・スター、およびシークレット Gist の表示を行うには、設定からサインアウトして再度サインインしてください。
-loadingGists,,Loading gists...,Gist を読み込み中...
-failedLoadGists,,Failed to load gists,Gist の読み込みに失敗しました
-failedLoadGistDetails,,Failed to load gist details,Gist 詳細の読み込みに失敗しました
-noGistsFound,,No gists found.,Gist が見つかりません。
-copiedGistLink,,Copied gist link,Gist のリンクをコピーしました
-starredGist,,Starred gist,Gist にスターを付けました
-unstarredGist,,Unstarred gist,Gist のスターを外しました
-gistStarUpdateFailed,,Failed to update star,スター状態の更新に失敗しました
-gistPublicBadge,,Public,公開
-gistSecretBadge,,Secret,シークレット
-gistFileCountOne,Int,{0} file,{0} ファイル
-gistFileCountOther,Int,{0} files,{0} ファイル
-gistNewTitle,,New Gist,新規 Gist
-gistEditTitle,,Edit Gist,Gist を編集
-gistDeleteTitle,,Delete Gist,Gist を削除
-gistDeleteConfirm,String,Permanently delete this gist ({0})?,この Gist（{0}）を完全に削除しますか？
-gistCreatedMessage,,Created gist,Gist を作成しました
-gistUpdatedMessage,,Updated gist,Gist を更新しました
-gistDeletedMessage,,Deleted gist,Gist を削除しました
-gistSaveFailed,,Failed to save gist,Gist の保存に失敗しました
-gistDeleteFailed,,Failed to delete gist,Gist の削除に失敗しました
-gistFilenameLabel,,Filename (e.g. notes.md),ファイル名（例: notes.md）
-gistContentsLabel,,Contents,内容
-gistPublicToggle,,Public Gist,公開 Gist
-gistPublicDesc,,Visible to everyone,すべてのユーザーに公開されます
-gistSecretDesc,,Secret (link only),シークレット（リンクを知っている人のみ）
-gistEditAction,,Edit gist,Gist を編集
-gistDeleteAction,,Delete gist,Gist を削除
-deleteAction,,Delete,削除
-deletingAction,,Deleting...,削除中...
-savingAction,,Saving...,保存中...
+gistsTitle,,Gists,Gist,Gist,Gist
+userGistsTitle,String,@{0} Gists,@{0} の Gist,@{0} 的 Gist,@{0} 的 Gist
+gistsTabMine,,My Gists,自分の Gist,我的 Gist,我的 Gist
+gistsTabStarred,,Starred,スター済み,已星标,已星標
+missingGistScopeNotice,,"Your current sign-in token lacks 'gist' scope. Sign out in Settings and sign in again to create, edit, star, or view secret Gists.",現在のトークンには 'gist' スコープがありません。Gist の作成・編集・スター、およびシークレット Gist の表示を行うには、設定からサインアウトして再度サインインしてください。,当前登录令牌缺少 'gist' 权限范围。请在设置中退出登录并重新登录，以创建、编辑、加星标或查看私密 Gist。,當前登入令牌缺少 'gist' 權限範圍。請在設定中退出登入並重新登入，以建立、編輯、加星標或檢視私密 Gist。
+loadingGists,,Loading gists...,Gist を読み込み中...,正在加载 Gist...,正在載入 Gist...
+failedLoadGists,,Failed to load gists,Gist の読み込みに失敗しました,加载 Gist 失败,載入 Gist 失敗
+failedLoadGistDetails,,Failed to load gist details,Gist 詳細の読み込みに失敗しました,加载 Gist 详情失败,載入 Gist 詳情失敗
+noGistsFound,,No gists found.,Gist が見つかりません。,未找到 Gist。,未找到 Gist。
+copiedGistLink,,Copied gist link,Gist のリンクをコピーしました,已复制 Gist 链接,已複製 Gist 連結
+starredGist,,Starred gist,Gist にスターを付けました,已给 Gist 加星标,已給 Gist 加星標
+unstarredGist,,Unstarred gist,Gist のスターを外しました,已取消 Gist 星标,已取消 Gist 星標
+gistStarUpdateFailed,,Failed to update star,スター状態の更新に失敗しました,更新星标状态失败,更新星標狀態失敗
+gistPublicBadge,,Public,公開,公开,公開
+gistSecretBadge,,Secret,シークレット,私密,私密
+gistFileCountOne,Int,{0} file,{0} ファイル,{0} 个文件,{0} 個檔案
+gistFileCountOther,Int,{0} files,{0} ファイル,{0} 个文件,{0} 個檔案
+gistNewTitle,,New Gist,新規 Gist,新建 Gist,新建 Gist
+gistEditTitle,,Edit Gist,Gist を編集,编辑 Gist,編輯 Gist
+gistDeleteTitle,,Delete Gist,Gist を削除,删除 Gist,刪除 Gist
+gistDeleteConfirm,String,Permanently delete this gist ({0})?,この Gist（{0}）を完全に削除しますか？,永久删除此 Gist（{0}）？,永久刪除此 Gist（{0}）？
+gistCreatedMessage,,Created gist,Gist を作成しました,已创建 Gist,已建立 Gist
+gistUpdatedMessage,,Updated gist,Gist を更新しました,已更新 Gist,已更新 Gist
+gistDeletedMessage,,Deleted gist,Gist を削除しました,已删除 Gist,已刪除 Gist
+gistSaveFailed,,Failed to save gist,Gist の保存に失敗しました,保存 Gist 失败,儲存 Gist 失敗
+gistDeleteFailed,,Failed to delete gist,Gist の削除に失敗しました,删除 Gist 失败,刪除 Gist 失敗
+gistFilenameLabel,,Filename (e.g. notes.md),ファイル名（例: notes.md）,文件名（如 notes.md）,檔名（如 notes.md）
+gistContentsLabel,,Contents,内容,内容,內容
+gistPublicToggle,,Public Gist,公開 Gist,公开 Gist,公開 Gist
+gistPublicDesc,,Visible to everyone,すべてのユーザーに公開されます,所有人可见,所有人可見
+gistSecretDesc,,Secret (link only),シークレット（リンクを知っている人のみ）,私密（仅限知道链接的人）,私密（僅限知道連結的人）
+gistEditAction,,Edit gist,Gist を編集,编辑 Gist,編輯 Gist
+gistDeleteAction,,Delete gist,Gist を削除,删除 Gist,刪除 Gist
+deleteAction,,Delete,削除,删除,刪除
+deletingAction,,Deleting...,削除中...,正在删除...,正在刪除...
+savingAction,,Saving...,保存中...,正在保存...,正在儲存...
 "# Repo detail, commits, upstream compare, insights, releases, discussions, security, actions, files"
-repoDetailTabCode,,Code,コード
-repoDetailTabIssues,,Issues,Issue
-repoDetailTabPulls,,PRs,PR
-repoDetailTabActions,,Actions,Actions
-repoDetailTabReleases,,Releases,リリース
-repoDetailTabDiscussions,,Discussions,ディスカッション
-repoDetailTabSecurity,,Security,セキュリティ
-repoDetailTabInsights,,Insights,統計
-repoPinnedMessage,String,Pinned {0} to Home,{0} をホームにピン留めしました
-repoUnpinnedMessage,String,Unpinned {0},{0} のピン留めを解除しました
-repoPinAction,,Pin repository,リポジトリをピン留め
-repoUnpinAction,,Unpin repository,ピン留めを解除
-repoForkedFrom,String,Forked from {0},{0} からフォーク
-repoForkLabel,,Fork repository,フォーク
-repoStarredMessage,String,Starred {0},{0} にスターを付けました
-repoUnstarredMessage,String,Unstarred {0},{0} のスターを外しました
-repoWatching,,Watching,ウォッチ中
-repoWatch,,Watch,ウォッチ
-repoWatchingMessage,String,Watching {0},{0} をウォッチしました
-repoUnwatchedMessage,String,Unwatched {0},{0} のウォッチを解除しました
-repoWatchUpdateFailed,,Watch update failed,ウォッチ状態の更新に失敗しました
-repoForking,,Forking...,フォーク中...
-repoForkedMessage,String,Forked to {0},{0} へフォークしました
-repoForkFailed,,Fork failed,フォークに失敗しました
-repoNetwork,,Network,ネットワーク
-repoNetworkTitle,String,{0} Network,{0} のネットワーク
-repoCompare,,Compare,比較
-repoCompareUpstream,,Compare upstream,上流と比較
-repoCommitsButton,,Commits,コミット
-repoEditFile,,Edit file,ファイルを編集
-repoDeleteFile,,Delete file,ファイルを削除
-repoBinaryFile,Long,Binary file ({0} bytes),バイナリファイル（{0} バイト）
-repoBranchOrTag,,Branch or tag,ブランチまたはタグ
-repoSwitchBranchOrTag,,Switch branch or tag,ブランチ・タグを切り替え
-repoCheckingDivergence,String,Checking divergence against {0}...,{0} との差分を確認中...
-repoEvenWithUpstream,String;String,Even with {0} (no unique fork commits on {1}),{0} と同一です（{1} にフォーク独自のコミットはありません）
-repoZeroAheadBehind,Int;String,0 commits ahead · {0} behind {1} (shares ancestor history),先行 0 件 · {1} より {0} 件遅れ（共通の祖先あり）
-repoAheadBehind,Int;Int;String,{0} ahead · {1} behind {2},{2} より {0} 件先行 · {1} 件遅れ
-repoAllCommits,,All commits,すべてのコミット
-repoForkOnlyCommits,Int,Fork only ({0}),フォーク独自 ({0})
-repoLoadingCommits,,Loading commits...,コミットを読み込み中...
-repoNoCommitsFound,String,No commits found for {0},{0} にコミットが見つかりません
-repoForkSortStarred,,Most starred,スター順
-repoForkSortNewest,,Newest,新しい順
-repoNoStargazers,,No stargazers yet.,スターしたユーザーはまだいません。
-repoNoForks,,No forks yet.,フォークはまだありません。
-repoNoContributors,,No contributors listed.,コントリビューター情報がありません。
-repoPeopleTabStars,,Stars,スター
-repoPeopleTabForks,,Forks,フォーク
-repoPeopleTabContributors,,Contributors,コントリビューター
-repoUpdatedDate,String,updated {0},更新: {0}
-repoNewIssueTitle,,New Issue,新規 Issue
-repoNewPrTitle,,New Pull Request,新規プルリクエスト
-repoCreatePrButton,,Create PR,PR を作成
-repoIssueTitleLabel,,Title,タイトル
-repoPrTitleLabel,,PR Title,PR タイトル
-repoDraftPrToggle,,Create as draft PR,下書き PR として作成
-repoDescriptionMarkdown,,Description (Markdown),説明 (Markdown)
-repoCreatedIssueMessage,Int,Created Issue #{0},Issue #{0} を作成しました
-repoCreatedPrMessage,Int,Created PR #{0},PR #{0} を作成しました
-repoCreateIssueFailed,,Failed to create issue,Issue の作成に失敗しました
-repoHeadLabel,,Head,Head
-repoBaseLabel,,Base,Base
-repoLoadingIssues,,Loading Issues...,Issue を読み込み中...
-repoLoadingPulls,,Loading Pull Requests...,プルリクエストを読み込み中...
-repoRefreshIssues,,Refresh Issues,Issue を更新
-repoRefreshPulls,,Refresh Pull Requests,プルリクエストを更新
-failedLoadDiscussions,,Failed to load discussions,ディスカッションの読み込みに失敗しました
-failedLoadDiscussion,,Failed to load discussion,ディスカッション詳細の読み込みに失敗しました
-failedLoadSecurity,,Failed to load security overview,セキュリティ情報の読み込みに失敗しました
-failedLoadInsights,,Failed to load insights,リポジトリ統計の読み込みに失敗しました
-failedLoadReleases,,Failed to load releases,リリースの読み込みに失敗しました
-failedLoadActions,,Failed to load Actions runs,Actions 実行履歴の読み込みに失敗しました
-failedLoadJobs,,Failed to load jobs,ジョブの読み込みに失敗しました
-failedLoadCommits,,Failed to load commits,コミットの読み込みに失敗しました
-failedLoadCommitDiff,,Failed to load commit diff,コミット差分の読み込みに失敗しました
-compareFailed,,Compare failed,比較に失敗しました
-failedLoadStargazers,,Failed to load stargazers,スター一覧の読み込みに失敗しました
-failedLoadForks,,Failed to load forks,フォーク一覧の読み込みに失敗しました
-failedLoadContributors,,Failed to load contributors,コントリビューター一覧の読み込みに失敗しました
-failedLoadDirectory,,Failed to load directory,ディレクトリの読み込みに失敗しました
-failedLoadFile,,Failed to load file,ファイルの読み込みに失敗しました
-failedLoadIssues,,Failed to load issues,Issue の読み込みに失敗しました
-failedLoadPulls,,Failed to load pull requests,プルリクエストの読み込みに失敗しました
-failedCreateRelease,,Failed to create release,リリースの作成に失敗しました
-repoMetadataNotReady,,Repository metadata not ready yet,リポジトリのメタデータをまだ取得できていません
-failedCreateDiscussion,,Failed to create discussion,ディスカッションの作成に失敗しました
-failedCreatePr,,Failed to create pull request,プルリクエストの作成に失敗しました
-failedPostComment,,Failed to post comment,コメントの投稿に失敗しました
+repoDetailTabCode,,Code,コード,代码,程式碼
+repoDetailTabIssues,,Issues,Issue,Issue,Issue
+repoDetailTabPulls,,PRs,PR,PR,PR
+repoDetailTabActions,,Actions,Actions,Actions,Actions
+repoDetailTabReleases,,Releases,リリース,发行版,發行版
+repoDetailTabDiscussions,,Discussions,ディスカッション,讨论,討論
+repoDetailTabSecurity,,Security,セキュリティ,安全,安全
+repoDetailTabInsights,,Insights,統計,统计,統計
+repoPinnedMessage,String,Pinned {0} to Home,{0} をホームにピン留めしました,已将 {0} 固定到首页,已將 {0} 固定到首頁
+repoUnpinnedMessage,String,Unpinned {0},{0} のピン留めを解除しました,已取消固定 {0},已取消固定 {0}
+repoPinAction,,Pin repository,リポジトリをピン留め,固定仓库,固定倉庫
+repoUnpinAction,,Unpin repository,ピン留めを解除,取消固定,取消固定
+repoForkedFrom,String,Forked from {0},{0} からフォーク,Fork 自 {0},Fork 自 {0}
+repoForkLabel,,Fork repository,フォーク,Fork 仓库,Fork 倉庫
+repoStarredMessage,String,Starred {0},{0} にスターを付けました,已给 {0} 加星标,已給 {0} 加星標
+repoUnstarredMessage,String,Unstarred {0},{0} のスターを外しました,已取消 {0} 的星标,已取消 {0} 的星標
+repoWatching,,Watching,ウォッチ中,订阅中,訂閱中
+repoWatch,,Watch,ウォッチ,订阅,訂閱
+repoWatchingMessage,String,Watching {0},{0} をウォッチしました,已订阅 {0},已訂閱 {0}
+repoUnwatchedMessage,String,Unwatched {0},{0} のウォッチを解除しました,已取消订阅 {0},已取消訂閱 {0}
+repoWatchUpdateFailed,,Watch update failed,ウォッチ状態の更新に失敗しました,订阅状态更新失败,訂閱狀態更新失敗
+repoForking,,Forking...,フォーク中...,正在 Fork...,正在 Fork...
+repoForkedMessage,String,Forked to {0},{0} へフォークしました,已 Fork 到 {0},已 Fork 到 {0}
+repoForkFailed,,Fork failed,フォークに失敗しました,Fork 失败,Fork 失敗
+repoNetwork,,Network,ネットワーク,网络,網路
+repoNetworkTitle,String,{0} Network,{0} のネットワーク,{0} 的网络,{0} 的網路
+repoCompare,,Compare,比較,比较,比較
+repoCompareUpstream,,Compare upstream,上流と比較,与上游比较,與上游比較
+repoCommitsButton,,Commits,コミット,提交,提交
+repoEditFile,,Edit file,ファイルを編集,编辑文件,編輯檔案
+repoDeleteFile,,Delete file,ファイルを削除,删除文件,刪除檔案
+repoBinaryFile,Long,Binary file ({0} bytes),バイナリファイル（{0} バイト）,二进制文件（{0} 字节）,二進位制檔案（{0} 位元組）
+repoBranchOrTag,,Branch or tag,ブランチまたはタグ,分支或标签,分支或標籤
+repoSwitchBranchOrTag,,Switch branch or tag,ブランチ・タグを切り替え,切换分支或标签,切換分支或標籤
+repoCheckingDivergence,String,Checking divergence against {0}...,{0} との差分を確認中...,正在检查与 {0} 的差异...,正在檢查與 {0} 的差異...
+repoEvenWithUpstream,String;String,Even with {0} (no unique fork commits on {1}),{0} と同一です（{1} にフォーク独自のコミットはありません）,与 {0} 一致（{1} 上没有 Fork 独有的提交）,與 {0} 一致（{1} 上沒有 Fork 獨有的提交）
+repoZeroAheadBehind,Int;String,0 commits ahead · {0} behind {1} (shares ancestor history),先行 0 件 · {1} より {0} 件遅れ（共通の祖先あり）,领先 0 个提交 · 比 {1} 落后 {0} 个提交（共享祖先历史）,領先 0 個提交 · 比 {1} 落後 {0} 個提交（共享祖先歷史）
+repoAheadBehind,Int;Int;String,{0} ahead · {1} behind {2},{2} より {0} 件先行 · {1} 件遅れ,比 {2} 领先 {0} 个提交 · 落后 {1} 个提交,比 {2} 領先 {0} 個提交 · 落後 {1} 個提交
+repoAllCommits,,All commits,すべてのコミット,全部提交,全部提交
+repoForkOnlyCommits,Int,Fork only ({0}),フォーク独自 ({0}),仅 Fork ({0}),僅 Fork ({0})
+repoLoadingCommits,,Loading commits...,コミットを読み込み中...,正在加载提交...,正在載入提交...
+repoNoCommitsFound,String,No commits found for {0},{0} にコミットが見つかりません,{0} 没有提交,{0} 沒有提交
+repoForkSortStarred,,Most starred,スター順,星标最多,星標最多
+repoForkSortNewest,,Newest,新しい順,最新,最新
+repoNoStargazers,,No stargazers yet.,スターしたユーザーはまだいません。,暂无星标用户。,暫無星標使用者。
+repoNoForks,,No forks yet.,フォークはまだありません。,暂无 Fork。,暫無 Fork。
+repoNoContributors,,No contributors listed.,コントリビューター情報がありません。,暂无贡献者信息。,暫無貢獻者資訊。
+repoPeopleTabStars,,Stars,スター,星标,星標
+repoPeopleTabForks,,Forks,フォーク,Fork,Fork
+repoPeopleTabContributors,,Contributors,コントリビューター,贡献者,貢獻者
+repoUpdatedDate,String,updated {0},更新: {0},更新于 {0},更新於 {0}
+repoNewIssueTitle,,New Issue,新規 Issue,新建 Issue,新建 Issue
+repoNewPrTitle,,New Pull Request,新規プルリクエスト,新建拉取请求,新建拉取請求
+repoCreatePrButton,,Create PR,PR を作成,创建 PR,建立 PR
+repoIssueTitleLabel,,Title,タイトル,标题,標題
+repoPrTitleLabel,,PR Title,PR タイトル,PR 标题,PR 標題
+repoDraftPrToggle,,Create as draft PR,下書き PR として作成,创建为草稿 PR,建立為草稿 PR
+repoDescriptionMarkdown,,Description (Markdown),説明 (Markdown),说明 (Markdown),說明 (Markdown)
+repoCreatedIssueMessage,Int,Created Issue #{0},Issue #{0} を作成しました,已创建 Issue #{0},已建立 Issue #{0}
+repoCreatedPrMessage,Int,Created PR #{0},PR #{0} を作成しました,已创建 PR #{0},已建立 PR #{0}
+repoCreateIssueFailed,,Failed to create issue,Issue の作成に失敗しました,创建 Issue 失败,建立 Issue 失敗
+repoHeadLabel,,Head,Head,Head,Head
+repoBaseLabel,,Base,Base,Base,Base
+repoLoadingIssues,,Loading Issues...,Issue を読み込み中...,正在加载 Issue...,正在載入 Issue...
+repoLoadingPulls,,Loading Pull Requests...,プルリクエストを読み込み中...,正在加载拉取请求...,正在載入拉取請求...
+repoRefreshIssues,,Refresh Issues,Issue を更新,刷新 Issue,重新整理 Issue
+repoRefreshPulls,,Refresh Pull Requests,プルリクエストを更新,刷新拉取请求,重新整理拉取請求
+failedLoadDiscussions,,Failed to load discussions,ディスカッションの読み込みに失敗しました,加载讨论失败,載入討論失敗
+failedLoadDiscussion,,Failed to load discussion,ディスカッション詳細の読み込みに失敗しました,加载讨论详情失败,載入討論詳情失敗
+failedLoadSecurity,,Failed to load security overview,セキュリティ情報の読み込みに失敗しました,加载安全概览失败,載入安全概覽失敗
+failedLoadInsights,,Failed to load insights,リポジトリ統計の読み込みに失敗しました,加载统计失败,載入統計失敗
+failedLoadReleases,,Failed to load releases,リリースの読み込みに失敗しました,加载发行版失败,載入發行版失敗
+failedLoadActions,,Failed to load Actions runs,Actions 実行履歴の読み込みに失敗しました,加载 Actions 运行记录失败,載入 Actions 執行記錄失敗
+failedLoadJobs,,Failed to load jobs,ジョブの読み込みに失敗しました,加载任务失败,載入任務失敗
+failedLoadCommits,,Failed to load commits,コミットの読み込みに失敗しました,加载提交失败,載入提交失敗
+failedLoadCommitDiff,,Failed to load commit diff,コミット差分の読み込みに失敗しました,加载提交差异失败,載入提交差異失敗
+compareFailed,,Compare failed,比較に失敗しました,比较失败,比較失敗
+failedLoadStargazers,,Failed to load stargazers,スター一覧の読み込みに失敗しました,加载星标用户失败,載入星標使用者失敗
+failedLoadForks,,Failed to load forks,フォーク一覧の読み込みに失敗しました,加载 Fork 列表失败,載入 Fork 列表失敗
+failedLoadContributors,,Failed to load contributors,コントリビューター一覧の読み込みに失敗しました,加载贡献者失败,載入貢獻者失敗
+failedLoadDirectory,,Failed to load directory,ディレクトリの読み込みに失敗しました,加载目录失败,載入目錄失敗
+failedLoadFile,,Failed to load file,ファイルの読み込みに失敗しました,加载文件失败,載入檔案失敗
+failedLoadIssues,,Failed to load issues,Issue の読み込みに失敗しました,加载 Issue 失败,載入 Issue 失敗
+failedLoadPulls,,Failed to load pull requests,プルリクエストの読み込みに失敗しました,加载拉取请求失败,載入拉取請求失敗
+failedCreateRelease,,Failed to create release,リリースの作成に失敗しました,创建发行版失败,建立發行版失敗
+repoMetadataNotReady,,Repository metadata not ready yet,リポジトリのメタデータをまだ取得できていません,仓库元数据尚未就绪,倉庫後設資料尚未就緒
+failedCreateDiscussion,,Failed to create discussion,ディスカッションの作成に失敗しました,创建讨论失败,建立討論失敗
+failedCreatePr,,Failed to create pull request,プルリクエストの作成に失敗しました,创建拉取请求失败,建立拉取請求失敗
+failedPostComment,,Failed to post comment,コメントの投稿に失敗しました,发表评论失败,發表評論失敗
 "# Commits, compare, actions, file editor"
-commitVerifiedBadge,,Verified,検証済み
-commitVerifiedDesc,,Verified commit,検証済みのコミット
-commitFilesChangedSummary,Int;Int;Int,+{0} / -{1} ({2} files),+{0} / -{1}（{2} ファイル）
-commitLoading,String,Loading commit {0}...,コミット {0} を読み込み中...
-commitDetailsUnavailable,,Commit details unavailable.,コミット詳細を取得できません。
-commitParentLabel,String,Parent {0},親コミット {0}
-compareLoading,String;String,Comparing {0}...{1}...,{0}...{1} を比較中...
-compareSelectRefs,,Select two refs to compare.,比較する 2 つのブランチまたはタグを選択してください。
-compareAheadBehind,Int;Int,Ahead {0} · Behind {1},先行 {0} · 遅れ {1}
-compareSummaryCounts,Int;Int,{0} commits · {1} changed files,コミット {0} 件 · 変更ファイル {1} 件
-compareCommitsHeader,Int,Commits ({0}),コミット ({0})
-compareChangedFilesHeader,Int,Changed Files ({0}),変更ファイル ({0})
-actionsAllRuns,,All runs,すべて
-actionsRunButton,,Run,実行
-actionsRefreshRuns,,Refresh runs,実行履歴を更新
-actionsLoadingRuns,,Loading workflow runs...,ワークフロー実行履歴を読み込み中...
-actionsNoRuns,,No workflow runs yet,ワークフローの実行履歴はまだありません
-actionsRunsBack,,Runs,実行一覧
-actionsRefreshJobs,,Refresh jobs,ジョブを更新
-actionsLoadingJobs,,Loading jobs...,ジョブを読み込み中...
-actionsCancelRun,,Cancel Run,実行をキャンセル
-actionsRerunAll,,Re-run All,すべて再実行
-actionsRerunFailed,,Re-run Failed,失敗ジョブを再実行
-actionsLogsButton,,Logs,ログ
-actionsViewInBrowser,,View in browser,ブラウザで表示
-actionsLogsAfterJobFinishes,,Logs available after the job finishes,ログはジョブの完了後に表示できます
-actionsJobsBack,,Jobs,ジョブ一覧
-actionsLoadingLogs,,Loading logs...,ログを読み込み中...
-actionsNoLogs,,No logs returned for this job.,このジョブのログはありません。
-actionsRunWorkflowTitle,,Run Workflow,ワークフローを実行
-actionsSelectWorkflow,,Select workflow,ワークフローを選択
-actionsBranchOrTagLabel,String,Branch or tag ref (e.g. {0}),ブランチまたはタグ（例: {0}）
-actionsInputsLabel,,"Inputs (optional, key=value per line)",入力パラメータ（任意、1 行につき key=value）
-actionsStarting,,Starting...,開始中...
-actionsDispatchedMessage,String,Dispatched workflow on {0},{0} でワークフローを実行開始しました
-actionsDispatchFailed,,Workflow dispatch failed,ワークフローの実行開始に失敗しました
-actionsRerunFailedError,,Re-run failed,再実行に失敗しました
-actionsCancelFailedError,,Cancel failed,キャンセルに失敗しました
-actionsLogsUnavailable,,Logs unavailable (check repo scope / expiration),ログを取得できません
-fileUntitledName,,file,ファイル
-fileCreateTitle,,Create File,ファイルを作成
-fileEditTitle,,Edit File,ファイルを編集
-fileCommitting,,Committing...,コミット中...
-fileCommitButton,,Commit,コミット
-fileContentsLabel,,File contents,ファイル内容
-filePathLabel,,Path (e.g. docs/notes.md),ファイルパス（例: docs/notes.md）
-fileCommitMessageLabel,,Commit message,コミットメッセージ
-fileBranchLabel,,Branch,ブランチ
-fileDefaultCreateCommitMsg,String,Create {0},Create {0}
-fileDefaultUpdateCommitMsg,String,Update {0},Update {0}
-fileDefaultDeleteCommitMsg,String,Delete {0},Delete {0}
-fileMetadataSummary,String;String;String,{0} · branch: {1} · {2},{0} · ブランチ: {1} · {2}
-fileCommittedMessageWithSha,String;String,Committed {0} ({1}),{0} をコミットしました（{1}）
-fileCommittedMessageNoSha,String,Committed {0},{0} をコミットしました
-fileCommitFailed,,Failed to commit file,ファイルのコミットに失敗しました
-fileDeleteTitle,,Delete File,ファイルを削除
-fileDeleteConfirm,String;String,Delete {0} on branch {1}? This creates a new commit removing the file.,ブランチ {1} から {0} を削除しますか？ファイルを削除する新しいコミットが作成されます。
-fileDeletedMessageWithSha,String;String,Deleted {0} ({1}),{0} を削除しました（{1}）
-fileDeletedMessageNoSha,String,Deleted {0},{0} を削除しました
-fileDeleteFailed,,Failed to delete file,ファイルの削除に失敗しました
+commitVerifiedBadge,,Verified,検証済み,已验证,已驗證
+commitVerifiedDesc,,Verified commit,検証済みのコミット,已验证的提交,已驗證的提交
+commitFilesChangedSummary,Int;Int;Int,+{0} / -{1} ({2} files),+{0} / -{1}（{2} ファイル）,+{0} / -{1}（{2} 个文件）,+{0} / -{1}（{2} 個檔案）
+commitLoading,String,Loading commit {0}...,コミット {0} を読み込み中...,正在加载提交 {0}...,正在載入提交 {0}...
+commitDetailsUnavailable,,Commit details unavailable.,コミット詳細を取得できません。,无法获取提交详情。,無法獲取提交詳情。
+commitParentLabel,String,Parent {0},親コミット {0},父提交 {0},父提交 {0}
+compareLoading,String;String,Comparing {0}...{1}...,{0}...{1} を比較中...,正在比较 {0}...{1}...,正在比較 {0}...{1}...
+compareSelectRefs,,Select two refs to compare.,比較する 2 つのブランチまたはタグを選択してください。,请选择两个要比较的分支或标签。,請選擇兩個要比較的分支或標籤。
+compareAheadBehind,Int;Int,Ahead {0} · Behind {1},先行 {0} · 遅れ {1},领先 {0} · 落后 {1},領先 {0} · 落後 {1}
+compareSummaryCounts,Int;Int,{0} commits · {1} changed files,コミット {0} 件 · 変更ファイル {1} 件,{0} 个提交 · {1} 个变更文件,{0} 個提交 · {1} 個變更檔案
+compareCommitsHeader,Int,Commits ({0}),コミット ({0}),提交 ({0}),提交 ({0})
+compareChangedFilesHeader,Int,Changed Files ({0}),変更ファイル ({0}),变更文件 ({0}),變更檔案 ({0})
+actionsAllRuns,,All runs,すべて,全部,全部
+actionsRunButton,,Run,実行,运行,執行
+actionsRefreshRuns,,Refresh runs,実行履歴を更新,刷新运行记录,重新整理執行記錄
+actionsLoadingRuns,,Loading workflow runs...,ワークフロー実行履歴を読み込み中...,正在加载工作流运行记录...,正在載入工作流執行記錄...
+actionsNoRuns,,No workflow runs yet,ワークフローの実行履歴はまだありません,暂无工作流运行记录,暫無工作流執行記錄
+actionsRunsBack,,Runs,実行一覧,运行列表,執行列表
+actionsRefreshJobs,,Refresh jobs,ジョブを更新,刷新任务,重新整理任務
+actionsLoadingJobs,,Loading jobs...,ジョブを読み込み中...,正在加载任务...,正在載入任務...
+actionsCancelRun,,Cancel Run,実行をキャンセル,取消运行,取消執行
+actionsRerunAll,,Re-run All,すべて再実行,全部重新运行,全部重新執行
+actionsRerunFailed,,Re-run Failed,失敗ジョブを再実行,重新运行失败任务,重新執行失敗任務
+actionsLogsButton,,Logs,ログ,日志,日誌
+actionsViewInBrowser,,View in browser,ブラウザで表示,在浏览器中查看,在瀏覽器中檢視
+actionsLogsAfterJobFinishes,,Logs available after the job finishes,ログはジョブの完了後に表示できます,任务完成后可查看日志,任務完成後可檢視日誌
+actionsJobsBack,,Jobs,ジョブ一覧,任务列表,任務列表
+actionsLoadingLogs,,Loading logs...,ログを読み込み中...,正在加载日志...,正在載入日誌...
+actionsNoLogs,,No logs returned for this job.,このジョブのログはありません。,此任务没有返回日志。,此任務沒有返回日誌。
+actionsRunWorkflowTitle,,Run Workflow,ワークフローを実行,运行工作流,執行工作流
+actionsSelectWorkflow,,Select workflow,ワークフローを選択,选择工作流,選擇工作流
+actionsBranchOrTagLabel,String,Branch or tag ref (e.g. {0}),ブランチまたはタグ（例: {0}）,分支或标签引用（如 {0}）,分支或標籤引用（如 {0}）
+actionsInputsLabel,,"Inputs (optional, key=value per line)",入力パラメータ（任意、1 行につき key=value）,输入参数（可选，每行 key=value）,輸入引數（可選，每行 key=value）
+actionsStarting,,Starting...,開始中...,正在启动...,正在啟動...
+actionsDispatchedMessage,String,Dispatched workflow on {0},{0} でワークフローを実行開始しました,已在 {0} 上启动工作流,已在 {0} 上啟動工作流
+actionsDispatchFailed,,Workflow dispatch failed,ワークフローの実行開始に失敗しました,工作流启动失败,工作流啟動失敗
+actionsRerunFailedError,,Re-run failed,再実行に失敗しました,重新运行失败,重新執行失敗
+actionsCancelFailedError,,Cancel failed,キャンセルに失敗しました,取消失败,取消失敗
+actionsLogsUnavailable,,Logs unavailable (check repo scope / expiration),ログを取得できません,日志不可用（请检查 repo 权限范围 / 是否已过期）,日誌不可用（請檢查 repo 權限範圍 / 是否已過期）
+fileUntitledName,,file,ファイル,文件,檔案
+fileCreateTitle,,Create File,ファイルを作成,创建文件,建立檔案
+fileEditTitle,,Edit File,ファイルを編集,编辑文件,編輯檔案
+fileCommitting,,Committing...,コミット中...,正在提交...,正在提交...
+fileCommitButton,,Commit,コミット,提交,提交
+fileContentsLabel,,File contents,ファイル内容,文件内容,檔案內容
+filePathLabel,,Path (e.g. docs/notes.md),ファイルパス（例: docs/notes.md）,路径（如 docs/notes.md）,路徑（如 docs/notes.md）
+fileCommitMessageLabel,,Commit message,コミットメッセージ,提交信息,提交資訊
+fileBranchLabel,,Branch,ブランチ,分支,分支
+fileDefaultCreateCommitMsg,String,Create {0},Create {0},Create {0},Create {0}
+fileDefaultUpdateCommitMsg,String,Update {0},Update {0},Update {0},Update {0}
+fileDefaultDeleteCommitMsg,String,Delete {0},Delete {0},Delete {0},Delete {0}
+fileMetadataSummary,String;String;String,{0} · branch: {1} · {2},{0} · ブランチ: {1} · {2},{0} · 分支: {1} · {2},{0} · 分支: {1} · {2}
+fileCommittedMessageWithSha,String;String,Committed {0} ({1}),{0} をコミットしました（{1}）,已提交 {0}（{1}）,已提交 {0}（{1}）
+fileCommittedMessageNoSha,String,Committed {0},{0} をコミットしました,已提交 {0},已提交 {0}
+fileCommitFailed,,Failed to commit file,ファイルのコミットに失敗しました,提交文件失败,提交檔案失敗
+fileDeleteTitle,,Delete File,ファイルを削除,删除文件,刪除檔案
+fileDeleteConfirm,String;String,Delete {0} on branch {1}? This creates a new commit removing the file.,ブランチ {1} から {0} を削除しますか？ファイルを削除する新しいコミットが作成されます。,在分支 {1} 上删除 {0}？这会创建一个删除该文件的新提交。,在分支 {1} 上刪除 {0}？這會建立一個刪除該檔案的新提交。
+fileDeletedMessageWithSha,String;String,Deleted {0} ({1}),{0} を削除しました（{1}）,已删除 {0}（{1}）,已刪除 {0}（{1}）
+fileDeletedMessageNoSha,String,Deleted {0},{0} を削除しました,已删除 {0},已刪除 {0}
+fileDeleteFailed,,Failed to delete file,ファイルの削除に失敗しました,删除文件失败,刪除檔案失敗
 # Repo Insights
-insightsLoading,,Loading repository insights...,リポジトリ統計を読み込み中...
-insightsHeader,,Pulse & Languages,アクティビティと言語
-insightsComputingNotice,,GitHub is generating commit & contributor analytics. Tap Refresh shortly.,GitHub がコミット・コントリビューター統計を集計中です。しばらくしてから更新してください。
+insightsLoading,,Loading repository insights...,リポジトリ統計を読み込み中...,正在加载仓库统计...,正在載入倉庫統計...
+insightsHeader,,Pulse & Languages,アクティビティと言語,动态与语言,動態與語言
+insightsComputingNotice,,GitHub is generating commit & contributor analytics. Tap Refresh shortly.,GitHub がコミット・コントリビューター統計を集計中です。しばらくしてから更新してください。,GitHub 正在生成提交与贡献者的分析数据。请稍后再点刷新。,GitHub 正在生成提交與貢獻者的分析資料。請稍後再點重新整理。
 insightsLast4wCommits,,Last 4w commits,"直近 4 週間の
-コミット"
+コミット",近 4 周提交,近 4 周提交
 insights52wCommits,,52w commits,"直近 52 週間の
-コミット"
-insightsLanguages,,Languages,使用言語
-insightsNoLanguages,,No language breakdown available for this repository.,このリポジトリの言語統計はありません。
-insightsWeeklyPulse,,Weekly Commit Pulse (16w),週間コミット推移（16 週間）
-insightsComputingPulse,,Commit frequency is currently being computed by GitHub.,コミット頻度を集計中です。
-insightsNoWeeklyPulse,,No recent weekly commit activity recorded.,最近の週間コミット履歴はありません。
-insightsPulseSummary,Int;Int,Peak week: {0} commits • Total (16w): {1} commits,最大週: {0} コミット • 16 週間合計: {1} コミット
-insightsTopContributors,,Top Contributors,主なコントリビューター
-insightsNoContributors,,No contributor statistics available.,コントリビューター統計はありません。
-insightsCommitCount,Int,{0} commits,{0} コミット
+コミット",近 52 周提交,近 52 周提交
+insightsLanguages,,Languages,使用言語,语言,語言
+insightsNoLanguages,,No language breakdown available for this repository.,このリポジトリの言語統計はありません。,此仓库暂无语言统计。,此倉庫暫無語言統計。
+insightsWeeklyPulse,,Weekly Commit Pulse (16w),週間コミット推移（16 週間）,每周提交趋势（16 周）,每週提交趨勢（16 周）
+insightsComputingPulse,,Commit frequency is currently being computed by GitHub.,コミット頻度を集計中です。,GitHub 正在统计提交频率。,GitHub 正在統計提交頻率。
+insightsNoWeeklyPulse,,No recent weekly commit activity recorded.,最近の週間コミット履歴はありません。,暂无最近每周提交活动记录。,暫無最近每週提交活動記錄。
+insightsPulseSummary,Int;Int,Peak week: {0} commits • Total (16w): {1} commits,最大週: {0} コミット • 16 週間合計: {1} コミット,峰值周: {0} 个提交 • 16 周合计: {1} 个提交,峰值周: {0} 個提交 • 16 周合計: {1} 個提交
+insightsTopContributors,,Top Contributors,主なコントリビューター,主要贡献者,主要貢獻者
+insightsNoContributors,,No contributor statistics available.,コントリビューター統計はありません。,暂无贡献者统计。,暫無貢獻者統計。
+insightsCommitCount,Int,{0} commits,{0} コミット,{0} 个提交,{0} 個提交
 # Repo Releases
-releasesCount,Int,{0} releases,{0} 件のリリース
-releasesHeader,,Releases,リリース
-releasesNew,,New release,新規リリース
-releasesLoading,,Loading releases...,リリースを読み込み中...
-releasesNoneTitle,,No releases published yet,公開されたリリースはまだありません
-releasesNoneWithTags,Int,{0} tags found. Draft or publish a release from any tag.,{0} 個のタグがあります。タグからリリースを作成・公開できます。
-releasesNoneEmpty,,Create a release to package binaries and release notes.,バイナリやリリースノートを配布するにはリリースを作成してください。
-releaseLatest,,Latest,最新
-releasePrerelease,,Pre-release,プレリリース
-releaseShowNotes,,Show release notes,リリースノートを表示
-releaseHideNotes,,Hide release notes,リリースノートを隠す
-releaseAssetsCount,Int,Assets ({0}),アセット ({0})
-releaseSourceZip,,Source code (zip),ソースコード (zip)
-releaseSourceTarGz,,Source code (tar.gz),ソースコード (tar.gz)
-releaseDownloadsCount,String,{0} downloads,{0} 回ダウンロード
-releaseDownloadArchiveDesc,,Download archive,アーカイブをダウンロード
-releaseCreateTitle,,Create Release,リリースを作成
-releaseTargetBranchSubtitle,String,Target: {0},対象: {0}
-releasePublishing,,Publishing...,公開中...
-releaseSaveDraft,,Save Draft,下書き保存
-releasePublish,,Publish,公開
-releaseNotesLabel,,Release notes (Markdown),リリースノート (Markdown)
-releaseTagLabel,,Tag name (e.g. v1.2.0),タグ名（例: v1.2.0）
-releaseTitleLabel,,Release title (optional),リリースタイトル（任意）
-releaseTargetLabel,,Target branch or SHA,対象ブランチまたは SHA
-releaseAutoNotes,,Auto-generate release notes,リリースノートを自動生成する
-releaseDraftToggle,,Save as draft,下書きとして保存
+releasesCount,Int,{0} releases,{0} 件のリリース,{0} 个发行版,{0} 個發行版
+releasesHeader,,Releases,リリース,发行版,發行版
+releasesNew,,New release,新規リリース,新建发行版,新建發行版
+releasesLoading,,Loading releases...,リリースを読み込み中...,正在加载发行版...,正在載入發行版...
+releasesNoneTitle,,No releases published yet,公開されたリリースはまだありません,尚未发布发行版,尚未釋出發行版
+releasesNoneWithTags,Int,{0} tags found. Draft or publish a release from any tag.,{0} 個のタグがあります。タグからリリースを作成・公開できます。,找到 {0} 个标签。可从任意标签创建或发布发行版。,找到 {0} 個標籤。可從任意標籤建立或釋出發行版。
+releasesNoneEmpty,,Create a release to package binaries and release notes.,バイナリやリリースノートを配布するにはリリースを作成してください。,创建发行版以打包二进制文件和发行说明。,建立發行版以打包二進位制檔案和發行說明。
+releaseLatest,,Latest,最新,最新,最新
+releasePrerelease,,Pre-release,プレリリース,预发布,預釋出
+releaseShowNotes,,Show release notes,リリースノートを表示,显示发行说明,顯示發行說明
+releaseHideNotes,,Hide release notes,リリースノートを隠す,隐藏发行说明,隱藏發行說明
+releaseAssetsCount,Int,Assets ({0}),アセット ({0}),资源 ({0}),資源 ({0})
+releaseSourceZip,,Source code (zip),ソースコード (zip),源代码 (zip),原始碼 (zip)
+releaseSourceTarGz,,Source code (tar.gz),ソースコード (tar.gz),源代码 (tar.gz),原始碼 (tar.gz)
+releaseDownloadsCount,String,{0} downloads,{0} 回ダウンロード,{0} 次下载,{0} 次下載
+releaseDownloadArchiveDesc,,Download archive,アーカイブをダウンロード,下载压缩包,下載壓縮包
+releaseCreateTitle,,Create Release,リリースを作成,创建发行版,建立發行版
+releaseTargetBranchSubtitle,String,Target: {0},対象: {0},目标: {0},目標: {0}
+releasePublishing,,Publishing...,公開中...,正在发布...,正在釋出...
+releaseSaveDraft,,Save Draft,下書き保存,保存草稿,儲存草稿
+releasePublish,,Publish,公開,发布,釋出
+releaseNotesLabel,,Release notes (Markdown),リリースノート (Markdown),发行说明 (Markdown),發行說明 (Markdown)
+releaseTagLabel,,Tag name (e.g. v1.2.0),タグ名（例: v1.2.0）,标签名（如 v1.2.0）,標籤名（如 v1.2.0）
+releaseTitleLabel,,Release title (optional),リリースタイトル（任意）,发行版标题（可选）,發行版標題（可選）
+releaseTargetLabel,,Target branch or SHA,対象ブランチまたは SHA,目标分支或 SHA,目標分支或 SHA
+releaseAutoNotes,,Auto-generate release notes,リリースノートを自動生成する,自动生成发行说明,自動生成發行說明
+releaseDraftToggle,,Save as draft,下書きとして保存,保存为草稿,儲存為草稿
 # Repo Discussions & Security
-discussionsCount,Int,{0} discussions,{0} 件のディスカッション
-discussionsHeader,,Discussions,ディスカッション
-discussionsLoading,,Loading discussions...,ディスカッションを読み込み中...
-discussionsDisabledOrEmpty,,Discussions disabled or empty,ディスカッションが無効か、まだありません
-discussionsEmpty,,No discussions yet,ディスカッションはまだありません
-discussionsHint,,"Start a Q&A, idea, or announcement thread with the community.",Q&A やアイデア、お知らせスレッドを作成できます。
-discussionAnswered,,Answered,解決済み
-discussionAnswer,,Answer,ベストアンサー
-discussionRepliesCount,Int,{0} replies,{0} 件の返信
-discussionReplyAction,,Reply,返信
-discussionReplyingTo,String,Replying to @{0},@{0} に返信中
-discussionWriteReply,,Write a reply...,返信を入力...
-discussionAddComment,,Add a comment...,コメントを追加...
-discussionUpvoteDesc,,Upvote,賛成票
-discussionAuthorInCategory,String;String,@{0} in {1},@{0} · カテゴリ: {1}
-discussionNewTitle,,New Discussion,新規ディスカッション
-discussionCategoryLabel,,Category,カテゴリ
-discussionBodyLabel,,Body (Markdown),本文 (Markdown)
-securityHeader,,Security & Dependabot,セキュリティと Dependabot
-securityChecking,,Checking security alerts...,セキュリティアラートを確認中...
-securityDependabotCount,Int,Dependabot Alerts ({0}),Dependabot アラート ({0})
-securityAdvisoriesCount,Int,Security Advisories ({0}),セキュリティアドバイザリ ({0})
-securityAllClearTitle,,No open Dependabot alerts or advisories,未対応の Dependabot アラートやアドバイザリはありません
-securityAllClearDesc,,Dependencies and advisories appear clean for this repository.,このリポジトリの依存関係とアドバイザリはクリーンな状態です。
-securityAffected,String,Affected: {0},影響範囲: {0}
-securityFix,String,Fix: {0},修正バージョン: {0}
+discussionsCount,Int,{0} discussions,{0} 件のディスカッション,{0} 个讨论,{0} 個討論
+discussionsHeader,,Discussions,ディスカッション,讨论,討論
+discussionsLoading,,Loading discussions...,ディスカッションを読み込み中...,正在加载讨论...,正在載入討論...
+discussionsDisabledOrEmpty,,Discussions disabled or empty,ディスカッションが無効か、まだありません,讨论功能已禁用或暂无讨论,討論功能已禁用或暫無討論
+discussionsEmpty,,No discussions yet,ディスカッションはまだありません,暂无讨论,暫無討論
+discussionsHint,,"Start a Q&A, idea, or announcement thread with the community.",Q&A やアイデア、お知らせスレッドを作成できます。,与社区发起问答、想法或公告话题。,與社群發起問答、想法或公告話題。
+discussionAnswered,,Answered,解決済み,已解答,已解答
+discussionAnswer,,Answer,ベストアンサー,最佳答案,最佳答案
+discussionRepliesCount,Int,{0} replies,{0} 件の返信,{0} 条回复,{0} 條回覆
+discussionReplyAction,,Reply,返信,回复,回覆
+discussionReplyingTo,String,Replying to @{0},@{0} に返信中,正在回复 @{0},正在回覆 @{0}
+discussionWriteReply,,Write a reply...,返信を入力...,写下回复...,寫下回復...
+discussionAddComment,,Add a comment...,コメントを追加...,添加评论...,新增評論...
+discussionUpvoteDesc,,Upvote,賛成票,赞同,贊同
+discussionAuthorInCategory,String;String,@{0} in {1},@{0} · カテゴリ: {1},@{0} · 分类: {1},@{0} · 分類: {1}
+discussionNewTitle,,New Discussion,新規ディスカッション,新建讨论,新建討論
+discussionCategoryLabel,,Category,カテゴリ,分类,分類
+discussionBodyLabel,,Body (Markdown),本文 (Markdown),正文 (Markdown),正文 (Markdown)
+securityHeader,,Security & Dependabot,セキュリティと Dependabot,安全与 Dependabot,安全與 Dependabot
+securityChecking,,Checking security alerts...,セキュリティアラートを確認中...,正在检查安全警报...,正在檢查安全警報...
+securityDependabotCount,Int,Dependabot Alerts ({0}),Dependabot アラート ({0}),Dependabot 警报 ({0}),Dependabot 警報 ({0})
+securityAdvisoriesCount,Int,Security Advisories ({0}),セキュリティアドバイザリ ({0}),安全公告 ({0}),安全公告 ({0})
+securityAllClearTitle,,No open Dependabot alerts or advisories,未対応の Dependabot アラートやアドバイザリはありません,没有未处理的 Dependabot 警报或安全公告,沒有未處理的 Dependabot 警報或安全公告
+securityAllClearDesc,,Dependencies and advisories appear clean for this repository.,このリポジトリの依存関係とアドバイザリはクリーンな状態です。,此仓库的依赖与安全公告均无问题。,此倉庫的依賴與安全公告均無問題。
+securityAffected,String,Affected: {0},影響範囲: {0},受影响: {0},受影響: {0}
+securityFix,String,Fix: {0},修正バージョン: {0},修复: {0},修復: {0}
 "# Issue / PR detail, labels, editor, diff viewer, notifications"
-issueDetailTabChat,,Chat,会話
-issueDetailTabChecks,,Checks,チェック
-issueDetailTabFiles,,Files,変更ファイル
-issueLoadingNumber,Int,Loading #{0}...,#{0} を読み込み中...
-issueLoadingChecks,,Loading CI check runs...,CI チェック結果を読み込み中...
-issueNoChecks,,No CI check runs reported,CI チェックの実行結果はありません
-issueRefreshChecks,,Refresh Checks,チェックを更新
-issueRefreshChecksDesc,,Refresh checks,チェックを更新
-issueCheckRunCountOne,Int,{0} check run,チェック {0} 件
-issueCheckRunCountOther,Int,{0} check runs,チェック {0} 件
-issueReviewAction,,Review,レビュー
-issueReopenAction,,Reopen,再開
-issueCloseAction,,Close,クローズ
-issueMergeAction,,Merge,マージ
-issueConflictingAction,,Conflicting,コンフリクト
-issueConflictingBadge,,Conflicting,競合あり
-issueMergeConfirmTitle,Int,Merge #{0}?,#{0} をマージしますか？
-issueMergeFailed,,Merge failed,マージに失敗しました
-issueReopenConfirmTitle,Int,Reopen #{0}?,#{0} を再開しますか？
-issueCloseConfirmTitle,Int,Close #{0}?,#{0} をクローズしますか？
-issueStateUpdateFailed,,Failed to update state,状態の更新に失敗しました
-issueCommentTitle,Int,Comment on #{0},#{0} にコメント
-issueCommentPost,,Post,投稿
-issueCommentLabel,,Markdown comment,コメント (Markdown)
-issueCommentPosted,,Comment posted,コメントを投稿しました
-issueCommentPostFailed,,Failed to post comment,コメントの投稿に失敗しました
-issueSubmitReviewTitle,,Submit PR Review,PR レビューを送信
-issueSubmitAction,,Submit,送信
-issueReviewSummaryLabel,,Review summary (optional for Approve),レビュー総評（承認時は任意）
-issueReviewSubmitted,String,Review submitted ({0}),レビューを送信しました（{0}）
-issueReviewFailed,,Review submission failed,レビューの送信に失敗しました
-issueDecisionLabel,,Decision,判定
-labelsTitle,,Labels,ラベル
-selectLabelsTitle,,Select Labels,ラベルを選択
-loadingLabels,,Loading labels...,ラベルを読み込み中...
-issueManageLabelsTitle,,Manage Labels,ラベルを管理
-issueNoLabels,,No labels found in repository.,リポジトリにラベルがありません。
-issueNewLabel,,New label,新しいラベル
-createLabelAction,,Create label,ラベルを作成
-createdLabelMessage,String,Created label {0},ラベル {0} を作成しました
-failedCreateLabel,,Failed to create label,ラベルの作成に失敗しました
-failedLoadLabels,,Failed to load labels,ラベルの読み込みに失敗しました
-issueLabelsUpdated,,Updated labels,ラベルを更新しました
-failedUpdateLabels,,Failed to update labels,ラベルの更新に失敗しました
-issueManageAssigneesTitle,,Manage Assignees,アサインを管理
-issueNoAssignees,,No assignable users returned.,アサインできるユーザーがいません。
-failedLoadAssignees,,Failed to load assignees,アサイン候補の読み込みに失敗しました
-issueAssigneesUpdated,,Updated assignees,アサインを更新しました
-failedUpdateAssignees,,Failed to update assignees,アサインの更新に失敗しました
-issueSelectMilestoneTitle,,Select Milestone,マイルストーンを選択
-issueNoMilestone,,No milestone,マイルストーンなし
-failedLoadMilestones,,Failed to load milestones,マイルストーンの読み込みに失敗しました
-issueMilestoneUpdated,,Updated milestone,マイルストーンを更新しました
-issueMilestoneCleared,,Cleared milestone,マイルストーンを解除しました
-failedUpdateMilestone,,Failed to update milestone,マイルストーンの更新に失敗しました
-milestoneDue,String,Due {0},期限: {0}
-failedLoadCiChecks,,Failed to load CI checks,CI チェックの読み込みに失敗しました
-issueMergeBlockedPendingChecks,,CI checks are still running. Wait for checks to finish before merging.,CI チェックが実行中です。完了してからマージしてください。
-issueMergeBlockedConflicts,,This pull request has merge conflicts that must be resolved before merging.,コンフリクトがあるためマージできません。先に競合を解消してください。
-issueMergeBlockedBehind,,This branch is out of date with the base branch. Update the branch before merging.,ベースブランチの変更が取り込まれていません。ブランチを更新してからマージしてください。
-issueMergeBlockedReview,,Review approval is required before this pull request can be merged.,承認レビューが必要なためまだマージできません。
-issueMergeBlockedPolicy,,Merging is currently blocked by repository rules or required status checks.,リポジトリの保護ルールまたは必須チェックによりマージがブロックされています。
-issueCheckOpenRunInApp,,Open CI run,CI の詳細を開く
-issueCheckOpenInBrowser,,Open in browser,ブラウザで開く
-issueCheckLoadingRun,,Loading workflow run...,ワークフロー実行を読み込み中...
-issueCheckFailedLoadRun,,Failed to load workflow run details,ワークフロー実行の読み込みに失敗しました
-failedUpdateDraftState,,Failed to update draft state,下書き状態の更新に失敗しました
-reactionFailed,,Reaction failed,リアクションに失敗しました
-addReactionDesc,,Add reaction,リアクションを追加
-reactedDesc,,Reacted,リアクション済み
-noFileDiffs,,No file diffs returned for this pull request.,このプルリクエストのファイル差分はありません。
-filterPullFilesPlaceholder,,Filter files by name...,ファイル名で絞り込み...
-noMatchingPullFiles,,No files match the filter.,絞り込みに一致するファイルはありません。
-reviewCommentLineTitle,String;Int,Review Comment: {0}:{1},レビューコメント: {0}:{1}
-fileCommentTitle,String,File Comment: {0},ファイルコメント: {0}
-addedInlineDiffComment,,Added inline diff comment,差分にインラインコメントを追加しました
-failedPostDiffComment,,Failed to post diff comment,差分コメントの投稿に失敗しました
-issueEditCommentTitle,,Edit Comment,コメントを編集
-commentOnIssueSubtitle,String;Int,@{0} on #{1},@{0}（#{1}）
-issueCommentUpdated,,Updated comment,コメントを更新しました
-failedUpdateComment,,Failed to update comment,コメントの更新に失敗しました
-issueDeleteCommentTitle,,Delete Comment?,コメントを削除しますか？
-issueDeleteCommentConfirm,String,Are you sure you want to delete this comment by @{0}?,@{0} のこのコメントを削除してもよろしいですか？
-issueCommentDeleted,,Deleted comment,コメントを削除しました
-failedDeleteComment,,Failed to delete comment,コメントの削除に失敗しました
-editCommentDesc,,Edit comment,コメントを編集
-deleteCommentDesc,,Delete comment,コメントを削除
-issueRequestReviewersTitle,,Request Reviewers,レビューを依頼
-issueUsernameLabel,,GitHub username,GitHub ユーザー名
-issueRequestAction,,Request,依頼
-addReviewerDesc,,Add reviewer,レビュアーを追加
-requestedReviewersMessage,String,Requested reviewers: {0},レビューを依頼しました: {0}
-failedRequestReviewers,,Failed to request reviewers,レビューの依頼に失敗しました
-reviewersHeader,,Reviewers:,レビュアー:
-systemActorFallback,,system,システム
-issueLabelsCount,Int,Labels ({0}),ラベル ({0})
-issueAssigneesCount,Int,Assignees ({0}),アサイン ({0})
-issueMilestoneFallback,,Milestone,マイルストーン
-issueReviewersCount,Int,Reviewers ({0}),レビュアー ({0})
-issueReadyForReview,,Ready for review,レビュー可能にする
-issueConvertToDraft,,Convert to draft,下書きに変換
-issueDraftNoticeTitle,,This pull request is still a draft,このプルリクエストはまだ下書きです
-issueDraftNoticeBody,,Merging is blocked until it is marked ready for review.,マージは、レビュー可能にするまで拒否されます。
-issueReactAction,,React,リアクション
-mergeSquashLabel,,Squash and merge,スカッシュしてマージ
-mergeCommitLabel,,Create a merge commit,マージコミットを作成
-mergeRebaseLabel,,Rebase and merge,リベースしてマージ
-mergeSquashShortLabel,,Squash,スカッシュ
-mergeCommitShortLabel,,Merge,マージ
-mergeRebaseShortLabel,,Rebase,リベース
-reviewApproveLabel,,Approve,承認
-reviewRequestChangesLabel,,Request changes,変更を要求
-reviewCommentLabel,,Comment,コメント
+issueDetailTabChat,,Chat,会話,对话,對話
+issueDetailTabChecks,,Checks,チェック,检查,檢查
+issueDetailTabFiles,,Files,変更ファイル,文件,檔案
+issueLoadingNumber,Int,Loading #{0}...,#{0} を読み込み中...,正在加载 #{0}...,正在載入 #{0}...
+issueLoadingChecks,,Loading CI check runs...,CI チェック結果を読み込み中...,正在加载 CI 检查结果...,正在載入 CI 檢查結果...
+issueNoChecks,,No CI check runs reported,CI チェックの実行結果はありません,没有 CI 检查结果,沒有 CI 檢查結果
+issueRefreshChecks,,Refresh Checks,チェックを更新,刷新检查,重新整理檢查
+issueRefreshChecksDesc,,Refresh checks,チェックを更新,刷新检查,重新整理檢查
+issueCheckRunCountOne,Int,{0} check run,チェック {0} 件,{0} 次检查,{0} 次檢查
+issueCheckRunCountOther,Int,{0} check runs,チェック {0} 件,{0} 次检查,{0} 次檢查
+issueReviewAction,,Review,レビュー,审查,審查
+issueReopenAction,,Reopen,再開,重新开启,重新開啟
+issueCloseAction,,Close,クローズ,关闭,關閉
+issueMergeAction,,Merge,マージ,合并,合併
+issueConflictingAction,,Conflicting,コンフリクト,冲突,衝突
+issueConflictingBadge,,Conflicting,競合あり,存在冲突,存在衝突
+issueMergeConfirmTitle,Int,Merge #{0}?,#{0} をマージしますか？,合并 #{0}？,合併 #{0}？
+issueMergeFailed,,Merge failed,マージに失敗しました,合并失败,合併失敗
+issueReopenConfirmTitle,Int,Reopen #{0}?,#{0} を再開しますか？,重新开启 #{0}？,重新開啟 #{0}？
+issueCloseConfirmTitle,Int,Close #{0}?,#{0} をクローズしますか？,关闭 #{0}？,關閉 #{0}？
+issueStateUpdateFailed,,Failed to update state,状態の更新に失敗しました,更新状态失败,更新狀態失敗
+issueCommentTitle,Int,Comment on #{0},#{0} にコメント,评论 #{0},評論 #{0}
+issueCommentPost,,Post,投稿,发表,發表
+issueCommentLabel,,Markdown comment,コメント (Markdown),评论 (Markdown),評論 (Markdown)
+issueCommentPosted,,Comment posted,コメントを投稿しました,评论已发表,評論已發表
+issueCommentPostFailed,,Failed to post comment,コメントの投稿に失敗しました,发表评论失败,發表評論失敗
+issueSubmitReviewTitle,,Submit PR Review,PR レビューを送信,提交 PR 审查,提交 PR 審查
+issueSubmitAction,,Submit,送信,提交,提交
+issueReviewSummaryLabel,,Review summary (optional for Approve),レビュー総評（承認時は任意）,审查总结（批准时可选）,審查總結（批准時可選）
+issueReviewSubmitted,String,Review submitted ({0}),レビューを送信しました（{0}）,审查已提交（{0}）,審查已提交（{0}）
+issueReviewFailed,,Review submission failed,レビューの送信に失敗しました,提交审查失败,提交審查失敗
+issueDecisionLabel,,Decision,判定,结论,結論
+labelsTitle,,Labels,ラベル,标签,標籤
+selectLabelsTitle,,Select Labels,ラベルを選択,选择标签,選擇標籤
+loadingLabels,,Loading labels...,ラベルを読み込み中...,正在加载标签...,正在載入標籤...
+issueManageLabelsTitle,,Manage Labels,ラベルを管理,管理标签,管理標籤
+issueNoLabels,,No labels found in repository.,リポジトリにラベルがありません。,仓库中没有标签。,倉庫中沒有標籤。
+issueNewLabel,,New label,新しいラベル,新建标签,新建標籤
+createLabelAction,,Create label,ラベルを作成,创建标签,建立標籤
+createdLabelMessage,String,Created label {0},ラベル {0} を作成しました,已创建标签 {0},已建立標籤 {0}
+failedCreateLabel,,Failed to create label,ラベルの作成に失敗しました,创建标签失败,建立標籤失敗
+failedLoadLabels,,Failed to load labels,ラベルの読み込みに失敗しました,加载标签失败,載入標籤失敗
+issueLabelsUpdated,,Updated labels,ラベルを更新しました,标签已更新,標籤已更新
+failedUpdateLabels,,Failed to update labels,ラベルの更新に失敗しました,更新标签失败,更新標籤失敗
+issueManageAssigneesTitle,,Manage Assignees,アサインを管理,管理指派,管理指派
+issueNoAssignees,,No assignable users returned.,アサインできるユーザーがいません。,没有可指派的用户。,沒有可指派的使用者。
+failedLoadAssignees,,Failed to load assignees,アサイン候補の読み込みに失敗しました,加载可指派用户失败,載入可指派使用者失敗
+issueAssigneesUpdated,,Updated assignees,アサインを更新しました,指派已更新,指派已更新
+failedUpdateAssignees,,Failed to update assignees,アサインの更新に失敗しました,更新指派失败,更新指派失敗
+issueSelectMilestoneTitle,,Select Milestone,マイルストーンを選択,选择里程碑,選擇里程碑
+issueNoMilestone,,No milestone,マイルストーンなし,无里程碑,無里程碑
+failedLoadMilestones,,Failed to load milestones,マイルストーンの読み込みに失敗しました,加载里程碑失败,載入里程碑失敗
+issueMilestoneUpdated,,Updated milestone,マイルストーンを更新しました,里程碑已更新,里程碑已更新
+issueMilestoneCleared,,Cleared milestone,マイルストーンを解除しました,已清除里程碑,已清除里程碑
+failedUpdateMilestone,,Failed to update milestone,マイルストーンの更新に失敗しました,更新里程碑失败,更新里程碑失敗
+milestoneDue,String,Due {0},期限: {0},截止 {0},截止 {0}
+failedLoadCiChecks,,Failed to load CI checks,CI チェックの読み込みに失敗しました,加载 CI 检查失败,載入 CI 檢查失敗
+issueMergeBlockedPendingChecks,,CI checks are still running. Wait for checks to finish before merging.,CI チェックが実行中です。完了してからマージしてください。,CI 检查仍在运行。请等待检查结束后再合并。,CI 檢查仍在執行。請等待檢查結束後再合併。
+issueMergeBlockedConflicts,,This pull request has merge conflicts that must be resolved before merging.,コンフリクトがあるためマージできません。先に競合を解消してください。,此拉取请求存在合并冲突，必须先解决冲突才能合并。,此拉取請求存在合併衝突，必須先解決衝突才能合併。
+issueMergeBlockedBehind,,This branch is out of date with the base branch. Update the branch before merging.,ベースブランチの変更が取り込まれていません。ブランチを更新してからマージしてください。,此分支已落后于基础分支。请先更新分支再合并。,此分支已落後於基礎分支。請先更新分支再合併。
+issueMergeBlockedReview,,Review approval is required before this pull request can be merged.,承認レビューが必要なためまだマージできません。,合并前需要通过审查批准。,合併前需要透過審查批准。
+issueMergeBlockedPolicy,,Merging is currently blocked by repository rules or required status checks.,リポジトリの保護ルールまたは必須チェックによりマージがブロックされています。,当前因仓库规则或必需的状态检查而无法合并。,當前因倉庫規則或必需的狀態檢查而無法合併。
+issueCheckOpenRunInApp,,Open CI run,CI の詳細を開く,打开 CI 运行,開啟 CI 執行
+issueCheckOpenInBrowser,,Open in browser,ブラウザで開く,在浏览器中打开,在瀏覽器中開啟
+issueCheckLoadingRun,,Loading workflow run...,ワークフロー実行を読み込み中...,正在加载工作流运行...,正在載入工作流執行...
+issueCheckFailedLoadRun,,Failed to load workflow run details,ワークフロー実行の読み込みに失敗しました,加载工作流运行详情失败,載入工作流執行詳情失敗
+failedUpdateDraftState,,Failed to update draft state,下書き状態の更新に失敗しました,更新草稿状态失败,更新草稿狀態失敗
+reactionFailed,,Reaction failed,リアクションに失敗しました,表情回应失败,表情回應失敗
+addReactionDesc,,Add reaction,リアクションを追加,添加表情回应,新增表情回應
+reactedDesc,,Reacted,リアクション済み,已回应,已回應
+noFileDiffs,,No file diffs returned for this pull request.,このプルリクエストのファイル差分はありません。,此拉取请求没有文件差异。,此拉取請求沒有檔案差異。
+filterPullFilesPlaceholder,,Filter files by name...,ファイル名で絞り込み...,按文件名筛选...,按檔名篩選...
+noMatchingPullFiles,,No files match the filter.,絞り込みに一致するファイルはありません。,没有符合筛选条件的文件。,沒有符合篩選條件的檔案。
+reviewCommentLineTitle,String;Int,Review Comment: {0}:{1},レビューコメント: {0}:{1},审查评论: {0}:{1},審查評論: {0}:{1}
+fileCommentTitle,String,File Comment: {0},ファイルコメント: {0},文件评论: {0},檔案評論: {0}
+addedInlineDiffComment,,Added inline diff comment,差分にインラインコメントを追加しました,已添加行内差异评论,已新增行內差異評論
+failedPostDiffComment,,Failed to post diff comment,差分コメントの投稿に失敗しました,发表差异评论失败,發表差異評論失敗
+issueEditCommentTitle,,Edit Comment,コメントを編集,编辑评论,編輯評論
+commentOnIssueSubtitle,String;Int,@{0} on #{1},@{0}（#{1}）,@{0} 于 #{1},@{0} 於 #{1}
+issueCommentUpdated,,Updated comment,コメントを更新しました,评论已更新,評論已更新
+failedUpdateComment,,Failed to update comment,コメントの更新に失敗しました,更新评论失败,更新評論失敗
+issueDeleteCommentTitle,,Delete Comment?,コメントを削除しますか？,删除评论？,刪除評論？
+issueDeleteCommentConfirm,String,Are you sure you want to delete this comment by @{0}?,@{0} のこのコメントを削除してもよろしいですか？,确定要删除 @{0} 的这条评论吗？,確定要刪除 @{0} 的這條評論嗎？
+issueCommentDeleted,,Deleted comment,コメントを削除しました,评论已删除,評論已刪除
+failedDeleteComment,,Failed to delete comment,コメントの削除に失敗しました,删除评论失败,刪除評論失敗
+editCommentDesc,,Edit comment,コメントを編集,编辑评论,編輯評論
+deleteCommentDesc,,Delete comment,コメントを削除,删除评论,刪除評論
+issueRequestReviewersTitle,,Request Reviewers,レビューを依頼,请求审查,請求審查
+issueUsernameLabel,,GitHub username,GitHub ユーザー名,GitHub 用户名,GitHub 使用者名稱
+issueRequestAction,,Request,依頼,请求,請求
+addReviewerDesc,,Add reviewer,レビュアーを追加,添加审查者,新增審查者
+requestedReviewersMessage,String,Requested reviewers: {0},レビューを依頼しました: {0},已请求审查: {0},已請求審查: {0}
+failedRequestReviewers,,Failed to request reviewers,レビューの依頼に失敗しました,请求审查失败,請求審查失敗
+reviewersHeader,,Reviewers:,レビュアー:,审查者:,審查者:
+systemActorFallback,,system,システム,系统,系統
+issueLabelsCount,Int,Labels ({0}),ラベル ({0}),标签 ({0}),標籤 ({0})
+issueAssigneesCount,Int,Assignees ({0}),アサイン ({0}),指派 ({0}),指派 ({0})
+issueMilestoneFallback,,Milestone,マイルストーン,里程碑,里程碑
+issueReviewersCount,Int,Reviewers ({0}),レビュアー ({0}),审查者 ({0}),審查者 ({0})
+issueReadyForReview,,Ready for review,レビュー可能にする,标记为可审查,標記為可審查
+issueConvertToDraft,,Convert to draft,下書きに変換,转为草稿,轉為草稿
+issueDraftNoticeTitle,,This pull request is still a draft,このプルリクエストはまだ下書きです,此拉取请求仍是草稿,此拉取請求仍是草稿
+issueDraftNoticeBody,,Merging is blocked until it is marked ready for review.,マージは、レビュー可能にするまで拒否されます。,在标记为可审查之前无法合并。,在標記為可審查之前無法合併。
+issueReactAction,,React,リアクション,回应,回應
+mergeSquashLabel,,Squash and merge,スカッシュしてマージ,压缩合并,壓縮合併
+mergeCommitLabel,,Create a merge commit,マージコミットを作成,创建合并提交,建立合併提交
+mergeRebaseLabel,,Rebase and merge,リベースしてマージ,变基合并,變基合併
+mergeSquashShortLabel,,Squash,スカッシュ,压缩,壓縮
+mergeCommitShortLabel,,Merge,マージ,合并,合併
+mergeRebaseShortLabel,,Rebase,リベース,变基,變基
+reviewApproveLabel,,Approve,承認,批准,批准
+reviewRequestChangesLabel,,Request changes,変更を要求,请求修改,請求修改
+reviewCommentLabel,,Comment,コメント,评论,評論
 # Full-screen editor & diff viewer
-collapseDetails,,Collapse details,詳細を折りたたむ
-expandDetails,,Expand details,詳細を展開
-nothingToPreview,,Nothing to preview yet.,プレビューする内容がありません。
-monospaceCodeHint,,Monospace code,等幅コード
-markdownSupportedHint,,Markdown supported,Markdown 対応
-openFullScreenDiff,,Open full-screen diff,全画面で差分を開く
-closeDiffViewer,,Close diff viewer,差分ビューアを閉じる
-commentOnFile,,Comment on file,ファイルにコメント
-diffScrollMode,,Scroll,横スクロール
-diffWrapMode,,Wrap,折り返し
-diffPrevFile,,Prev file,前のファイル
-diffNextFile,,Next file,次のファイル
-diffTapLineHint,,Tap any diff line to add a review comment.,任意の行をタップしてレビューコメントを追加できます。
-diffBinaryOrLarge,,Binary file or diff too large to display inline.,バイナリファイルまたは差分が大きすぎるためインライン表示できません。
-diffEmptyPatch,,Empty patch.,変更はありません。
+collapseDetails,,Collapse details,詳細を折りたたむ,收起详情,收起詳情
+expandDetails,,Expand details,詳細を展開,展开详情,展開詳情
+nothingToPreview,,Nothing to preview yet.,プレビューする内容がありません。,暂无可预览内容。,暫無可預覽內容。
+monospaceCodeHint,,Monospace code,等幅コード,等宽代码,等寬程式碼
+markdownSupportedHint,,Markdown supported,Markdown 対応,支持 Markdown,支援 Markdown
+openFullScreenDiff,,Open full-screen diff,全画面で差分を開く,打开全屏差异,開啟全屏差異
+closeDiffViewer,,Close diff viewer,差分ビューアを閉じる,关闭差异查看器,關閉差異檢視器
+commentOnFile,,Comment on file,ファイルにコメント,评论文件,評論檔案
+diffScrollMode,,Scroll,横スクロール,横向滚动,橫向滾動
+diffWrapMode,,Wrap,折り返し,自动换行,自動換行
+diffPrevFile,,Prev file,前のファイル,上一个文件,上一個檔案
+diffNextFile,,Next file,次のファイル,下一个文件,下一個檔案
+diffTapLineHint,,Tap any diff line to add a review comment.,任意の行をタップしてレビューコメントを追加できます。,点击任意差异行即可添加审查评论。,點選任意差異行即可新增審查評論。
+diffBinaryOrLarge,,Binary file or diff too large to display inline.,バイナリファイルまたは差分が大きすぎるためインライン表示できません。,二进制文件或差异过大，无法行内显示。,二進位制檔案或差異過大，無法行內顯示。
+diffEmptyPatch,,Empty patch.,変更はありません。,空白补丁。,空白補丁。
 # Notification detail & OS notifications
-notifUpdatedAt,String,Updated: {0},更新: {0}
-notifOpenOnGitHub,,Open on GitHub,GitHub で開く
-notifLoadingDetails,String,Loading {0} details...,詳細を読み込み中...（{0}）
-notifCheckRunsTitle,,Check Runs,チェック実行
-notifWorkflowRunsTitle,,Recent Workflow Runs,最近のワークフロー実行
-notifRerunningFailed,,Re-running failed jobs,失敗したジョブを再実行しています
-notifRerunningWorkflow,,Re-running workflow,ワークフローを再実行しています
-notifCancelRequested,,Cancellation requested,キャンセルをリクエストしました
-subjectIssue,,Issue,Issue
-subjectPullRequest,,Pull Request,プルリクエスト
-subjectCommit,,Commit,コミット
-subjectRelease,,Release,リリース
-subjectDiscussion,,Discussion,ディスカッション
-subjectCheckSuite,,CI / Check Suite,CI / チェック
-subjectNotification,,Notification,通知
-osNotifUrgentChannelName,,Mentions & Review Requests,メンションとレビュー依頼
-osNotifUrgentChannelDesc,,"High-priority GitHub mentions, review requests, and assignments.",優先度の高い GitHub のメンション、レビュー依頼、アサイン通知。
-osNotifActivityChannelName,,Repository Activity,リポジトリのアクティビティ
-osNotifActivityChannelDesc,,General GitHub repository updates and subscribed threads.,GitHub リポジトリの更新や購読中スレッドの一般通知。
-osNotifMarkReadAction,,Mark Read,既読にする
-osNotifBatchTitle,Int,{0} new GitHub notifications,新着の GitHub 通知が {0} 件あります
-osNotifOverflowTitle,Int,+{0} more GitHub notifications,ほかに {0} 件の GitHub 通知があります
-osNotifOverflowBody,,Open the inbox to see all new notifications.,受信箱を開くと、新着の通知をすべて確認できます。
-osNotifLockScreenBody,,You have new notifications,新しい通知があります
-osNotifTestReadyTitle,String,{0} Notifications Ready,{0} の通知が有効です
-osNotifTestReadyBody,,New mentions & review requests will appear here with Mark Read / Done actions.,新しいメンションやレビュー依頼が、既読・完了アクション付きでここに表示されます。
-osNotifDesktopTestTitle,String,{0} Test Notification,{0} テスト通知
-osNotifDesktopTestBody,,Desktop notifications are active and working!,デスクトップ通知は正常に動作しています！
+notifUpdatedAt,String,Updated: {0},更新: {0},更新于 {0},更新於 {0}
+notifOpenOnGitHub,,Open on GitHub,GitHub で開く,在 GitHub 上打开,在 GitHub 上開啟
+notifLoadingDetails,String,Loading {0} details...,詳細を読み込み中...（{0}）,正在加载 {0} 详情...,正在載入 {0} 詳情...
+notifCheckRunsTitle,,Check Runs,チェック実行,检查运行,檢查執行
+notifWorkflowRunsTitle,,Recent Workflow Runs,最近のワークフロー実行,最近的工作流运行,最近的工作流執行
+notifRerunningFailed,,Re-running failed jobs,失敗したジョブを再実行しています,正在重新运行失败的任务,正在重新執行失敗的任務
+notifRerunningWorkflow,,Re-running workflow,ワークフローを再実行しています,正在重新运行工作流,正在重新執行工作流
+notifCancelRequested,,Cancellation requested,キャンセルをリクエストしました,已请求取消,已請求取消
+subjectIssue,,Issue,Issue,Issue,Issue
+subjectPullRequest,,Pull Request,プルリクエスト,拉取请求,拉取請求
+subjectCommit,,Commit,コミット,提交,提交
+subjectRelease,,Release,リリース,发行版,發行版
+subjectDiscussion,,Discussion,ディスカッション,讨论,討論
+subjectCheckSuite,,CI / Check Suite,CI / チェック,CI / 检查套件,CI / 檢查套件
+subjectNotification,,Notification,通知,通知,通知
+osNotifUrgentChannelName,,Mentions & Review Requests,メンションとレビュー依頼,提及与审查请求,提及與審查請求
+osNotifUrgentChannelDesc,,"High-priority GitHub mentions, review requests, and assignments.",優先度の高い GitHub のメンション、レビュー依頼、アサイン通知。,高优先级的 GitHub 提及、审查请求与指派。,高優先順序的 GitHub 提及、審查請求與指派。
+osNotifActivityChannelName,,Repository Activity,リポジトリのアクティビティ,仓库动态,倉庫動態
+osNotifActivityChannelDesc,,General GitHub repository updates and subscribed threads.,GitHub リポジトリの更新や購読中スレッドの一般通知。,GitHub 仓库更新与已订阅会话的常规通知。,GitHub 倉庫更新與已訂閱會話的常規通知。
+osNotifMarkReadAction,,Mark Read,既読にする,标为已读,標為已讀
+osNotifBatchTitle,Int,{0} new GitHub notifications,新着の GitHub 通知が {0} 件あります,有 {0} 条新的 GitHub 通知,有 {0} 條新的 GitHub 通知
+osNotifOverflowTitle,Int,+{0} more GitHub notifications,ほかに {0} 件の GitHub 通知があります,还有 {0} 条 GitHub 通知,還有 {0} 條 GitHub 通知
+osNotifOverflowBody,,Open the inbox to see all new notifications.,受信箱を開くと、新着の通知をすべて確認できます。,打开收件箱查看所有新通知。,開啟收件箱檢視所有新通知。
+osNotifLockScreenBody,,You have new notifications,新しい通知があります,你有新的通知,你有新的通知
+osNotifTestReadyTitle,String,{0} Notifications Ready,{0} の通知が有効です,{0} 通知已就绪,{0} 通知已就緒
+osNotifTestReadyBody,,New mentions & review requests will appear here with Mark Read / Done actions.,新しいメンションやレビュー依頼が、既読・完了アクション付きでここに表示されます。,新的提及与审查请求将在此显示，并带有“标为已读”“完成”操作。,新的提及與審查請求將在此顯示，並帶有“標為已讀”“完成”操作。
+osNotifDesktopTestTitle,String,{0} Test Notification,{0} テスト通知,{0} 测试通知,{0} 測試通知
+osNotifDesktopTestBody,,Desktop notifications are active and working!,デスクトップ通知は正常に動作しています！,桌面通知已启用并正常工作！,桌面通知已啟用並正常工作！
 # Custom Typography & Fonts
-fontSectionTitle,,Typography & Fonts,タイポグラフィとフォント
-primaryFontLabel,,Primary Font,メインフォント
-primaryFontDesc,,"Used first for Latin text, numbers, and symbols",英数字や記号の表示に優先して使われます
-fallbackFontLabel,,Fallback Font,代替フォント
-fallbackFontDesc,,Used for Japanese / CJK and glyphs missing in primary,日本語・CJK やメインフォントに無い文字に使われます
-fallbackFontRequiresAndroid10,,Requires Android 10 or later,Android 10 以降が必要です
-resetFontsToSystemDefault,,Reset to System Default,システム標準に戻す
-fontPreviewTitle,,Preview,プレビュー
-fontPreviewPrimarySample,,The quick brown fox jumps over the lazy dog 0123456789,The quick brown fox jumps over the lazy dog 0123456789
-fontPreviewSecondarySample,,素早い茶色の狐が怠け者の犬を飛び越える — GitHub Pull Request #42,素早い茶色の狐が怠け者の犬を飛び越える — GitHub Pull Request #42
-selectPrimaryFontTitle,,Select Primary Font,メインフォントを選択
-selectFallbackFontTitle,,Select Fallback Font,代替フォントを選択
-importedFontMessage,String,Imported font: {0},フォントを読み込みました: {0}
-failedImportFont,,Failed to import font file,フォントファイルの読み込みに失敗しました
-importFontFileButton,,Import font file (.ttf / .otf / .ttc),フォントファイルを読み込む (.ttf / .otf / .ttc)
-searchSystemFontsPlaceholder,,Search system fonts...,フォントを検索...
-systemDefaultLabel,,System Default,システム標準
-fontGenericSans,,Sans-serif,サンセリフ
-fontGenericSerif,,Serif,セリフ
-fontGenericMonospace,,Monospace,等幅
-importedFontFilesHeader,,Imported Font Files,読み込み済みフォントファイル
-genericFontFamiliesHeader,,Generic Families,汎用フォントファミリー
-loadingSystemFonts,,Loading system fonts...,システムフォントを読み込み中...
-systemFontsHeader,,System Fonts,システムフォント
-noMatchingSystemFonts,,No matching system fonts,一致するシステムフォントがありません
-deleteImportedFontTitle,,Delete imported font?,読み込んだフォントを削除しますか？
-deleteSelectedFontInUseDesc,,This font is currently selected. Text will use System Default instead.,このフォントは現在選択されています。削除するとシステム標準に戻ります。
-failedDeleteFontFile,,Failed to delete font file,フォントファイルの削除に失敗しました
-deleteImportedFontDesc,,Delete imported font,読み込んだフォントを削除
+fontSectionTitle,,Typography & Fonts,タイポグラフィとフォント,字体与排版,字型與排版
+primaryFontLabel,,Primary Font,メインフォント,主字体,主字型
+primaryFontDesc,,"Used first for Latin text, numbers, and symbols",英数字や記号の表示に優先して使われます,优先用于拉丁文字、数字和符号,優先用於拉丁文字、數字和符號
+fallbackFontLabel,,Fallback Font,代替フォント,备用字体,備用字型
+fallbackFontDesc,,Used for Japanese / CJK and glyphs missing in primary,日本語・CJK やメインフォントに無い文字に使われます,用于中文 / CJK 以及主字体缺失的字形,用於中文 / CJK 以及主字型缺失的字形
+fallbackFontRequiresAndroid10,,Requires Android 10 or later,Android 10 以降が必要です,需要 Android 10 或更高版本,需要 Android 10 或更高版本
+resetFontsToSystemDefault,,Reset to System Default,システム標準に戻す,恢复系统默认,恢復系統預設
+fontPreviewTitle,,Preview,プレビュー,预览,預覽
+fontPreviewPrimarySample,,The quick brown fox jumps over the lazy dog 0123456789,The quick brown fox jumps over the lazy dog 0123456789,The quick brown fox jumps over the lazy dog 0123456789,The quick brown fox jumps over the lazy dog 0123456789
+fontPreviewSecondarySample,,素早い茶色の狐が怠け者の犬を飛び越える — GitHub Pull Request #42,素早い茶色の狐が怠け者の犬を飛び越える — GitHub Pull Request #42,敏捷的棕色狐狸跃过那只懒狗 — GitHub 拉取请求 #42,敏捷的棕色狐狸躍過那隻懶狗 — GitHub 拉取請求 #42
+selectPrimaryFontTitle,,Select Primary Font,メインフォントを選択,选择主字体,選擇主字型
+selectFallbackFontTitle,,Select Fallback Font,代替フォントを選択,选择备用字体,選擇備用字型
+importedFontMessage,String,Imported font: {0},フォントを読み込みました: {0},已导入字体: {0},已匯入字型: {0}
+failedImportFont,,Failed to import font file,フォントファイルの読み込みに失敗しました,导入字体文件失败,匯入字型檔案失敗
+importFontFileButton,,Import font file (.ttf / .otf / .ttc),フォントファイルを読み込む (.ttf / .otf / .ttc),导入字体文件 (.ttf / .otf / .ttc),匯入字型檔案 (.ttf / .otf / .ttc)
+searchSystemFontsPlaceholder,,Search system fonts...,フォントを検索...,搜索系统字体...,搜尋系統字型...
+systemDefaultLabel,,System Default,システム標準,系统默认,系統預設
+fontGenericSans,,Sans-serif,サンセリフ,无衬线,無襯線
+fontGenericSerif,,Serif,セリフ,衬线,襯線
+fontGenericMonospace,,Monospace,等幅,等宽,等寬
+importedFontFilesHeader,,Imported Font Files,読み込み済みフォントファイル,已导入的字体文件,已匯入的字型檔案
+genericFontFamiliesHeader,,Generic Families,汎用フォントファミリー,通用字体族,通用字型族
+loadingSystemFonts,,Loading system fonts...,システムフォントを読み込み中...,正在加载系统字体...,正在載入系統字型...
+systemFontsHeader,,System Fonts,システムフォント,系统字体,系統字型
+noMatchingSystemFonts,,No matching system fonts,一致するシステムフォントがありません,没有匹配的系统字体,沒有匹配的系統字型
+deleteImportedFontTitle,,Delete imported font?,読み込んだフォントを削除しますか？,删除已导入的字体？,刪除已匯入的字型？
+deleteSelectedFontInUseDesc,,This font is currently selected. Text will use System Default instead.,このフォントは現在選択されています。削除するとシステム標準に戻ります。,该字体当前正在使用，删除后将改用系统默认字体。,該字型當前正在使用，刪除後將改用系統預設字型。
+failedDeleteFontFile,,Failed to delete font file,フォントファイルの削除に失敗しました,删除字体文件失败,刪除字型檔案失敗
+deleteImportedFontDesc,,Delete imported font,読み込んだフォントを削除,删除已导入字体,刪除已匯入字型
 "# Completion messages, dedicated accessibility labels and error fallbacks"
-issueClosedMessage,Int,Closed #{0},#{0} をクローズしました
-issueReopenedMessage,Int,Reopened #{0},#{0} を再開しました
-prConvertedToDraftMessage,,Converted PR to draft,下書きに変換しました
-prMarkedReadyMessage,,Marked PR ready for review,レビュー可能にしました
-diffCommentBodyLabel,,Comment (Markdown),コメント (Markdown)
-editCommentBodyLabel,,Comment body (Markdown),コメント本文 (Markdown)
-discussionCategoryAll,,All,すべて
-failedLoadWorkflowRuns,,Failed to load workflow runs,ワークフロー実行の読み込みに失敗しました
-failedLoadCommit,,Failed to load commit,コミットの読み込みに失敗しました
-failedLoadLogs,,Failed to load logs,ログの読み込みに失敗しました
-failedRerunWorkflow,,Failed to re-run workflow,ワークフローの再実行に失敗しました
-failedCancelRun,,Failed to cancel run,実行のキャンセルに失敗しました
-markAllReadFailed,,Failed,すべて既読にできませんでした
-refreshDiscussionsDesc,,Refresh discussions,ディスカッションを更新
-refreshDiscussionDesc,,Refresh discussion,ディスカッションを再読み込み
-backToDiscussionsDesc,,Back to discussions,ディスカッション一覧に戻る
-discussionLoading,,Loading discussion...,ディスカッションの詳細を読み込み中...
-cancelReplyDesc,,Cancel reply,返信をキャンセル
-sendCommentDesc,,Send comment,コメントを送信
-refreshSecurityDesc,,Refresh security alerts,セキュリティアラートを更新
-refreshReleasesDesc,,Refresh releases,リリースを更新
-openReleaseInBrowserDesc,,Open release in browser,リリースをブラウザで開く
-downloadAssetDesc,,Download asset,アセットをダウンロード
-repoNewFileButton,,File,ファイル
-refreshCommitsDesc,,Refresh Commits,コミットを更新
-refreshCompareDesc,,Refresh Compare,比較を更新
-swapBaseHeadDesc,,Swap base and head,base と head を入れ替え
-copyGistLinkDesc,,Copy gist link,Gist のリンクをコピー
-gistScopeErrorHint,,Your token may lack the 'gist' scope — sign out and sign in again (or add 'gist' scope).,トークンに 'gist' スコープがない可能性があります。設定からサインアウトして、再度サインインしてください。
-followScopeErrorHint,,Your token may lack the 'user:follow' scope — sign out and sign in again (or add 'user:follow' scope).,トークンに 'user:follow' スコープがない可能性があります。設定からサインアウトして、再度サインインしてください。
-authMethodDeviceFlow,,OAuth device flow,OAuth デバイス認証
-authMethodPat,,Personal access token,パーソナルアクセストークン
-fontFileChooserTitle,,Select Font File (.ttf / .otf / .ttc),フォントファイルを選択 (.ttf / .otf / .ttc)
-fontFileFilterLabel,,"Font files (*.ttf, *.otf, *.ttc)","フォントファイル (*.ttf, *.otf, *.ttc)"
-windowTitle,String,{0} — GitHub Client,{0} — GitHub クライアント
+issueClosedMessage,Int,Closed #{0},#{0} をクローズしました,已关闭 #{0},已關閉 #{0}
+issueReopenedMessage,Int,Reopened #{0},#{0} を再開しました,已重新开启 #{0},已重新開啟 #{0}
+prConvertedToDraftMessage,,Converted PR to draft,下書きに変換しました,已将 PR 转为草稿,已將 PR 轉為草稿
+prMarkedReadyMessage,,Marked PR ready for review,レビュー可能にしました,已将 PR 标记为可审查,已將 PR 標記為可審查
+diffCommentBodyLabel,,Comment (Markdown),コメント (Markdown),评论 (Markdown),評論 (Markdown)
+editCommentBodyLabel,,Comment body (Markdown),コメント本文 (Markdown),评论内容 (Markdown),評論內容 (Markdown)
+discussionCategoryAll,,All,すべて,全部,全部
+failedLoadWorkflowRuns,,Failed to load workflow runs,ワークフロー実行の読み込みに失敗しました,加载工作流运行失败,載入工作流執行失敗
+failedLoadCommit,,Failed to load commit,コミットの読み込みに失敗しました,加载提交失败,載入提交失敗
+failedLoadLogs,,Failed to load logs,ログの読み込みに失敗しました,加载日志失败,載入日誌失敗
+failedRerunWorkflow,,Failed to re-run workflow,ワークフローの再実行に失敗しました,重新运行工作流失败,重新執行工作流失敗
+failedCancelRun,,Failed to cancel run,実行のキャンセルに失敗しました,取消运行失败,取消執行失敗
+markAllReadFailed,,Failed,すべて既読にできませんでした,失败,失敗
+refreshDiscussionsDesc,,Refresh discussions,ディスカッションを更新,刷新讨论,重新整理討論
+refreshDiscussionDesc,,Refresh discussion,ディスカッションを再読み込み,重新加载讨论,重新載入討論
+backToDiscussionsDesc,,Back to discussions,ディスカッション一覧に戻る,返回讨论列表,返回討論列表
+discussionLoading,,Loading discussion...,ディスカッションの詳細を読み込み中...,正在加载讨论...,正在載入討論...
+cancelReplyDesc,,Cancel reply,返信をキャンセル,取消回复,取消回覆
+sendCommentDesc,,Send comment,コメントを送信,发送评论,傳送評論
+refreshSecurityDesc,,Refresh security alerts,セキュリティアラートを更新,刷新安全警报,重新整理安全警報
+refreshReleasesDesc,,Refresh releases,リリースを更新,刷新发行版,重新整理發行版
+openReleaseInBrowserDesc,,Open release in browser,リリースをブラウザで開く,在浏览器中打开发行版,在瀏覽器中開啟發行版
+downloadAssetDesc,,Download asset,アセットをダウンロード,下载资源,下載資源
+repoNewFileButton,,File,ファイル,文件,檔案
+refreshCommitsDesc,,Refresh Commits,コミットを更新,刷新提交,重新整理提交
+refreshCompareDesc,,Refresh Compare,比較を更新,刷新比较,重新整理比較
+swapBaseHeadDesc,,Swap base and head,base と head を入れ替え,交换 base 与 head,交換 base 與 head
+copyGistLinkDesc,,Copy gist link,Gist のリンクをコピー,复制 Gist 链接,複製 Gist 連結
+gistScopeErrorHint,,Your token may lack the 'gist' scope — sign out and sign in again (or add 'gist' scope).,トークンに 'gist' スコープがない可能性があります。設定からサインアウトして、再度サインインしてください。,你的令牌可能缺少 'gist' 权限范围——请退出登录并重新登录（或添加 'gist' 权限）。,你的令牌可能缺少 'gist' 權限範圍——請退出登入並重新登入（或新增 'gist' 權限）。
+followScopeErrorHint,,Your token may lack the 'user:follow' scope — sign out and sign in again (or add 'user:follow' scope).,トークンに 'user:follow' スコープがない可能性があります。設定からサインアウトして、再度サインインしてください。,你的令牌可能缺少 'user:follow' 权限范围——请退出登录并重新登录（或添加 'user:follow' 权限）。,你的令牌可能缺少 'user:follow' 權限範圍——請退出登入並重新登入（或新增 'user:follow' 權限）。
+authMethodDeviceFlow,,OAuth device flow,OAuth デバイス認証,OAuth 设备流程,OAuth 裝置流程
+authMethodPat,,Personal access token,パーソナルアクセストークン,个人访问令牌,個人訪問令牌
+fontFileChooserTitle,,Select Font File (.ttf / .otf / .ttc),フォントファイルを選択 (.ttf / .otf / .ttc),选择字体文件 (.ttf / .otf / .ttc),選擇字型檔案 (.ttf / .otf / .ttc)
+fontFileFilterLabel,,"Font files (*.ttf, *.otf, *.ttc)","フォントファイル (*.ttf, *.otf, *.ttc)","字体文件 (*.ttf, *.otf, *.ttc)","字型檔案 (*.ttf, *.otf, *.ttc)"
+windowTitle,String,{0} — GitHub Client,{0} — GitHub クライアント,{0} — GitHub 客户端,{0} — GitHub 客戶端
 # States and badges and labels picked by code
-badgeDraft,,DRAFT,下書き
-badgeOpen,,OPEN,オープン
-badgeMerged,,MERGED,マージ済み
-badgeClosed,,CLOSED,クローズ
-checkRollupLabel,String,CI: {0},CI: {0}
-fileStatusAdded,,ADD,追加
-fileStatusModified,,MOD,変更
-fileStatusChanged,,CHA,変更
-fileStatusRemoved,,REM,削除
-fileStatusRenamed,,REN,名前変更
-fileStatusCopied,,COP,コピー
-notificationReasonAssign,,assign,アサイン
-notificationReasonAuthor,,author,作成者
-notificationReasonComment,,comment,コメント
-notificationReasonCiActivity,,ci activity,CI 通知
-notificationReasonInvitation,,invitation,招待
-notificationReasonManual,,manual,手動購読
-notificationReasonMention,,mention,メンション
-notificationReasonReviewRequested,,review requested,レビュー依頼
-notificationReasonSecurityAlert,,security alert,セキュリティ
-notificationReasonStateChange,,state change,状態変更
-notificationReasonSubscribed,,subscribed,購読中
-notificationReasonTeamMention,,team mention,チームメンション
-notificationReasonOther,,other,その他
-editorLineCountOne,Int,{0} line,{0} 行
-editorLineCountOther,Int,{0} lines,{0} 行
-editorCharCountOne,Int,{0} char,{0} 文字
-editorCharCountOther,Int,{0} chars,{0} 文字
-editorMetricsLabel,String;String,{0} · {1},{0} · {1}
+badgeDraft,,DRAFT,下書き,草稿,草稿
+badgeOpen,,OPEN,オープン,开启,開啟
+badgeMerged,,MERGED,マージ済み,已合并,已合併
+badgeClosed,,CLOSED,クローズ,已关闭,已關閉
+checkRollupLabel,String,CI: {0},CI: {0},CI: {0},CI: {0}
+fileStatusAdded,,ADD,追加,新增,新增
+fileStatusModified,,MOD,変更,修改,修改
+fileStatusChanged,,CHA,変更,变更,變更
+fileStatusRemoved,,REM,削除,删除,刪除
+fileStatusRenamed,,REN,名前変更,重命名,重新命名
+fileStatusCopied,,COP,コピー,复制,複製
+notificationReasonAssign,,assign,アサイン,指派,指派
+notificationReasonAuthor,,author,作成者,作者,作者
+notificationReasonComment,,comment,コメント,评论,評論
+notificationReasonCiActivity,,ci activity,CI 通知,CI 活动,CI 活動
+notificationReasonInvitation,,invitation,招待,邀请,邀請
+notificationReasonManual,,manual,手動購読,手动订阅,手動訂閱
+notificationReasonMention,,mention,メンション,提及,提及
+notificationReasonReviewRequested,,review requested,レビュー依頼,审查请求,審查請求
+notificationReasonSecurityAlert,,security alert,セキュリティ,安全警报,安全警報
+notificationReasonStateChange,,state change,状態変更,状态变更,狀態變更
+notificationReasonSubscribed,,subscribed,購読中,已订阅,已訂閱
+notificationReasonTeamMention,,team mention,チームメンション,团队提及,團隊提及
+notificationReasonOther,,other,その他,其他,其他
+editorLineCountOne,Int,{0} line,{0} 行,{0} 行,{0} 行
+editorLineCountOther,Int,{0} lines,{0} 行,{0} 行,{0} 行
+editorCharCountOne,Int,{0} char,{0} 文字,{0} 字符,{0} 字元
+editorCharCountOther,Int,{0} chars,{0} 文字,{0} 字符,{0} 字元
+editorMetricsLabel,String;String,{0} · {1},{0} · {1},{0} · {1},{0} · {1}
 # Empty states and confirmations
-noIssuesOrPrsTitleOpen,,No Open Issues or PRs,オープンな Issue / PR はありません
-noIssuesOrPrsTitleClosed,,No Closed Issues or PRs,クローズされた Issue / PR はありません
-noIssuesOrPrsTitleAll,,No All Issues or PRs,Issue / PR はありません
-noIssuesOrPrsBodyOpen,String,There are no open items for '{0}'.,「{0}」に一致するオープンな項目はありません。
-noIssuesOrPrsBodyClosed,String,There are no closed items for '{0}'.,「{0}」に一致するクローズされた項目はありません。
-noIssuesOrPrsBodyAll,String,There are no all items for '{0}'.,「{0}」に一致する項目はありません。
-noIssuesPresetCreated,,created,自分が作成
-noIssuesPresetAssigned,,assigned,自分にアサイン
-noIssuesPresetReviewRequested,,review requested,レビュー依頼
-noIssuesPresetMentioned,,mentioned,メンション
-repoIssuesEmptyTitleOpen,,No Open Issues,オープンな Issue はありません
-repoIssuesEmptyTitleClosed,,No Closed Issues,クローズされた Issue はありません
-repoIssuesEmptyTitleAll,,No All Issues,Issue はありません
-repoIssuesEmptyBodyOpen,,There are no open issues in this repository.,このリポジトリにはオープンな Issue がありません。
-repoIssuesEmptyBodyClosed,,There are no closed issues in this repository.,このリポジトリにはクローズされた Issue がありません。
-repoIssuesEmptyBodyAll,,There are no all issues in this repository.,このリポジトリには Issue がありません。
-repoPullsEmptyTitleOpen,,No Open Pull Requests,オープンなプルリクエストはありません
-repoPullsEmptyTitleClosed,,No Closed Pull Requests,クローズされたプルリクエストはありません
-repoPullsEmptyTitleAll,,No All Pull Requests,プルリクエストはありません
-repoPullsEmptyBodyOpen,,There are no open pull requests in this repository.,このリポジトリにはオープンなプルリクエストがありません。
-repoPullsEmptyBodyClosed,,There are no closed pull requests in this repository.,このリポジトリにはクローズされたプルリクエストがありません。
-repoPullsEmptyBodyAll,,There are no all pull requests in this repository.,このリポジトリにはプルリクエストがありません。
-issueMergedSquash,Int,Merged #{0} (squash),#{0} をマージしました（スカッシュしてマージ）
-issueMergedMerge,Int,Merged #{0} (merge),#{0} をマージしました（マージコミットを作成）
-issueMergedRebase,Int,Merged #{0} (rebase),#{0} をマージしました（リベースしてマージ）
-mergeConfirmQuestionInto,String;String,Are you sure you want to merge into {0} using {1}?,{0} にマージしますか？（{1}）
-mergeConfirmQuestionIntoBase,String,Are you sure you want to merge into base using {0}?,ベースブランチにマージしますか？（{0}）
-confirmCloseIssue,,Are you sure you want to close this issue?,この Issue をクローズしますか？
-confirmClosePullRequest,,Are you sure you want to close this pull request?,このプルリクエストをクローズしますか？
-confirmReopenIssue,,Are you sure you want to reopen this issue?,この Issue を再開しますか？
-confirmReopenPullRequest,,Are you sure you want to reopen this pull request?,このプルリクエストを再開しますか？
+noIssuesOrPrsTitleOpen,,No Open Issues or PRs,オープンな Issue / PR はありません,没有开启的 Issue 或 PR,沒有開啟的 Issue 或 PR
+noIssuesOrPrsTitleClosed,,No Closed Issues or PRs,クローズされた Issue / PR はありません,没有已关闭的 Issue 或 PR,沒有已關閉的 Issue 或 PR
+noIssuesOrPrsTitleAll,,No All Issues or PRs,Issue / PR はありません,没有 Issue 或 PR,沒有 Issue 或 PR
+noIssuesOrPrsBodyOpen,String,There are no open items for '{0}'.,「{0}」に一致するオープンな項目はありません。,没有与“{0}”匹配的开启项。,沒有與“{0}”匹配的開啟項。
+noIssuesOrPrsBodyClosed,String,There are no closed items for '{0}'.,「{0}」に一致するクローズされた項目はありません。,没有与“{0}”匹配的已关闭项。,沒有與“{0}”匹配的已關閉項。
+noIssuesOrPrsBodyAll,String,There are no all items for '{0}'.,「{0}」に一致する項目はありません。,没有与“{0}”匹配的项。,沒有與“{0}”匹配的項。
+noIssuesPresetCreated,,created,自分が作成,我创建的,我建立的
+noIssuesPresetAssigned,,assigned,自分にアサイン,指派给我的,指派給我的
+noIssuesPresetReviewRequested,,review requested,レビュー依頼,审查请求,審查請求
+noIssuesPresetMentioned,,mentioned,メンション,提及我的,提及我的
+repoIssuesEmptyTitleOpen,,No Open Issues,オープンな Issue はありません,没有开启的 Issue,沒有開啟的 Issue
+repoIssuesEmptyTitleClosed,,No Closed Issues,クローズされた Issue はありません,没有已关闭的 Issue,沒有已關閉的 Issue
+repoIssuesEmptyTitleAll,,No All Issues,Issue はありません,没有 Issue,沒有 Issue
+repoIssuesEmptyBodyOpen,,There are no open issues in this repository.,このリポジトリにはオープンな Issue がありません。,此仓库中没有开启的 Issue。,此倉庫中沒有開啟的 Issue。
+repoIssuesEmptyBodyClosed,,There are no closed issues in this repository.,このリポジトリにはクローズされた Issue がありません。,此仓库中没有已关闭的 Issue。,此倉庫中沒有已關閉的 Issue。
+repoIssuesEmptyBodyAll,,There are no all issues in this repository.,このリポジトリには Issue がありません。,此仓库中没有 Issue。,此倉庫中沒有 Issue。
+repoPullsEmptyTitleOpen,,No Open Pull Requests,オープンなプルリクエストはありません,没有开启的拉取请求,沒有開啟的拉取請求
+repoPullsEmptyTitleClosed,,No Closed Pull Requests,クローズされたプルリクエストはありません,没有已关闭的拉取请求,沒有已關閉的拉取請求
+repoPullsEmptyTitleAll,,No All Pull Requests,プルリクエストはありません,没有拉取请求,沒有拉取請求
+repoPullsEmptyBodyOpen,,There are no open pull requests in this repository.,このリポジトリにはオープンなプルリクエストがありません。,此仓库中没有开启的拉取请求。,此倉庫中沒有開啟的拉取請求。
+repoPullsEmptyBodyClosed,,There are no closed pull requests in this repository.,このリポジトリにはクローズされたプルリクエストがありません。,此仓库中没有已关闭的拉取请求。,此倉庫中沒有已關閉的拉取請求。
+repoPullsEmptyBodyAll,,There are no all pull requests in this repository.,このリポジトリにはプルリクエストがありません。,此仓库中没有拉取请求。,此倉庫中沒有拉取請求。
+issueMergedSquash,Int,Merged #{0} (squash),#{0} をマージしました（スカッシュしてマージ）,已合并 #{0}（压缩合并）,已合併 #{0}（壓縮合併）
+issueMergedMerge,Int,Merged #{0} (merge),#{0} をマージしました（マージコミットを作成）,已合并 #{0}（合并提交）,已合併 #{0}（合併提交）
+issueMergedRebase,Int,Merged #{0} (rebase),#{0} をマージしました（リベースしてマージ）,已合并 #{0}（变基合并）,已合併 #{0}（變基合併）
+mergeConfirmQuestionInto,String;String,Are you sure you want to merge into {0} using {1}?,{0} にマージしますか？（{1}）,确定要在 {0} 上执行{1}吗？,確定要在 {0} 上執行{1}嗎？
+mergeConfirmQuestionIntoBase,String,Are you sure you want to merge into base using {0}?,ベースブランチにマージしますか？（{0}）,确定要在基础分支上执行{0}吗？,確定要在基礎分支上執行{0}嗎？
+confirmCloseIssue,,Are you sure you want to close this issue?,この Issue をクローズしますか？,确定要关闭此 Issue 吗？,確定要關閉此 Issue 嗎？
+confirmClosePullRequest,,Are you sure you want to close this pull request?,このプルリクエストをクローズしますか？,确定要关闭此拉取请求吗？,確定要關閉此拉取請求嗎？
+confirmReopenIssue,,Are you sure you want to reopen this issue?,この Issue を再開しますか？,确定要重新开启此 Issue 吗？,確定要重新開啟此 Issue 嗎？
+confirmReopenPullRequest,,Are you sure you want to reopen this pull request?,このプルリクエストを再開しますか？,确定要重新开启此拉取请求吗？,確定要重新開啟此拉取請求嗎？
 # Errors and sign-in status (the English UI shows the message from GitHub or the network layer as is. The en column here is a reference for translators)
-errorWithHttpStatus,String;Int,{0} (HTTP {1}),{0}（HTTP {1}）
-errorSignInAgainSuffix,,. Please sign in again.,。サインインし直してください。
-errorHintSuffix,String,. {0},。{0}
+errorWithHttpStatus,String;Int,{0} (HTTP {1}),{0}（HTTP {1}）,{0}（HTTP {1}）,{0}（HTTP {1}）
+errorSignInAgainSuffix,,. Please sign in again.,。サインインし直してください。,。请重新登录。,。請重新登入。
+errorHintSuffix,String,. {0},。{0},。{0},。{0}
 errorWithDetail,String;String,"{0}
 Details: {1}","{0}
-詳細: {1}"
-jobLogsErrorNetwork,,Logs unavailable. Check your network connection.,ログを取得できません。ネットワーク接続を確認してください。
-jobLogsErrorHttp,Int,Logs unavailable (HTTP {0}). Check the repo scope and whether the logs have expired.,ログを取得できません（HTTP {0}）。repo スコープと、ログの保持期限が切れていないかを確認してください。
-dependabotNoticeForbidden,,Viewing Dependabot alerts requires admin access to the repository or the security_events scope.,Dependabot アラートを表示するには、リポジトリの管理者権限または security_events 権限が必要です。
-dependabotNoticeDisabled,,Dependabot vulnerability alerts are not enabled for this repository.,このリポジトリでは Dependabot の脆弱性アラートが有効になっていません。
-dependabotNoticeFailed,,Could not load Dependabot alerts.,Dependabot アラートを取得できませんでした。
-dependabotNoticeFailedHttp,Int,Could not load Dependabot alerts (HTTP {0}).,Dependabot アラートを取得できませんでした（HTTP {0}）。
-deviceFlowWaitCodeIssued,String,Enter this code on GitHub to authorize {0}.,GitHub でこのコードを入力して、{0} を承認してください。
-deviceFlowWaitPending,,Waiting for approval in the browser...,ブラウザでの承認を待っています...
-deviceFlowWaitNetworkRetry,,Temporary network error. Retrying...,一時的なネットワークエラーです。再試行しています...
-deviceFlowWaitSlowDown,Int,GitHub asked to slow down. Checking every {0} seconds...,GitHub のレート制限のため、{0} 秒ごとに確認しています...
-deviceFlowVerifying,,Signing in...,サインイン処理中...
-deviceFlowErrorMissingClientId,,Enter an OAuth client ID.,OAuth クライアント ID を入力してください。
-deviceFlowErrorRejected,,GitHub refused to issue a device code. Check the client ID.,GitHub がデバイスコードの発行を拒否しました。クライアント ID を確認してください。
-deviceFlowErrorRejectedHttp,Int,GitHub refused to issue a device code (HTTP {0}). Check the client ID.,GitHub がデバイスコードの発行を拒否しました（HTTP {0}）。クライアント ID を確認してください。
-deviceFlowErrorNetwork,,Could not connect to GitHub. Check your network connection.,GitHub に接続できませんでした。ネットワーク接続を確認してください。
-deviceFlowErrorExpired,,The device code expired. Request a new code.,デバイスコードの有効期限が切れました。新しいコードを取得してください。
-deviceFlowErrorDenied,,Authorization was denied in the browser.,ブラウザで承認が拒否されました。
-deviceFlowErrorTimedOut,,Authorization was not completed in time. Try again.,時間内に承認されませんでした。もう一度お試しください。
-deviceFlowErrorFailed,,Authentication with GitHub failed. Try again.,GitHub での認証に失敗しました。もう一度お試しください。
-deviceFlowErrorDisabled,String,"Device Flow is not enabled for this OAuth App. Turn on ""Enable Device Flow"" in the OAuth App settings on GitHub (error: {0}).",この OAuth App では Device Flow が有効になっていません。GitHub の OAuth App の設定で「Enable Device Flow」をオンにしてください（エラー: {0}）。
-deviceFlowErrorBadClientId,String,The client ID is not valid. Check the client ID you entered (error: {0}).,クライアント ID が正しくありません。入力したクライアント ID を確認してください（エラー: {0}）。
-deviceFlowErrorFailedWithCode,String,Authentication with GitHub failed (error: {0}).,GitHub での認証に失敗しました（エラー: {0}）。
+詳細: {1}","{0}
+详情: {1}","{0}
+詳情: {1}"
+jobLogsErrorNetwork,,Logs unavailable. Check your network connection.,ログを取得できません。ネットワーク接続を確認してください。,日志不可用。请检查网络连接。,日誌不可用。請檢查網路連線。
+jobLogsErrorHttp,Int,Logs unavailable (HTTP {0}). Check the repo scope and whether the logs have expired.,ログを取得できません（HTTP {0}）。repo スコープと、ログの保持期限が切れていないかを確認してください。,日志不可用（HTTP {0}）。请检查 repo 权限范围以及日志是否已过期。,日誌不可用（HTTP {0}）。請檢查 repo 權限範圍以及日誌是否已過期。
+dependabotNoticeForbidden,,Viewing Dependabot alerts requires admin access to the repository or the security_events scope.,Dependabot アラートを表示するには、リポジトリの管理者権限または security_events 権限が必要です。,查看 Dependabot 警报需要仓库管理员权限或 security_events 权限。,檢視 Dependabot 警報需要倉庫管理員權限或 security_events 權限。
+dependabotNoticeDisabled,,Dependabot vulnerability alerts are not enabled for this repository.,このリポジトリでは Dependabot の脆弱性アラートが有効になっていません。,此仓库未启用 Dependabot 漏洞警报。,此倉庫未啟用 Dependabot 漏洞警報。
+dependabotNoticeFailed,,Could not load Dependabot alerts.,Dependabot アラートを取得できませんでした。,无法加载 Dependabot 警报。,無法載入 Dependabot 警報。
+dependabotNoticeFailedHttp,Int,Could not load Dependabot alerts (HTTP {0}).,Dependabot アラートを取得できませんでした（HTTP {0}）。,无法加载 Dependabot 警报（HTTP {0}）。,無法載入 Dependabot 警報（HTTP {0}）。
+deviceFlowWaitCodeIssued,String,Enter this code on GitHub to authorize {0}.,GitHub でこのコードを入力して、{0} を承認してください。,请在 GitHub 上输入此代码以授权 {0}。,請在 GitHub 上輸入此程式碼以授權 {0}。
+deviceFlowWaitPending,,Waiting for approval in the browser...,ブラウザでの承認を待っています...,正在等待浏览器中的授权...,正在等待瀏覽器中的授權...
+deviceFlowWaitNetworkRetry,,Temporary network error. Retrying...,一時的なネットワークエラーです。再試行しています...,临时网络错误，正在重试...,臨時網路錯誤，正在重試...
+deviceFlowWaitSlowDown,Int,GitHub asked to slow down. Checking every {0} seconds...,GitHub のレート制限のため、{0} 秒ごとに確認しています...,GitHub 要求降低请求频率。正在每 {0} 秒检查一次...,GitHub 要求降低請求頻率。正在每 {0} 秒檢查一次...
+deviceFlowVerifying,,Signing in...,サインイン処理中...,正在登录...,正在登入...
+deviceFlowErrorMissingClientId,,Enter an OAuth client ID.,OAuth クライアント ID を入力してください。,请输入 OAuth 客户端 ID。,請輸入 OAuth 客戶端 ID。
+deviceFlowErrorRejected,,GitHub refused to issue a device code. Check the client ID.,GitHub がデバイスコードの発行を拒否しました。クライアント ID を確認してください。,GitHub 拒绝签发设备代码。请检查客户端 ID。,GitHub 拒絕簽發裝置程式碼。請檢查客戶端 ID。
+deviceFlowErrorRejectedHttp,Int,GitHub refused to issue a device code (HTTP {0}). Check the client ID.,GitHub がデバイスコードの発行を拒否しました（HTTP {0}）。クライアント ID を確認してください。,GitHub 拒绝签发设备代码（HTTP {0}）。请检查客户端 ID。,GitHub 拒絕簽發裝置程式碼（HTTP {0}）。請檢查客戶端 ID。
+deviceFlowErrorNetwork,,Could not connect to GitHub. Check your network connection.,GitHub に接続できませんでした。ネットワーク接続を確認してください。,无法连接到 GitHub。请检查网络连接。,無法連線到 GitHub。請檢查網路連線。
+deviceFlowErrorExpired,,The device code expired. Request a new code.,デバイスコードの有効期限が切れました。新しいコードを取得してください。,设备代码已过期。请获取新代码。,裝置程式碼已過期。請獲取新程式碼。
+deviceFlowErrorDenied,,Authorization was denied in the browser.,ブラウザで承認が拒否されました。,浏览器中的授权被拒绝。,瀏覽器中的授權被拒絕。
+deviceFlowErrorTimedOut,,Authorization was not completed in time. Try again.,時間内に承認されませんでした。もう一度お試しください。,未在时限内完成授权。请重试。,未在時限內完成授權。請重試。
+deviceFlowErrorFailed,,Authentication with GitHub failed. Try again.,GitHub での認証に失敗しました。もう一度お試しください。,与 GitHub 的认证失败。请重试。,與 GitHub 的認證失敗。請重試。
+deviceFlowErrorDisabled,String,"Device Flow is not enabled for this OAuth App. Turn on ""Enable Device Flow"" in the OAuth App settings on GitHub (error: {0}).",この OAuth App では Device Flow が有効になっていません。GitHub の OAuth App の設定で「Enable Device Flow」をオンにしてください（エラー: {0}）。,此 OAuth App 未启用 Device Flow。请在 GitHub 的 OAuth App 设置中开启“Enable Device Flow”（错误: {0}）。,此 OAuth App 未啟用 Device Flow。請在 GitHub 的 OAuth App 設定中開啟“Enable Device Flow”（錯誤: {0}）。
+deviceFlowErrorBadClientId,String,The client ID is not valid. Check the client ID you entered (error: {0}).,クライアント ID が正しくありません。入力したクライアント ID を確認してください（エラー: {0}）。,客户端 ID 无效。请检查输入的客户端 ID（错误: {0}）。,客戶端 ID 無效。請檢查輸入的客戶端 ID（錯誤: {0}）。
+deviceFlowErrorFailedWithCode,String,Authentication with GitHub failed (error: {0}).,GitHub での認証に失敗しました（エラー: {0}）。,与 GitHub 的认证失败（错误: {0}）。,與 GitHub 的認證失敗（錯誤: {0}）。
 # Values from the GitHub API (the English UI shows the API value as is. The en column here is a reference for translators)
-checkRollupSuccess,,SUCCESS,成功
-checkRollupFailure,,FAILURE,失敗
-checkRollupPending,,PENDING,保留中
-checkRollupExpected,,EXPECTED,待機中
-checkConclusionSuccess,,SUCCESS,成功
-checkConclusionFailure,,FAILURE,失敗
-checkConclusionTimedOut,,TIMED_OUT,タイムアウト
-checkConclusionCancelled,,CANCELLED,キャンセル
-checkConclusionSkipped,,SKIPPED,スキップ
-checkConclusionNeutral,,NEUTRAL,中立
-checkConclusionActionRequired,,ACTION_REQUIRED,要対応
-checkConclusionStale,,STALE,古い結果
-checkConclusionQueued,,QUEUED,待機中
-checkConclusionPending,,PENDING,保留中
-checkConclusionInProgress,,IN_PROGRESS,実行中
-checkConclusionCompleted,,COMPLETED,完了
-compareStatusAhead,,AHEAD,先行
-compareStatusBehind,,BEHIND,遅れ
-compareStatusDiverged,,DIVERGED,分岐
-compareStatusIdentical,,IDENTICAL,同一
-reviewStateApproved,,APPROVED,承認済み
-reviewStateChangesRequested,,CHANGES REQUESTED,変更要求
-reviewStateCommented,,COMMENTED,コメント
-reviewStateReviewRequired,,REVIEW REQUIRED,レビュー待ち
-reviewStateDismissed,,DISMISSED,却下
-reviewStatePending,,PENDING,保留中
-authorAssociationOwner,,OWNER,オーナー
-authorAssociationMember,,MEMBER,メンバー
-authorAssociationCollaborator,,COLLABORATOR,コラボレーター
-authorAssociationContributor,,CONTRIBUTOR,コントリビューター
-authorAssociationFirstTimeContributor,,FIRST_TIME_CONTRIBUTOR,初めてのコントリビューター
-authorAssociationFirstTimer,,FIRST_TIMER,GitHub 初参加
-authorAssociationMannequin,,MANNEQUIN,マネキン
-reactionThumbsUp,,thumbs up,いいね
-reactionThumbsDown,,thumbs down,よくないね
-reactionLaugh,,laugh,笑い
-reactionHooray,,hooray,お祝い
-reactionConfused,,confused,困惑
-reactionHeart,,heart,ハート
-reactionRocket,,rocket,ロケット
-reactionEyes,,eyes,注目
-severityCritical,,CRITICAL,緊急
-severityHigh,,HIGH,高
-severityMedium,,MEDIUM,中
-severityLow,,LOW,低
+checkRollupSuccess,,SUCCESS,成功,成功,成功
+checkRollupFailure,,FAILURE,失敗,失败,失敗
+checkRollupPending,,PENDING,保留中,等待中,等待中
+checkRollupExpected,,EXPECTED,待機中,预期中,預期中
+checkConclusionSuccess,,SUCCESS,成功,成功,成功
+checkConclusionFailure,,FAILURE,失敗,失败,失敗
+checkConclusionTimedOut,,TIMED_OUT,タイムアウト,超时,超時
+checkConclusionCancelled,,CANCELLED,キャンセル,已取消,已取消
+checkConclusionSkipped,,SKIPPED,スキップ,已跳过,已跳過
+checkConclusionNeutral,,NEUTRAL,中立,中性,中性
+checkConclusionActionRequired,,ACTION_REQUIRED,要対応,需要操作,需要操作
+checkConclusionStale,,STALE,古い結果,过时,過時
+checkConclusionQueued,,QUEUED,待機中,已排队,已排隊
+checkConclusionPending,,PENDING,保留中,等待中,等待中
+checkConclusionInProgress,,IN_PROGRESS,実行中,进行中,進行中
+checkConclusionCompleted,,COMPLETED,完了,已完成,已完成
+compareStatusAhead,,AHEAD,先行,领先,領先
+compareStatusBehind,,BEHIND,遅れ,落后,落後
+compareStatusDiverged,,DIVERGED,分岐,分叉,分叉
+compareStatusIdentical,,IDENTICAL,同一,一致,一致
+reviewStateApproved,,APPROVED,承認済み,已批准,已批准
+reviewStateChangesRequested,,CHANGES REQUESTED,変更要求,请求修改,請求修改
+reviewStateCommented,,COMMENTED,コメント,已评论,已評論
+reviewStateReviewRequired,,REVIEW REQUIRED,レビュー待ち,需要审查,需要審查
+reviewStateDismissed,,DISMISSED,却下,已驳回,已駁回
+reviewStatePending,,PENDING,保留中,待处理,待處理
+authorAssociationOwner,,OWNER,オーナー,所有者,所有者
+authorAssociationMember,,MEMBER,メンバー,成员,成員
+authorAssociationCollaborator,,COLLABORATOR,コラボレーター,协作者,協作者
+authorAssociationContributor,,CONTRIBUTOR,コントリビューター,贡献者,貢獻者
+authorAssociationFirstTimeContributor,,FIRST_TIME_CONTRIBUTOR,初めてのコントリビューター,首次贡献者,首次貢獻者
+authorAssociationFirstTimer,,FIRST_TIMER,GitHub 初参加,首次参与,首次參與
+authorAssociationMannequin,,MANNEQUIN,マネキン,占位账号,佔位賬號
+reactionThumbsUp,,thumbs up,いいね,赞,贊
+reactionThumbsDown,,thumbs down,よくないね,踩,踩
+reactionLaugh,,laugh,笑い,大笑,大笑
+reactionHooray,,hooray,お祝い,庆祝,慶祝
+reactionConfused,,confused,困惑,困惑,困惑
+reactionHeart,,heart,ハート,爱心,愛心
+reactionRocket,,rocket,ロケット,火箭,火箭
+reactionEyes,,eyes,注目,关注,關注
+severityCritical,,CRITICAL,緊急,严重,嚴重
+severityHigh,,HIGH,高,高,高
+severityMedium,,MEDIUM,中,中,中
+severityLow,,LOW,低,低,低
 # Activity feed and timeline (the English UI shows the phrase built by the network layer as is. The en column here is a reference for translators. {0} is actorSubject or systemActorSubject)
-actorSubject,String,{0},{0} が
-systemActorSubject,,@system,システムが
-timelineClosed,String,{0} closed this,{0}クローズしました
-timelineReopened,String,{0} reopened this,{0}再開しました
-timelineMergedIntoBase,String,{0} merged into base,{0}ベースブランチにマージしました
-timelineMergedInto,String;String,{0} merged into {1},{0} {1} にマージしました
-timelineUnrecognized,String;String,{0} {1},{0} {1}
-activityPushed,String;String;Int,{0} pushed {2} commits to {1},{0} {1} に {2} 件のコミットをプッシュしました
-activityPrOpened,String;Int,{0} opened pull request #{1},{0}プルリクエスト #{1} を作成しました
-activityPrOpenedNoNumber,String,{0} opened a pull request,{0}プルリクエストを作成しました
-activityPrMerged,String;Int,{0} merged pull request #{1},{0}プルリクエスト #{1} をマージしました
-activityPrMergedNoNumber,String,{0} merged a pull request,{0}プルリクエストをマージしました
-activityPrClosed,String;Int,{0} closed pull request #{1},{0}プルリクエスト #{1} をクローズしました
-activityPrClosedNoNumber,String,{0} closed a pull request,{0}プルリクエストをクローズしました
-activityPrReopened,String;Int,{0} reopened pull request #{1},{0}プルリクエスト #{1} を再開しました
-activityPrReopenedNoNumber,String,{0} reopened a pull request,{0}プルリクエストを再開しました
-activityPrEdited,String;Int,{0} edited pull request #{1},{0}プルリクエスト #{1} を編集しました
-activityPrEditedNoNumber,String,{0} edited a pull request,{0}プルリクエストを編集しました
-activityPrReadyForReview,String;Int,{0} marked pull request #{1} as ready for review,{0}プルリクエスト #{1} をレビュー可能にしました
-activityPrReadyForReviewNoNumber,String,{0} marked a pull request as ready for review,{0}プルリクエストをレビュー可能にしました
-activityPrConvertedToDraft,String;Int,{0} converted pull request #{1} to a draft,{0}プルリクエスト #{1} を下書きに変換しました
-activityPrConvertedToDraftNoNumber,String,{0} converted a pull request to a draft,{0}プルリクエストを下書きに変換しました
-activityPrReviewRequested,String;Int,{0} requested review on pull request #{1},{0}プルリクエスト #{1} のレビューを依頼しました
-activityPrReviewRequestedNoNumber,String,{0} requested review on a pull request,{0}プルリクエストのレビューを依頼しました
-activityPrAssigned,String;Int,{0} changed assignees of pull request #{1},{0}プルリクエスト #{1} のアサインを変更しました
-activityPrAssignedNoNumber,String,{0} changed assignees of a pull request,{0}プルリクエストのアサインを変更しました
-activityPrUpdated,String;Int,{0} updated pull request #{1},{0}プルリクエスト #{1} を更新しました
-activityPrUpdatedNoNumber,String,{0} updated a pull request,{0}プルリクエストを更新しました
-activityIssueOpened,String;Int,{0} opened issue #{1},{0} Issue #{1} を作成しました
-activityIssueOpenedNoNumber,String,{0} opened an issue,{0} Issue を作成しました
-activityIssueClosed,String;Int,{0} closed issue #{1},{0} Issue #{1} をクローズしました
-activityIssueClosedNoNumber,String,{0} closed an issue,{0} Issue をクローズしました
-activityIssueReopened,String;Int,{0} reopened issue #{1},{0} Issue #{1} を再開しました
-activityIssueReopenedNoNumber,String,{0} reopened an issue,{0} Issue を再開しました
-activityIssueEdited,String;Int,{0} edited issue #{1},{0} Issue #{1} を編集しました
-activityIssueEditedNoNumber,String,{0} edited an issue,{0} Issue を編集しました
-activityIssueAssigned,String;Int,{0} changed assignees of issue #{1},{0} Issue #{1} のアサインを変更しました
-activityIssueAssignedNoNumber,String,{0} changed assignees of an issue,{0} Issue のアサインを変更しました
-activityIssueUpdated,String;Int,{0} updated issue #{1},{0} Issue #{1} を更新しました
-activityIssueUpdatedNoNumber,String,{0} updated an issue,{0} Issue を更新しました
-activityCommentedOn,String;Int,{0} commented on #{1},{0} #{1} にコメントしました
-activityCommentedOnThread,String,{0} commented on a thread,{0}スレッドにコメントしました
-activityReviewApproved,String;Int,{0} approved pull request #{1},{0}プルリクエスト #{1} を承認しました
-activityReviewApprovedNoNumber,String,{0} approved a pull request,{0}プルリクエストを承認しました
-activityReviewChangesRequested,String;Int,{0} requested changes on pull request #{1},{0}プルリクエスト #{1} に変更を要求しました
-activityReviewChangesRequestedNoNumber,String,{0} requested changes on a pull request,{0}プルリクエストに変更を要求しました
-activityReviewReviewed,String;Int,{0} reviewed pull request #{1},{0}プルリクエスト #{1} をレビューしました
-activityReviewReviewedNoNumber,String,{0} reviewed a pull request,{0}プルリクエストをレビューしました
-activityStarred,String,{0} starred the repository,{0}リポジトリにスターを付けました
-activityForked,String,{0} forked the repository,{0}リポジトリをフォークしました
-activityMadePublic,String,{0} made the repository public,{0}リポジトリを公開しました
-activityCreatedBranch,String;String,{0} created branch {1},{0}ブランチ {1} を作成しました
-activityCreatedBranchNoName,String,{0} created a branch,{0}ブランチを作成しました
-activityCreatedTag,String;String,{0} created tag {1},{0}タグ {1} を作成しました
-activityCreatedTagNoName,String,{0} created a tag,{0}タグを作成しました
-activityCreatedRepository,String;String,{0} created repository {1},{0}リポジトリ {1} を作成しました
-activityCreatedRepositoryNoName,String,{0} created a repository,{0}リポジトリを作成しました
-activityCreatedRef,String;String,{0} created ref {1},{0}参照 {1} を作成しました
-activityCreatedRefNoName,String,{0} created a ref,{0}参照を作成しました
-activityDeletedBranch,String;String,{0} deleted branch {1},{0}ブランチ {1} を削除しました
-activityDeletedBranchNoName,String,{0} deleted a branch,{0}ブランチを削除しました
-activityDeletedTag,String;String,{0} deleted tag {1},{0}タグ {1} を削除しました
-activityDeletedTagNoName,String,{0} deleted a tag,{0}タグを削除しました
-activityDeletedRepository,String;String,{0} deleted repository {1},{0}リポジトリ {1} を削除しました
-activityDeletedRepositoryNoName,String,{0} deleted a repository,{0}リポジトリを削除しました
-activityDeletedRef,String;String,{0} deleted ref {1},{0}参照 {1} を削除しました
-activityDeletedRefNoName,String,{0} deleted a ref,{0}参照を削除しました
-activityReleasePublished,String;String,{0} published release {1},{0}リリース {1} を公開しました
-activityReleasePublishedNoTag,String,{0} published a release,{0}リリースを公開しました
-activityReleaseCreated,String;String,{0} created release {1},{0}リリース {1} を作成しました
-activityReleaseCreatedNoTag,String,{0} created a release,{0}リリースを作成しました
-activityReleaseEdited,String;String,{0} edited release {1},{0}リリース {1} を編集しました
-activityReleaseEditedNoTag,String,{0} edited a release,{0}リリースを編集しました
-activityReleaseDeleted,String;String,{0} deleted release {1},{0}リリース {1} を削除しました
-activityReleaseDeletedNoTag,String,{0} deleted a release,{0}リリースを削除しました
-activityReleaseUnpublished,String;String,{0} unpublished release {1},{0}リリース {1} の公開を取り消しました
-activityReleaseUnpublishedNoTag,String,{0} unpublished a release,{0}リリースの公開を取り消しました
-activityReleaseUpdated,String;String,{0} updated release {1},{0}リリース {1} を更新しました
-activityReleaseUpdatedNoTag,String,{0} updated a release,{0}リリースを更新しました
-activityPrereleased,String;String,{0} published pre-release {1},{0}プレリリース {1} を公開しました
-activityPrereleasedNoTag,String,{0} published a pre-release,{0}プレリリースを公開しました
-activityMemberAdded,String;String,{0} added {1} as a collaborator,{0} {1} をコラボレーターに追加しました
-activityMemberAddedNoName,String,{0} added a collaborator,{0}コラボレーターを追加しました
-activityMemberRemoved,String;String,{0} removed collaborator {1},{0} {1} をコラボレーターから削除しました
-activityMemberRemovedNoName,String,{0} removed a collaborator,{0}コラボレーターを削除しました
-activityMemberEdited,String;String,{0} changed the permissions of {1},{0} {1} の権限を変更しました
-activityMemberEditedNoName,String,{0} changed a collaborator's permissions,{0}コラボレーターの権限を変更しました
-activityCommitComment,String,{0} commented on a commit,{0}コミットにコメントしました
-activityWikiUpdated,String,{0} updated the wiki,{0} Wiki を更新しました
-activityUnknown,String,{0} activity,{0} のアクティビティ
-activityUnknownWithDetail,String;String,{0} {1},{0} のアクティビティ（{1}）
+actorSubject,String,{0},{0} が,{0},{0}
+systemActorSubject,,@system,システムが,系统,系統
+timelineClosed,String,{0} closed this,{0}クローズしました,{0} 关闭了此项,{0} 關閉了此項
+timelineReopened,String,{0} reopened this,{0}再開しました,{0} 重新开启了此项,{0} 重新開啟了此項
+timelineMergedIntoBase,String,{0} merged into base,{0}ベースブランチにマージしました,{0} 合并到了基础分支,{0} 合併到了基礎分支
+timelineMergedInto,String;String,{0} merged into {1},{0} {1} にマージしました,{0} 合并到了 {1},{0} 合併到了 {1}
+timelineUnrecognized,String;String,{0} {1},{0} {1},{0} {1},{0} {1}
+activityPushed,String;String;Int,{0} pushed {2} commits to {1},{0} {1} に {2} 件のコミットをプッシュしました,{0} 向 {1} 推送了 {2} 个提交,{0} 向 {1} 推送了 {2} 個提交
+activityPrOpened,String;Int,{0} opened pull request #{1},{0}プルリクエスト #{1} を作成しました,{0} 创建了拉取请求 #{1},{0} 建立了拉取請求 #{1}
+activityPrOpenedNoNumber,String,{0} opened a pull request,{0}プルリクエストを作成しました,{0} 创建了一个拉取请求,{0} 建立了一個拉取請求
+activityPrMerged,String;Int,{0} merged pull request #{1},{0}プルリクエスト #{1} をマージしました,{0} 合并了拉取请求 #{1},{0} 合併了拉取請求 #{1}
+activityPrMergedNoNumber,String,{0} merged a pull request,{0}プルリクエストをマージしました,{0} 合并了一个拉取请求,{0} 合併了一個拉取請求
+activityPrClosed,String;Int,{0} closed pull request #{1},{0}プルリクエスト #{1} をクローズしました,{0} 关闭了拉取请求 #{1},{0} 關閉了拉取請求 #{1}
+activityPrClosedNoNumber,String,{0} closed a pull request,{0}プルリクエストをクローズしました,{0} 关闭了一个拉取请求,{0} 關閉了一個拉取請求
+activityPrReopened,String;Int,{0} reopened pull request #{1},{0}プルリクエスト #{1} を再開しました,{0} 重新开启了拉取请求 #{1},{0} 重新開啟了拉取請求 #{1}
+activityPrReopenedNoNumber,String,{0} reopened a pull request,{0}プルリクエストを再開しました,{0} 重新开启了一个拉取请求,{0} 重新開啟了一個拉取請求
+activityPrEdited,String;Int,{0} edited pull request #{1},{0}プルリクエスト #{1} を編集しました,{0} 编辑了拉取请求 #{1},{0} 編輯了拉取請求 #{1}
+activityPrEditedNoNumber,String,{0} edited a pull request,{0}プルリクエストを編集しました,{0} 编辑了一个拉取请求,{0} 編輯了一個拉取請求
+activityPrReadyForReview,String;Int,{0} marked pull request #{1} as ready for review,{0}プルリクエスト #{1} をレビュー可能にしました,{0} 将拉取请求 #{1} 标记为可审查,{0} 將拉取請求 #{1} 標記為可審查
+activityPrReadyForReviewNoNumber,String,{0} marked a pull request as ready for review,{0}プルリクエストをレビュー可能にしました,{0} 将一个拉取请求标记为可审查,{0} 將一個拉取請求標記為可審查
+activityPrConvertedToDraft,String;Int,{0} converted pull request #{1} to a draft,{0}プルリクエスト #{1} を下書きに変換しました,{0} 将拉取请求 #{1} 转为草稿,{0} 將拉取請求 #{1} 轉為草稿
+activityPrConvertedToDraftNoNumber,String,{0} converted a pull request to a draft,{0}プルリクエストを下書きに変換しました,{0} 将一个拉取请求转为草稿,{0} 將一個拉取請求轉為草稿
+activityPrReviewRequested,String;Int,{0} requested review on pull request #{1},{0}プルリクエスト #{1} のレビューを依頼しました,{0} 请求了对拉取请求 #{1} 的审查,{0} 請求了對拉取請求 #{1} 的審查
+activityPrReviewRequestedNoNumber,String,{0} requested review on a pull request,{0}プルリクエストのレビューを依頼しました,{0} 请求了对一个拉取请求的审查,{0} 請求了對一個拉取請求的審查
+activityPrAssigned,String;Int,{0} changed assignees of pull request #{1},{0}プルリクエスト #{1} のアサインを変更しました,{0} 更改了拉取请求 #{1} 的指派,{0} 更改了拉取請求 #{1} 的指派
+activityPrAssignedNoNumber,String,{0} changed assignees of a pull request,{0}プルリクエストのアサインを変更しました,{0} 更改了一个拉取请求的指派,{0} 更改了一個拉取請求的指派
+activityPrUpdated,String;Int,{0} updated pull request #{1},{0}プルリクエスト #{1} を更新しました,{0} 更新了拉取请求 #{1},{0} 更新了拉取請求 #{1}
+activityPrUpdatedNoNumber,String,{0} updated a pull request,{0}プルリクエストを更新しました,{0} 更新了一个拉取请求,{0} 更新了一個拉取請求
+activityIssueOpened,String;Int,{0} opened issue #{1},{0} Issue #{1} を作成しました,{0} 创建了 Issue #{1},{0} 建立了 Issue #{1}
+activityIssueOpenedNoNumber,String,{0} opened an issue,{0} Issue を作成しました,{0} 创建了一个 Issue,{0} 建立了一個 Issue
+activityIssueClosed,String;Int,{0} closed issue #{1},{0} Issue #{1} をクローズしました,{0} 关闭了 Issue #{1},{0} 關閉了 Issue #{1}
+activityIssueClosedNoNumber,String,{0} closed an issue,{0} Issue をクローズしました,{0} 关闭了一个 Issue,{0} 關閉了一個 Issue
+activityIssueReopened,String;Int,{0} reopened issue #{1},{0} Issue #{1} を再開しました,{0} 重新开启了 Issue #{1},{0} 重新開啟了 Issue #{1}
+activityIssueReopenedNoNumber,String,{0} reopened an issue,{0} Issue を再開しました,{0} 重新开启了一个 Issue,{0} 重新開啟了一個 Issue
+activityIssueEdited,String;Int,{0} edited issue #{1},{0} Issue #{1} を編集しました,{0} 编辑了 Issue #{1},{0} 編輯了 Issue #{1}
+activityIssueEditedNoNumber,String,{0} edited an issue,{0} Issue を編集しました,{0} 编辑了一个 Issue,{0} 編輯了一個 Issue
+activityIssueAssigned,String;Int,{0} changed assignees of issue #{1},{0} Issue #{1} のアサインを変更しました,{0} 更改了 Issue #{1} 的指派,{0} 更改了 Issue #{1} 的指派
+activityIssueAssignedNoNumber,String,{0} changed assignees of an issue,{0} Issue のアサインを変更しました,{0} 更改了一个 Issue 的指派,{0} 更改了一個 Issue 的指派
+activityIssueUpdated,String;Int,{0} updated issue #{1},{0} Issue #{1} を更新しました,{0} 更新了 Issue #{1},{0} 更新了 Issue #{1}
+activityIssueUpdatedNoNumber,String,{0} updated an issue,{0} Issue を更新しました,{0} 更新了一个 Issue,{0} 更新了一個 Issue
+activityCommentedOn,String;Int,{0} commented on #{1},{0} #{1} にコメントしました,{0} 评论了 #{1},{0} 評論了 #{1}
+activityCommentedOnThread,String,{0} commented on a thread,{0}スレッドにコメントしました,{0} 评论了一个话题,{0} 評論了一個話題
+activityReviewApproved,String;Int,{0} approved pull request #{1},{0}プルリクエスト #{1} を承認しました,{0} 批准了拉取请求 #{1},{0} 批准了拉取請求 #{1}
+activityReviewApprovedNoNumber,String,{0} approved a pull request,{0}プルリクエストを承認しました,{0} 批准了一个拉取请求,{0} 批准了一個拉取請求
+activityReviewChangesRequested,String;Int,{0} requested changes on pull request #{1},{0}プルリクエスト #{1} に変更を要求しました,{0} 对拉取请求 #{1} 请求了修改,{0} 對拉取請求 #{1} 請求了修改
+activityReviewChangesRequestedNoNumber,String,{0} requested changes on a pull request,{0}プルリクエストに変更を要求しました,{0} 对一个拉取请求请求了修改,{0} 對一個拉取請求請求了修改
+activityReviewReviewed,String;Int,{0} reviewed pull request #{1},{0}プルリクエスト #{1} をレビューしました,{0} 审查了拉取请求 #{1},{0} 審查了拉取請求 #{1}
+activityReviewReviewedNoNumber,String,{0} reviewed a pull request,{0}プルリクエストをレビューしました,{0} 审查了一个拉取请求,{0} 審查了一個拉取請求
+activityStarred,String,{0} starred the repository,{0}リポジトリにスターを付けました,{0} 为此仓库加了星标,{0} 為此倉庫加了星標
+activityForked,String,{0} forked the repository,{0}リポジトリをフォークしました,{0} Fork 了此仓库,{0} Fork 了此倉庫
+activityMadePublic,String,{0} made the repository public,{0}リポジトリを公開しました,{0} 将此仓库设为公开,{0} 將此倉庫設為公開
+activityCreatedBranch,String;String,{0} created branch {1},{0}ブランチ {1} を作成しました,{0} 创建了分支 {1},{0} 建立了分支 {1}
+activityCreatedBranchNoName,String,{0} created a branch,{0}ブランチを作成しました,{0} 创建了一个分支,{0} 建立了一個分支
+activityCreatedTag,String;String,{0} created tag {1},{0}タグ {1} を作成しました,{0} 创建了标签 {1},{0} 建立了標籤 {1}
+activityCreatedTagNoName,String,{0} created a tag,{0}タグを作成しました,{0} 创建了一个标签,{0} 建立了一個標籤
+activityCreatedRepository,String;String,{0} created repository {1},{0}リポジトリ {1} を作成しました,{0} 创建了仓库 {1},{0} 建立了倉庫 {1}
+activityCreatedRepositoryNoName,String,{0} created a repository,{0}リポジトリを作成しました,{0} 创建了一个仓库,{0} 建立了一個倉庫
+activityCreatedRef,String;String,{0} created ref {1},{0}参照 {1} を作成しました,{0} 创建了引用 {1},{0} 建立了引用 {1}
+activityCreatedRefNoName,String,{0} created a ref,{0}参照を作成しました,{0} 创建了一个引用,{0} 建立了一個引用
+activityDeletedBranch,String;String,{0} deleted branch {1},{0}ブランチ {1} を削除しました,{0} 删除了分支 {1},{0} 刪除了分支 {1}
+activityDeletedBranchNoName,String,{0} deleted a branch,{0}ブランチを削除しました,{0} 删除了一个分支,{0} 刪除了一個分支
+activityDeletedTag,String;String,{0} deleted tag {1},{0}タグ {1} を削除しました,{0} 删除了标签 {1},{0} 刪除了標籤 {1}
+activityDeletedTagNoName,String,{0} deleted a tag,{0}タグを削除しました,{0} 删除了一个标签,{0} 刪除了一個標籤
+activityDeletedRepository,String;String,{0} deleted repository {1},{0}リポジトリ {1} を削除しました,{0} 删除了仓库 {1},{0} 刪除了倉庫 {1}
+activityDeletedRepositoryNoName,String,{0} deleted a repository,{0}リポジトリを削除しました,{0} 删除了一个仓库,{0} 刪除了一個倉庫
+activityDeletedRef,String;String,{0} deleted ref {1},{0}参照 {1} を削除しました,{0} 删除了引用 {1},{0} 刪除了引用 {1}
+activityDeletedRefNoName,String,{0} deleted a ref,{0}参照を削除しました,{0} 删除了一个引用,{0} 刪除了一個引用
+activityReleasePublished,String;String,{0} published release {1},{0}リリース {1} を公開しました,{0} 发布了发行版 {1},{0} 釋出了發行版 {1}
+activityReleasePublishedNoTag,String,{0} published a release,{0}リリースを公開しました,{0} 发布了一个发行版,{0} 釋出了一個發行版
+activityReleaseCreated,String;String,{0} created release {1},{0}リリース {1} を作成しました,{0} 创建了发行版 {1},{0} 建立了發行版 {1}
+activityReleaseCreatedNoTag,String,{0} created a release,{0}リリースを作成しました,{0} 创建了一个发行版,{0} 建立了一個發行版
+activityReleaseEdited,String;String,{0} edited release {1},{0}リリース {1} を編集しました,{0} 编辑了发行版 {1},{0} 編輯了發行版 {1}
+activityReleaseEditedNoTag,String,{0} edited a release,{0}リリースを編集しました,{0} 编辑了一个发行版,{0} 編輯了一個發行版
+activityReleaseDeleted,String;String,{0} deleted release {1},{0}リリース {1} を削除しました,{0} 删除了发行版 {1},{0} 刪除了發行版 {1}
+activityReleaseDeletedNoTag,String,{0} deleted a release,{0}リリースを削除しました,{0} 删除了一个发行版,{0} 刪除了一個發行版
+activityReleaseUnpublished,String;String,{0} unpublished release {1},{0}リリース {1} の公開を取り消しました,{0} 取消了发行版 {1} 的发布,{0} 取消了發行版 {1} 的釋出
+activityReleaseUnpublishedNoTag,String,{0} unpublished a release,{0}リリースの公開を取り消しました,{0} 取消了一个发行版的发布,{0} 取消了一個發行版的釋出
+activityReleaseUpdated,String;String,{0} updated release {1},{0}リリース {1} を更新しました,{0} 更新了发行版 {1},{0} 更新了發行版 {1}
+activityReleaseUpdatedNoTag,String,{0} updated a release,{0}リリースを更新しました,{0} 更新了一个发行版,{0} 更新了一個發行版
+activityPrereleased,String;String,{0} published pre-release {1},{0}プレリリース {1} を公開しました,{0} 发布了预发布版 {1},{0} 釋出了預釋出版 {1}
+activityPrereleasedNoTag,String,{0} published a pre-release,{0}プレリリースを公開しました,{0} 发布了一个预发布版,{0} 釋出了一個預釋出版
+activityMemberAdded,String;String,{0} added {1} as a collaborator,{0} {1} をコラボレーターに追加しました,{0} 将 {1} 添加为协作者,{0} 將 {1} 新增為協作者
+activityMemberAddedNoName,String,{0} added a collaborator,{0}コラボレーターを追加しました,{0} 添加了一位协作者,{0} 新增了一位協作者
+activityMemberRemoved,String;String,{0} removed collaborator {1},{0} {1} をコラボレーターから削除しました,{0} 移除了协作者 {1},{0} 移除了協作者 {1}
+activityMemberRemovedNoName,String,{0} removed a collaborator,{0}コラボレーターを削除しました,{0} 移除了一位协作者,{0} 移除了一位協作者
+activityMemberEdited,String;String,{0} changed the permissions of {1},{0} {1} の権限を変更しました,{0} 更改了 {1} 的权限,{0} 更改了 {1} 的權限
+activityMemberEditedNoName,String,{0} changed a collaborator's permissions,{0}コラボレーターの権限を変更しました,{0} 更改了协作者的权限,{0} 更改了協作者的權限
+activityCommitComment,String,{0} commented on a commit,{0}コミットにコメントしました,{0} 评论了提交,{0} 評論了提交
+activityWikiUpdated,String,{0} updated the wiki,{0} Wiki を更新しました,{0} 更新了 Wiki,{0} 更新了 Wiki
+activityUnknown,String,{0} activity,{0} のアクティビティ,{0} 的动态,{0} 的動態
+activityUnknownWithDetail,String;String,{0} {1},{0} のアクティビティ（{1}）,{0} 的动态（{1}）,{0} 的動態（{1}）
 # Repo Labels & Milestones Management
-repoIssuesSectionSwitchDesc,,Switch section,表示を切り替え
-repoIssuesSectionIssues,,Issues,Issue
-repoIssuesSectionLabels,,Labels,ラベル
-repoIssuesSectionMilestones,,Milestones,マイルストーン
-repoRefreshLabels,,Refresh labels,ラベルを更新
-repoRefreshMilestones,,Refresh milestones,マイルストーンを更新
-repoNoMilestones,,No milestones found in repository.,リポジトリにマイルストーンがありません。
-labelNewTitle,,New Label,新しいラベル
-labelEditTitle,,Edit Label,ラベルを編集
-labelNameLabel,,Name,名前
-labelDescriptionLabel,,Description (optional),説明（任意）
-labelColorLabel,,Color (Hex),カラーコード (Hex)
-labelUpdatedMessage,String,Updated label {0},ラベル {0} を更新しました
-failedUpdateLabel,,Failed to update label,ラベルの更新に失敗しました
-labelDeleteTitle,,Delete label?,ラベルを削除しますか？
-labelDeleteConfirm,String,"Delete label ""{0}""? Issues and pull requests with this label will lose it.",ラベル「{0}」を削除しますか？このラベルが付いている Issue や PR からも外れます。
-labelDeletedMessage,String,Deleted label {0},ラベル {0} を削除しました
-failedDeleteLabel,,Failed to delete label,ラベルの削除に失敗しました
-editLabelDesc,,Edit label,ラベルを編集
-deleteLabelDesc,,Delete label,ラベルを削除
-milestoneNewTitle,,New Milestone,新しいマイルストーン
-milestoneEditTitle,,Edit Milestone,マイルストーンを編集
-milestoneTitleLabel,,Title,タイトル
-milestoneDescriptionLabel,,Description (optional),説明（任意）
-milestoneDueDateLabel,,Due date (YYYY-MM-DD optional),期限日（YYYY-MM-DD・任意）
-milestoneDueDateError,,Enter a valid date as YYYY-MM-DD.,YYYY-MM-DD 形式で有効な日付を入力してください。
-milestoneProgressSummary,Int;Int;Int,{0}% complete ({1} / {2} closed),進捗 {0}%（{1} / {2} 完了）
-milestoneCountsSummary,Int;Int,{0} open · {1} closed,オープン {0} · クローズ {1}
-milestoneCloseAction,,Close milestone,マイルストーンをクローズ
-milestoneReopenAction,,Reopen milestone,マイルストーンを再開
-milestoneEditDesc,,Edit milestone,マイルストーンを編集
-milestoneDeleteDesc,,Delete milestone,マイルストーンを削除
-milestoneDeleteTitle,,Delete milestone?,マイルストーンを削除しますか？
-milestoneDeleteConfirm,String,"Delete milestone ""{0}""? Linked issues and pull requests will keep their state without this milestone.",マイルストーン「{0}」を削除しますか？紐付いている Issue や PR はそのまま残り、マイルストーンのみ解除されます。
-milestoneCreatedMessage,String,Created milestone {0},マイルストーン {0} を作成しました
-failedCreateMilestone,,Failed to create milestone,マイルストーンの作成に失敗しました
-milestoneUpdatedMessage,String,Updated milestone {0},マイルストーン {0} を更新しました
-milestoneDeletedMessage,String,Deleted milestone {0},マイルストーン {0} を削除しました
-failedDeleteMilestone,,Failed to delete milestone,マイルストーンの削除に失敗しました
+repoIssuesSectionSwitchDesc,,Switch section,表示を切り替え,切换栏目,切換欄目
+repoIssuesSectionIssues,,Issues,Issue,Issue,Issue
+repoIssuesSectionLabels,,Labels,ラベル,标签,標籤
+repoIssuesSectionMilestones,,Milestones,マイルストーン,里程碑,里程碑
+repoRefreshLabels,,Refresh labels,ラベルを更新,刷新标签,重新整理標籤
+repoRefreshMilestones,,Refresh milestones,マイルストーンを更新,刷新里程碑,重新整理里程碑
+repoNoMilestones,,No milestones found in repository.,リポジトリにマイルストーンがありません。,仓库中没有里程碑。,倉庫中沒有里程碑。
+labelNewTitle,,New Label,新しいラベル,新建标签,新建標籤
+labelEditTitle,,Edit Label,ラベルを編集,编辑标签,編輯標籤
+labelNameLabel,,Name,名前,名称,名稱
+labelDescriptionLabel,,Description (optional),説明（任意）,说明（可选）,說明（可選）
+labelColorLabel,,Color (Hex),カラーコード (Hex),颜色 (Hex),顏色 (Hex)
+labelUpdatedMessage,String,Updated label {0},ラベル {0} を更新しました,已更新标签 {0},已更新標籤 {0}
+failedUpdateLabel,,Failed to update label,ラベルの更新に失敗しました,更新标签失败,更新標籤失敗
+labelDeleteTitle,,Delete label?,ラベルを削除しますか？,删除标签？,刪除標籤？
+labelDeleteConfirm,String,"Delete label ""{0}""? Issues and pull requests with this label will lose it.",ラベル「{0}」を削除しますか？このラベルが付いている Issue や PR からも外れます。,删除标签“{0}”？带有此标签的 Issue 和拉取请求将不再包含它。,刪除標籤“{0}”？帶有此標籤的 Issue 和拉取請求將不再包含它。
+labelDeletedMessage,String,Deleted label {0},ラベル {0} を削除しました,已删除标签 {0},已刪除標籤 {0}
+failedDeleteLabel,,Failed to delete label,ラベルの削除に失敗しました,删除标签失败,刪除標籤失敗
+editLabelDesc,,Edit label,ラベルを編集,编辑标签,編輯標籤
+deleteLabelDesc,,Delete label,ラベルを削除,删除标签,刪除標籤
+milestoneNewTitle,,New Milestone,新しいマイルストーン,新建里程碑,新建里程碑
+milestoneEditTitle,,Edit Milestone,マイルストーンを編集,编辑里程碑,編輯里程碑
+milestoneTitleLabel,,Title,タイトル,标题,標題
+milestoneDescriptionLabel,,Description (optional),説明（任意）,说明（可选）,說明（可選）
+milestoneDueDateLabel,,Due date (YYYY-MM-DD optional),期限日（YYYY-MM-DD・任意）,截止日期（YYYY-MM-DD，可选）,截止日期（YYYY-MM-DD，可選）
+milestoneDueDateError,,Enter a valid date as YYYY-MM-DD.,YYYY-MM-DD 形式で有効な日付を入力してください。,请输入 YYYY-MM-DD 格式的有效日期。,請輸入 YYYY-MM-DD 格式的有效日期。
+milestoneProgressSummary,Int;Int;Int,{0}% complete ({1} / {2} closed),進捗 {0}%（{1} / {2} 完了）,已完成 {0}%（{1} / {2} 已关闭）,已完成 {0}%（{1} / {2} 已關閉）
+milestoneCountsSummary,Int;Int,{0} open · {1} closed,オープン {0} · クローズ {1},开启 {0} · 已关闭 {1},開啟 {0} · 已關閉 {1}
+milestoneCloseAction,,Close milestone,マイルストーンをクローズ,关闭里程碑,關閉里程碑
+milestoneReopenAction,,Reopen milestone,マイルストーンを再開,重新开启里程碑,重新開啟里程碑
+milestoneEditDesc,,Edit milestone,マイルストーンを編集,编辑里程碑,編輯里程碑
+milestoneDeleteDesc,,Delete milestone,マイルストーンを削除,删除里程碑,刪除里程碑
+milestoneDeleteTitle,,Delete milestone?,マイルストーンを削除しますか？,删除里程碑？,刪除里程碑？
+milestoneDeleteConfirm,String,"Delete milestone ""{0}""? Linked issues and pull requests will keep their state without this milestone.",マイルストーン「{0}」を削除しますか？紐付いている Issue や PR はそのまま残り、マイルストーンのみ解除されます。,删除里程碑“{0}”？关联的 Issue 和拉取请求会保留原状态，仅移除里程碑。,刪除里程碑“{0}”？關聯的 Issue 和拉取請求會保留原狀態，僅移除里程碑。
+milestoneCreatedMessage,String,Created milestone {0},マイルストーン {0} を作成しました,已创建里程碑 {0},已建立里程碑 {0}
+failedCreateMilestone,,Failed to create milestone,マイルストーンの作成に失敗しました,创建里程碑失败,建立里程碑失敗
+milestoneUpdatedMessage,String,Updated milestone {0},マイルストーン {0} を更新しました,已更新里程碑 {0},已更新里程碑 {0}
+milestoneDeletedMessage,String,Deleted milestone {0},マイルストーン {0} を削除しました,已删除里程碑 {0},已刪除里程碑 {0}
+failedDeleteMilestone,,Failed to delete milestone,マイルストーンの削除に失敗しました,删除里程碑失败,刪除里程碑失敗
 # Issue & PR Media Attachments
-editorAttachMedia,,Attach,添付
-editorAttachingMedia,,Uploading...,アップロード中...
-editorAttachFailed,,"Couldn't attach the file. Check your connection and try again.",ファイルを添付できませんでした。接続を確認して、もう一度お試しください。
-editorAttachEmpty,,The selected file is empty.,選択したファイルは空です。
-editorAttachUnsupportedType,,"This file type can't be attached here. Use GitHub Web to upload the file, then paste the link into the editor.",この形式のファイルはここでは添付できません。GitHub Web でアップロードし、生成されたリンクをエディターに貼り付けてください。
-editorAttachImageTooLarge,,"Images must be 10 MB or smaller. Choose a smaller image.",画像は 10 MB 以下にしてください。小さい画像を選択してください。
-editorAttachVideoTooLarge,,"Videos must be 100 MB or smaller. Choose a smaller video.",動画は 100 MB 以下にしてください。小さい動画を選択してください。
-editorAttachWritePermission,,"Attaching files needs write access to this repository and a token that supports attachments. Use GitHub Web to upload the file, then paste the link here.",ファイルを添付するには、このリポジトリへの書き込み権限と添付に対応したトークンが必要です。GitHub Web でアップロードし、リンクをここに貼り付けてください。
-editorAttachCredentialUnsupported,,"This sign-in method can't attach files. Use GitHub Web to upload the file, then paste the link here, or sign in with a token that supports attachments.",このサインイン方法ではファイルを添付できません。GitHub Web でアップロードしてリンクをここに貼り付けるか、添付に対応したトークンでサインインしてください。
-editorAttachRejected,,"GitHub rejected the attachment. Use GitHub Web to upload the file, then paste the link here.",GitHub が添付を拒否しました。GitHub Web でアップロードし、リンクをここに貼り付けてください。
-editorAttachUnexpectedResponse,,GitHub returned an unexpected response. Nothing was attached.,GitHub から予期しない応答が返されました。ファイルは添付されていません。
-editorAttachRedirected,,GitHub returned an unexpected redirect. Nothing was attached.,GitHub から予期しないリダイレクトが返されました。ファイルは添付されていません。
-editorAttachAccountChanged,,The signed-in account changed. Select the file again.,サインイン中のアカウントが変更されました。ファイルを選択し直してください。
-editorAttachChooserTitle,,"Select photo, video, or file",写真・動画・ファイルを選択
-editorAttachPickPhotoVideo,,Photo or Video,写真または動画
-editorAttachPickFile,,Browse Files,ファイルを選択
+editorAttachMedia,,Attach,添付,附件,附件
+editorAttachingMedia,,Uploading...,アップロード中...,正在上传...,正在上傳...
+editorAttachFailed,,Couldn't attach the file. Check your connection and try again.,ファイルを添付できませんでした。接続を確認して、もう一度お試しください。,无法附加文件。请检查连接后重试。,無法附加檔案。請檢查連線後重試。
+editorAttachEmpty,,The selected file is empty.,選択したファイルは空です。,所选文件为空。,所選檔案為空。
+editorAttachUnsupportedType,,"This file type can't be attached here. Use GitHub Web to upload the file, then paste the link into the editor.",この形式のファイルはここでは添付できません。GitHub Web でアップロードし、生成されたリンクをエディターに貼り付けてください。,此处无法附加该类型的文件。请使用 GitHub 网页上传文件，再将生成的链接粘贴到编辑器。,此處無法附加該型別的檔案。請使用 GitHub 網頁上傳檔案，再將生成的連結貼上到編輯器。
+editorAttachImageTooLarge,,Images must be 10 MB or smaller. Choose a smaller image.,画像は 10 MB 以下にしてください。小さい画像を選択してください。,图片需小于等于 10 MB。请选择更小的图片。,圖片需小於等於 10 MB。請選擇更小的圖片。
+editorAttachVideoTooLarge,,Videos must be 100 MB or smaller. Choose a smaller video.,動画は 100 MB 以下にしてください。小さい動画を選択してください。,视频需小于等于 100 MB。请选择更小的视频。,影片需小於等於 100 MB。請選擇更小的影片。
+editorAttachWritePermission,,"Attaching files needs write access to this repository and a token that supports attachments. Use GitHub Web to upload the file, then paste the link here.",ファイルを添付するには、このリポジトリへの書き込み権限と添付に対応したトークンが必要です。GitHub Web でアップロードし、リンクをここに貼り付けてください。,附加文件需要此仓库的写入权限以及支持附件的令牌。请使用 GitHub 网页上传文件，再将链接粘贴到此处。,附加檔案需要此倉庫的寫入權限以及支援附件的令牌。請使用 GitHub 網頁上傳檔案，再將連結貼上到此處。
+editorAttachCredentialUnsupported,,"This sign-in method can't attach files. Use GitHub Web to upload the file, then paste the link here, or sign in with a token that supports attachments.",このサインイン方法ではファイルを添付できません。GitHub Web でアップロードしてリンクをここに貼り付けるか、添付に対応したトークンでサインインしてください。,此登录方式无法附加文件。请使用 GitHub 网页上传文件后粘贴链接，或使用支持附件的令牌登录。,此登入方式無法附加檔案。請使用 GitHub 網頁上傳檔案後貼上連結，或使用支援附件的令牌登入。
+editorAttachRejected,,"GitHub rejected the attachment. Use GitHub Web to upload the file, then paste the link here.",GitHub が添付を拒否しました。GitHub Web でアップロードし、リンクをここに貼り付けてください。,GitHub 拒绝了该附件。请使用 GitHub 网页上传文件，再将链接粘贴到此处。,GitHub 拒絕了該附件。請使用 GitHub 網頁上傳檔案，再將連結貼上到此處。
+editorAttachUnexpectedResponse,,GitHub returned an unexpected response. Nothing was attached.,GitHub から予期しない応答が返されました。ファイルは添付されていません。,GitHub 返回了意外的响应。未附加任何文件。,GitHub 返回了意外的響應。未附加任何檔案。
+editorAttachRedirected,,GitHub returned an unexpected redirect. Nothing was attached.,GitHub から予期しないリダイレクトが返されました。ファイルは添付されていません。,GitHub 返回了意外的重定向。未附加任何文件。,GitHub 返回了意外的重定向。未附加任何檔案。
+editorAttachAccountChanged,,The signed-in account changed. Select the file again.,サインイン中のアカウントが変更されました。ファイルを選択し直してください。,已登录账号发生变更。请重新选择文件。,已登入賬號發生變更。請重新選擇檔案。
+editorAttachChooserTitle,,"Select photo, video, or file",写真・動画・ファイルを選択,选择照片、视频或文件,選擇照片、影片或檔案
+editorAttachPickPhotoVideo,,Photo or Video,写真または動画,照片或视频,照片或影片
+editorAttachPickFile,,Browse Files,ファイルを選択,浏览文件,瀏覽檔案
 # One-handed PR Review Mode
-reviewModeStartAction,,Review,レビュー開始
-reviewModeContinueAction,,Resume Review,レビューを再開
-reviewModeTitle,,Review Mode,レビューモード
-reviewModeCloseDesc,,Exit review mode,レビューモードを終了
-reviewModeViewedCounter,Int;Int,Viewed {0}/{1},確認済み {0}/{1}
-reviewModeFilesListDesc,,File list,ファイル一覧
-reviewModeFilesListTitle,,Changed Files,変更ファイル一覧
-reviewModeViewedBadge,,Viewed,確認済み
-reviewModeDismissedBadge,,Changed,更新あり
-reviewModeUnviewedBadge,,Unviewed,未確認
-reviewModeMarkViewedAndNext,,Viewed,確認済み
-reviewModeUnmarkViewed,,Unmark,未確認に戻す
-reviewModePrevFileDesc,,Previous file,前のファイル
-reviewModeNextFileDesc,,Next file,次のファイル
-reviewModePendingBadge,,Pending,保留中
-reviewModePendingCount,Int,Pending ({0}),保留中 ({0})
-reviewModeDraftsButton,,Pending drafts,保留中の下書き
-reviewModeSubmitReviewButton,,Review,レビュー
-reviewModeAutoCollapsedGenerated,,Generated or lock file collapsed for mobile review.,自動生成・lock ファイルのため折りたたんでいます。
-reviewModeAutoCollapsedDeleted,,Deleted file collapsed for mobile review.,削除のみのファイルのため折りたたんでいます。
-reviewModeAutoCollapsedBinary,,Binary or large file cannot be rendered inline.,バイナリまたは大容量ファイルのため差分を表示できません。
-reviewModeShowDiffAction,,Show diff,差分を表示
-reviewModeHideDiffAction,,Collapse diff,差分を折りたたむ
-reviewModeLineTapHint,,Tap any line to comment or suggest changes.,行をタップしてコメントや変更提案を作成できます。
-reviewModeCommentMode,,Comment,コメント
-reviewModeSuggestionMode,,Suggestion,変更提案
-reviewModeSuggestedCodeLabel,,Suggested code,提案するコード
-reviewModeSuggestionNoteLabel,,Explanation (optional),説明コメント（任意）
-reviewModeAddPendingAction,,Add to pending review,保留中レビューに追加
-reviewModePostSingleAction,,Post single comment,単発コメントを投稿
-reviewModeSaveEditAction,,Update comment,コメントを更新
-reviewModePendingAdded,,Added to pending review,保留中のレビューに追加しました
-reviewModePendingUpdated,,Updated pending comment,保留中のコメントを更新しました
-reviewModePendingDeleted,,Deleted pending comment,保留中のコメントを削除しました
-reviewModePendingDiscarded,,Discarded pending review,保留中のレビューを破棄しました
-reviewModeDiscardPendingTitle,,Discard pending review?,保留中のレビューを破棄しますか？
-reviewModeDiscardPendingConfirm,Int,Discard {0} pending draft comments? This cannot be undone.,保留中の下書きコメント {0} 件を破棄しますか？この操作は取り消せません。
-reviewModeDiscardAction,,Discard,破棄する
-reviewModeEditCommentTitle,,Edit Pending Comment,保留中コメントを編集
-reviewModeDeleteCommentDesc,,Delete pending comment,保留中コメントを削除
-reviewModeEditCommentDesc,,Edit pending comment,保留中コメントを編集
-reviewModeResolvedBadge,,Resolved,解決済み
-reviewModeOutdatedBadge,,Outdated,古い差分
-reviewModeAllViewedTitle,Int;Int,All files reviewed ({0}/{1}),すべてのファイルを確認しました（{0}/{1}）
-reviewModeAllViewedWithPending,Int,Ready to submit your review with {0} pending draft comments.,保留中の下書きコメント {0} 件を含めてレビューを送信できます。
-reviewModeAllViewedReady,,Choose a review decision or merge this pull request.,承認・変更要求・コメント、またはマージを実行できます。
-reviewModePendingCommentsHeader,Int,Pending draft comments ({0}),保留中の下書きコメント（{0} 件）
-reviewModeNoPendingComments,,No pending draft comments yet.,保留中の下書きコメントはありません。
-reviewModeLineRangeLabel,Int;Int,Lines {0}–{1},{0}〜{1} 行目
-reviewModeLineSingleLabel,Int,Line {0},{0} 行目
-reviewModeExpandRangeUp,,Expand start line up,選択範囲を上に広げる
-reviewModeShrinkRange,,Reset to single line,1行選択に戻す
-reviewModeSubmitPendingLabel,Int,Submit review ({0}),レビューを送信 ({0})
-reviewModeViewedError,,Failed to update viewed state,確認済み状態の更新に失敗しました
-reviewModeSyncError,,Failed to sync review state,レビュー進捗の同期に失敗しました
-reviewModePendingSaveError,,Failed to save pending comment,保留中コメントの保存に失敗しました
-reviewModePendingDeleteError,,Failed to delete pending comment,保留中コメントの削除に失敗しました
-reviewModePendingDiscardError,,Failed to discard pending review,保留中レビューの破棄に失敗しました
-reviewModeRenamedFrom,String,Renamed from {0},変更前: {0}
-reviewModeSmartOrderNote,,Generated & deleted files placed at the end,自動生成・削除ファイルは末尾に配置されています
-reviewModeDiffCommentCount,Int,{0} comments,{0} 件のコメント
+reviewModeStartAction,,Review,レビュー開始,审查,審查
+reviewModeContinueAction,,Resume Review,レビューを再開,继续审查,繼續審查
+reviewModeTitle,,Review Mode,レビューモード,审查模式,審查模式
+reviewModeCloseDesc,,Exit review mode,レビューモードを終了,退出审查模式,退出審查模式
+reviewModeViewedCounter,Int;Int,Viewed {0}/{1},確認済み {0}/{1},已查看 {0}/{1},已檢視 {0}/{1}
+reviewModeFilesListDesc,,File list,ファイル一覧,文件列表,檔案列表
+reviewModeFilesListTitle,,Changed Files,変更ファイル一覧,变更文件,變更檔案
+reviewModeViewedBadge,,Viewed,確認済み,已查看,已檢視
+reviewModeDismissedBadge,,Changed,更新あり,有更新,有更新
+reviewModeUnviewedBadge,,Unviewed,未確認,未查看,未檢視
+reviewModeMarkViewedAndNext,,Viewed,確認済み,已查看,已檢視
+reviewModeUnmarkViewed,,Unmark,未確認に戻す,取消已查看,取消已檢視
+reviewModePrevFileDesc,,Previous file,前のファイル,上一个文件,上一個檔案
+reviewModeNextFileDesc,,Next file,次のファイル,下一个文件,下一個檔案
+reviewModePendingBadge,,Pending,保留中,待处理,待處理
+reviewModePendingCount,Int,Pending ({0}),保留中 ({0}),待处理 ({0}),待處理 ({0})
+reviewModeDraftsButton,,Pending drafts,保留中の下書き,待处理的草稿,待處理的草稿
+reviewModeSubmitReviewButton,,Review,レビュー,审查,審查
+reviewModeAutoCollapsedGenerated,,Generated or lock file collapsed for mobile review.,自動生成・lock ファイルのため折りたたんでいます。,自动生成或 lock 文件已折叠，便于移动端审查。,自動生成或 lock 檔案已摺疊，便於移動端審查。
+reviewModeAutoCollapsedDeleted,,Deleted file collapsed for mobile review.,削除のみのファイルのため折りたたんでいます。,纯删除文件已折叠，便于移动端审查。,純刪除檔案已摺疊，便於移動端審查。
+reviewModeAutoCollapsedBinary,,Binary or large file cannot be rendered inline.,バイナリまたは大容量ファイルのため差分を表示できません。,二进制或大文件无法行内显示差异。,二進位制或大檔案無法行內顯示差異。
+reviewModeShowDiffAction,,Show diff,差分を表示,显示差异,顯示差異
+reviewModeHideDiffAction,,Collapse diff,差分を折りたたむ,收起差异,收起差異
+reviewModeLineTapHint,,Tap any line to comment or suggest changes.,行をタップしてコメントや変更提案を作成できます。,点击任意行即可评论或建议修改。,點選任意行即可評論或建議修改。
+reviewModeCommentMode,,Comment,コメント,评论,評論
+reviewModeSuggestionMode,,Suggestion,変更提案,修改建议,修改建議
+reviewModeSuggestedCodeLabel,,Suggested code,提案するコード,建议代码,建議程式碼
+reviewModeSuggestionNoteLabel,,Explanation (optional),説明コメント（任意）,说明（可选）,說明（可選）
+reviewModeAddPendingAction,,Add to pending review,保留中レビューに追加,添加到待处理审查,新增到待處理審查
+reviewModePostSingleAction,,Post single comment,単発コメントを投稿,发表单条评论,發表單條評論
+reviewModeSaveEditAction,,Update comment,コメントを更新,更新评论,更新評論
+reviewModePendingAdded,,Added to pending review,保留中のレビューに追加しました,已添加到待处理审查,已新增到待處理審查
+reviewModePendingUpdated,,Updated pending comment,保留中のコメントを更新しました,已更新待处理评论,已更新待處理評論
+reviewModePendingDeleted,,Deleted pending comment,保留中のコメントを削除しました,已删除待处理评论,已刪除待處理評論
+reviewModePendingDiscarded,,Discarded pending review,保留中のレビューを破棄しました,已丢弃待处理审查,已丟棄待處理審查
+reviewModeDiscardPendingTitle,,Discard pending review?,保留中のレビューを破棄しますか？,丢弃待处理审查？,丟棄待處理審查？
+reviewModeDiscardPendingConfirm,Int,Discard {0} pending draft comments? This cannot be undone.,保留中の下書きコメント {0} 件を破棄しますか？この操作は取り消せません。,丢弃 {0} 条待处理草稿评论？此操作无法撤销。,丟棄 {0} 條待處理草稿評論？此操作無法撤銷。
+reviewModeDiscardAction,,Discard,破棄する,丢弃,丟棄
+reviewModeEditCommentTitle,,Edit Pending Comment,保留中コメントを編集,编辑待处理评论,編輯待處理評論
+reviewModeDeleteCommentDesc,,Delete pending comment,保留中コメントを削除,删除待处理评论,刪除待處理評論
+reviewModeEditCommentDesc,,Edit pending comment,保留中コメントを編集,编辑待处理评论,編輯待處理評論
+reviewModeResolvedBadge,,Resolved,解決済み,已解决,已解決
+reviewModeOutdatedBadge,,Outdated,古い差分,已过时,已過時
+reviewModeAllViewedTitle,Int;Int,All files reviewed ({0}/{1}),すべてのファイルを確認しました（{0}/{1}）,已审查全部文件（{0}/{1}）,已審查全部檔案（{0}/{1}）
+reviewModeAllViewedWithPending,Int,Ready to submit your review with {0} pending draft comments.,保留中の下書きコメント {0} 件を含めてレビューを送信できます。,可以提交审查，并附带 {0} 条待处理草稿评论。,可以提交審查，並附帶 {0} 條待處理草稿評論。
+reviewModeAllViewedReady,,Choose a review decision or merge this pull request.,承認・変更要求・コメント、またはマージを実行できます。,可选择审查结论，或合并此拉取请求。,可選擇審查結論，或合併此拉取請求。
+reviewModePendingCommentsHeader,Int,Pending draft comments ({0}),保留中の下書きコメント（{0} 件）,待处理草稿评论 ({0}),待處理草稿評論 ({0})
+reviewModeNoPendingComments,,No pending draft comments yet.,保留中の下書きコメントはありません。,暂无待处理草稿评论。,暫無待處理草稿評論。
+reviewModeLineRangeLabel,Int;Int,Lines {0}–{1},{0}〜{1} 行目,第 {0}–{1} 行,第 {0}–{1} 行
+reviewModeLineSingleLabel,Int,Line {0},{0} 行目,第 {0} 行,第 {0} 行
+reviewModeExpandRangeUp,,Expand start line up,選択範囲を上に広げる,向上扩展起始行,向上擴充套件起始行
+reviewModeShrinkRange,,Reset to single line,1行選択に戻す,恢复为单行,恢復為單行
+reviewModeSubmitPendingLabel,Int,Submit review ({0}),レビューを送信 ({0}),提交审查 ({0}),提交審查 ({0})
+reviewModeViewedError,,Failed to update viewed state,確認済み状態の更新に失敗しました,更新已查看状态失败,更新已檢視狀態失敗
+reviewModeSyncError,,Failed to sync review state,レビュー進捗の同期に失敗しました,同步审查进度失败,同步審查進度失敗
+reviewModePendingSaveError,,Failed to save pending comment,保留中コメントの保存に失敗しました,保存待处理评论失败,儲存待處理評論失敗
+reviewModePendingDeleteError,,Failed to delete pending comment,保留中コメントの削除に失敗しました,删除待处理评论失败,刪除待處理評論失敗
+reviewModePendingDiscardError,,Failed to discard pending review,保留中レビューの破棄に失敗しました,丢弃待处理审查失败,丟棄待處理審查失敗
+reviewModeRenamedFrom,String,Renamed from {0},変更前: {0},重命名自 {0},重新命名自 {0}
+reviewModeSmartOrderNote,,Generated & deleted files placed at the end,自動生成・削除ファイルは末尾に配置されています,自动生成和已删除文件已置于末尾,自動生成和已刪除檔案已置於末尾
+reviewModeDiffCommentCount,Int,{0} comments,{0} 件のコメント,{0} 条评论,{0} 條評論
 
-reviewModeHeaderCtaOne,Int,Review changes in Review Mode ({0} file),レビューモードで変更を確認（{0} ファイル）
-reviewModeHeaderCtaOther,Int,Review changes in Review Mode ({0} files),レビューモードで変更を確認（{0} ファイル）
-reviewModeHeaderResumeCta,Int;Int,Resume Review Mode ({0}/{1} viewed),レビューモードを再開（確認済み {0}/{1}）
-reviewModeBannerSubtitle,,One-handed file-by-file swipe review,1ファイルずつスワイプして片手でレビュー
+reviewModeHeaderCtaOne,Int,Review changes in Review Mode ({0} file),レビューモードで変更を確認（{0} ファイル）,在审查模式中审查变更（{0} 个文件）,在審查模式中審查變更（{0} 個檔案）
+reviewModeHeaderCtaOther,Int,Review changes in Review Mode ({0} files),レビューモードで変更を確認（{0} ファイル）,在审查模式中审查变更（{0} 个文件）,在審查模式中審查變更（{0} 個檔案）
+reviewModeHeaderResumeCta,Int;Int,Resume Review Mode ({0}/{1} viewed),レビューモードを再開（確認済み {0}/{1}）,继续审查模式（已查看 {0}/{1}）,繼續審查模式（已檢視 {0}/{1}）
+reviewModeBannerSubtitle,,One-handed file-by-file swipe review,1ファイルずつスワイプして片手でレビュー,单手逐个滑动审查文件,單手逐個滑動審查檔案
 
-gistDuplicateFilenameError,String,"A file named ""{0}"" already exists in this gist.",この Gist には「{0}」という名前のファイルがすでに存在します。
-gistTruncatedNotice,,This file is truncated by GitHub. You can edit the description without changing the file.,このファイルは GitHub API により本文が省略されています。ファイル内容は変更せず説明のみ編集できます。
-gistFileListTruncatedNotice,,"GitHub returned only part of this Gist's file list, so renaming is disabled. You can still edit the description or this file's content.",GitHub から返されたファイル一覧が一部のみのため、名前の変更はできません。説明またはこのファイルの内容は引き続き編集できます。
+gistDuplicateFilenameError,String,"A file named ""{0}"" already exists in this gist.",この Gist には「{0}」という名前のファイルがすでに存在します。,此 Gist 中已存在名为“{0}”的文件。,此 Gist 中已存在名為“{0}”的檔案。
+gistTruncatedNotice,,This file is truncated by GitHub. You can edit the description without changing the file.,このファイルは GitHub API により本文が省略されています。ファイル内容は変更せず説明のみ編集できます。,此文件内容已被 GitHub 截断。你可以只修改说明，而不改动文件内容。,此檔案內容已被 GitHub 截斷。你可以只修改說明，而不改動檔案內容。
+gistFileListTruncatedNotice,,"GitHub returned only part of this Gist's file list, so renaming is disabled. You can still edit the description or this file's content.",GitHub から返されたファイル一覧が一部のみのため、名前の変更はできません。説明またはこのファイルの内容は引き続き編集できます。,GitHub 仅返回了此 Gist 的部分文件列表，因此无法重命名。你仍可编辑说明或此文件的内容。,GitHub 僅返回了此 Gist 的部分檔案列表，因此無法重新命名。你仍可編輯說明或此檔案的內容。
 # Multi-account & Forgejo/Gitea
-accountsTitle,,Accounts,アカウント
-accountsSummaryCount,Int,{0} accounts,{0} 件のアカウント
-accountsSummarySingle,,1 account,1 件のアカウント
-accountsSummaryNone,,No accounts signed in,サインイン中のアカウントはありません
-manageAction,,Manage,管理
-manageAccountsTitle,,Manage Accounts,アカウント管理
-providerGitHub,,GitHub,GitHub
-providerOthers,,Others,その他
-providerLocal,,Local,ローカル
-addAction,,Add,追加
-logoutAction,,Logout,サインアウト
-switchAccountTitle,,Switch Account,アカウントを切り替え
-accountActiveBadge,,Active,使用中
-accountReauthRequired,,Session expired — re-authenticate,セッション期限切れ — 再認証が必要です
-accountReauthBanner,String,Authentication expired for @{0}. Re-authenticate or switch accounts.,@{0} の認証期限が切れました。再認証するかアカウントを切り替えてください。
-reauthAction,,Re-authenticate,再認証
-othersInstanceUrlLabel,,Instance URL,インスタンス URL
-othersInstanceUrlPlaceholder,,https://codeberg.org,https://codeberg.org
-othersCodebergPreset,,Codeberg,Codeberg
-othersPatLabel,,Personal Access Token,パーソナルアクセストークン
-othersPatPlaceholder,,Paste your access token,アクセストークンを貼り付け
-othersOpenTokenPage,,Generate Token,トークンを発行
-othersOpenTokenPageDesc,String,Opens {0} in your browser,ブラウザで {0} を開きます
-othersVerifyAndAdd,,Verify & Add,検証して追加
-othersVerifying,,Verifying token...,トークンを検証中...
-othersNoAccounts,,No Codeberg / Forgejo / Gitea accounts added yet.,Codeberg / Forgejo / Gitea アカウントはまだありません。
-githubNoAccounts,,No GitHub accounts added yet.,GitHub アカウントはまだありません。
-localWipTitle,,WIP,開発中 (WIP)
-localWipBody,,Local repository management is work in progress and will be available in a future update.,ローカルリポジトリ管理は現在開発中（WIP）です。今後のアップデートで対応予定です。
-providerUnsupportedFeature,String,{0} is not available for this provider.,{0} はこのプロバイダーでは利用できません。
-featureRepoInsightsNotice,,Detailed contributor and commit graphs require GitHub; language breakdown is shown below.,コントリビューター・コミット推移の詳細は GitHub のみ対応しています（言語内訳のみ表示）。
+accountsTitle,,Accounts,アカウント,账号,賬號
+accountsSummaryCount,Int,{0} accounts,{0} 件のアカウント,{0} 个账号,{0} 個賬號
+accountsSummarySingle,,1 account,1 件のアカウント,1 个账号,1 個賬號
+accountsSummaryNone,,No accounts signed in,サインイン中のアカウントはありません,尚未登录任何账号,尚未登入任何賬號
+manageAction,,Manage,管理,管理,管理
+manageAccountsTitle,,Manage Accounts,アカウント管理,管理账号,管理賬號
+providerGitHub,,GitHub,GitHub,GitHub,GitHub
+providerOthers,,Others,その他,其他,其他
+providerLocal,,Local,ローカル,本地,本地
+addAction,,Add,追加,添加,新增
+logoutAction,,Logout,サインアウト,退出登录,退出登入
+switchAccountTitle,,Switch Account,アカウントを切り替え,切换账号,切換賬號
+accountActiveBadge,,Active,使用中,使用中,使用中
+accountReauthRequired,,Session expired — re-authenticate,セッション期限切れ — 再認証が必要です,会话已过期 — 需要重新认证,會話已過期 — 需要重新認證
+accountReauthBanner,String,Authentication expired for @{0}. Re-authenticate or switch accounts.,@{0} の認証期限が切れました。再認証するかアカウントを切り替えてください。,@{0} 的认证已过期。请重新认证或切换账号。,@{0} 的認證已過期。請重新認證或切換賬號。
+reauthAction,,Re-authenticate,再認証,重新认证,重新認證
+othersInstanceUrlLabel,,Instance URL,インスタンス URL,实例 URL,例項 URL
+othersInstanceUrlPlaceholder,,https://codeberg.org,https://codeberg.org,https://codeberg.org,https://codeberg.org
+othersCodebergPreset,,Codeberg,Codeberg,Codeberg,Codeberg
+othersPatLabel,,Personal Access Token,パーソナルアクセストークン,个人访问令牌,個人訪問令牌
+othersPatPlaceholder,,Paste your access token,アクセストークンを貼り付け,粘贴你的访问令牌,貼上你的訪問令牌
+othersOpenTokenPage,,Generate Token,トークンを発行,生成令牌,生成令牌
+othersOpenTokenPageDesc,String,Opens {0} in your browser,ブラウザで {0} を開きます,在浏览器中打开 {0},在瀏覽器中開啟 {0}
+othersVerifyAndAdd,,Verify & Add,検証して追加,验证并添加,驗證並新增
+othersVerifying,,Verifying token...,トークンを検証中...,正在验证令牌...,正在驗證令牌...
+othersNoAccounts,,No Codeberg / Forgejo / Gitea accounts added yet.,Codeberg / Forgejo / Gitea アカウントはまだありません。,尚未添加 Codeberg / Forgejo / Gitea 账号。,尚未新增 Codeberg / Forgejo / Gitea 賬號。
+githubNoAccounts,,No GitHub accounts added yet.,GitHub アカウントはまだありません。,尚未添加 GitHub 账号。,尚未新增 GitHub 賬號。
+localWipTitle,,WIP,開発中 (WIP),开发中,開發中
+localWipBody,,Local repository management is work in progress and will be available in a future update.,ローカルリポジトリ管理は現在開発中（WIP）です。今後のアップデートで対応予定です。,本地仓库管理仍在开发中，将在后续版本提供。,本地倉庫管理仍在開發中，將在後續版本提供。
+providerUnsupportedFeature,String,{0} is not available for this provider.,{0} はこのプロバイダーでは利用できません。,{0} 在此服务提供方不可用。,{0} 在此服務提供方不可用。
+featureRepoInsightsNotice,,Detailed contributor and commit graphs require GitHub; language breakdown is shown below.,コントリビューター・コミット推移の詳細は GitHub のみ対応しています（言語内訳のみ表示）。,详细的贡献者与提交图表需要 GitHub；语言分布显示在下方。,詳細的貢獻者與提交圖表需要 GitHub；語言分佈顯示在下方。
