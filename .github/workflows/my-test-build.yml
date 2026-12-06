@@ -1,0 +1,802 @@
+name: my-test-build
+
+# APK / AppImage builds for this Kotlin Multiplatform repository, adapted from
+# Hdyou/ObtainX's my-test-build.yml:
+#   - every remote branch is merged into the checked-out code before building,
+#     so the artifact carries the latest work from all branches;
+#   - Gradle runs packaging tasks only: lint, unit tests and signing validation
+#     are disabled through an init script;
+#   - release notes are generated from the commit range and translated in a
+#     separate job that runs in parallel with the build;
+#   - only main publishes a GitHub Release, other branches just upload artifacts.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "发布 Release 的 Tag（vX.Y.Z，留空则用最新 tag 的下一个补丁号）"
+        required: false
+      pre:
+        description: "预发布（true / false，留空则按 false 处理）"
+        required: false
+  repository_dispatch:
+  push:
+    # Every branch build is useful for the merge-all-branches flow, but only
+    # main is allowed to publish a Release further down.
+    branches:
+      - "**"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/**"
+      - "!.github/workflows/my-test-build.yml"
+
+permissions:
+  contents: write
+
+env:
+  APP_NAME: github-mobile-maxxing
+  TAG_INPUT: ${{ github.event.inputs.tag_name || github.event.client_payload.tag_name }}
+
+jobs:
+  # Version numbers are computed exactly once, before any branch merging, so
+  # the APK, the AppImage and the release tag of one run always agree.
+  prepare-version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute version and tag
+        id: version
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag_name || github.event.client_payload.tag_name }}
+          PRE_INPUT: ${{ github.event.inputs.pre || github.event.client_payload.pre }}
+        run: |
+          set -euo pipefail
+          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+          MAJOR_MINOR="$(printf '%s' "$LATEST_TAG" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
+          MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
+          if [ -n "${TAG_INPUT:-}" ]; then
+            NAME="${TAG_INPUT#v}"
+          else
+            NAME="${MAJOR_MINOR}.${COMMIT_COUNT}"
+          fi
+          CODE=$((COMMIT_COUNT + 100))
+          PRE="${PRE_INPUT:-false}"
+          {
+            echo "name=${NAME}"
+            echo "code=${CODE}"
+            echo "tag=${NAME}"
+            echo "short_sha=${SHORT_SHA}"
+            echo "commit_count=${COMMIT_COUNT}"
+            echo "prerelease=${PRE}"
+          } >> "$GITHUB_OUTPUT"
+          echo "resolved version: name=${NAME} code=${CODE} tag=v${NAME} prerelease=${PRE}"
+
+  build-android:
+    name: Build Android APK
+    needs: prepare-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_VERSION_NAME: ${{ needs.prepare-version.outputs.name }}
+      ANDROID_VERSION_CODE: ${{ needs.prepare-version.outputs.code }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history is required to merge the other branches
+
+      # Merge every other remote branch into the working tree. Failures never
+      # stop the build; fork-owned paths (.github, docs, fixtures, test/) always
+      # keep the version of the current branch.
+      - name: Merge all other branches
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          git config --global user.name "${{ github.repository_owner }}"
+          git config --global user.email "${{ github.repository_owner }}@users.noreply.github.com"
+          CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+          echo "current branch: $CURRENT_BRANCH"
+
+          # Remote branches without the origin/ prefix; the HEAD pointer is skipped.
+          BRANCHES=$(git branch -r \
+            | sed 's/^[[:space:]]*//' \
+            | grep -v '\->' \
+            | grep -v "^origin/${CURRENT_BRANCH}$" \
+            | sed 's|^origin/||' \
+            | sort -u)
+
+          # Backup/cleanup branches never take part: RM-, DEL-, DELETE-, REMOVE-.
+          IGNORED=$(printf '%s\n' "$BRANCHES" | grep -Ei '^(rm-|del-|delete-|remove-)' || true)
+          BRANCHES=$(printf '%s\n' "$BRANCHES" \
+            | grep -Eiv '^(rm-|del-|delete-|remove-)' \
+            | sed '/^$/d')
+
+          echo "candidate branches (excluding current and RM-/DEL-/DELETE-/REMOVE-):"
+          printf '%s\n' $BRANCHES | sed 's/^/   - /'
+          if [ -n "$IGNORED" ]; then
+            echo "ignored by naming rule:"
+            printf '   - %s\n' $IGNORED
+          fi
+
+          if [ -z "$BRANCHES" ]; then
+            echo "no other remote branch found, skipping"
+            exit 0
+          fi
+
+          FAILED=()
+          SUCCESS=()
+          SKIPPED=()
+
+          # Paths that always keep the current branch version.
+          KEPT_RE='^(.github|docs|fixtures)/|(^|/)test/'
+
+          for BRANCH in $BRANCHES; do
+            echo "=============================================="
+            echo "merging branch: $BRANCH"
+
+            if ! git merge --no-ff --no-commit -m "chore: merge origin/${BRANCH} into ${CURRENT_BRANCH}" "origin/${BRANCH}"; then
+              CONFLICTS=$(git diff --name-only --diff-filter=U)
+              if [ -z "$CONFLICTS" ]; then
+                echo "merge failed: $BRANCH"
+                FAILED+=("$BRANCH")
+                git merge --abort 2>/dev/null || true
+                git reset --hard HEAD 2>/dev/null || true
+                continue
+              fi
+              OTHER_CONFLICTS=$(echo "$CONFLICTS" | grep -vE "$KEPT_RE" || true)
+              if [ -n "$OTHER_CONFLICTS" ]; then
+                echo "conflicts outside kept paths, skipping: $BRANCH"
+                echo "$OTHER_CONFLICTS"
+                FAILED+=("$BRANCH")
+                git merge --abort 2>/dev/null || true
+                git reset --hard HEAD 2>/dev/null || true
+                continue
+              fi
+              echo "conflicts only in kept paths, keeping current branch version"
+              while IFS= read -r KEPT_FILE; do
+                if git checkout --ours -- "$KEPT_FILE" 2>/dev/null; then
+                  git add -- "$KEPT_FILE" 2>/dev/null || true
+                else
+                  git rm -q -f -- "$KEPT_FILE" 2>/dev/null || true
+                fi
+              done <<< "$CONFLICTS"
+            fi
+
+            # Any change the merge brought into kept paths is reverted to HEAD.
+            KEPT_FILES=$(git diff --cached --name-only | grep -E "$KEPT_RE" || true)
+            if [ -n "$KEPT_FILES" ]; then
+              while IFS= read -r KEPT_FILE; do
+                git restore --source=HEAD --staged --worktree -- "$KEPT_FILE" 2>/dev/null \
+                  || git checkout HEAD -- "$KEPT_FILE" 2>/dev/null || true
+              done <<< "$KEPT_FILES"
+            fi
+
+            if git diff --cached --quiet; then
+              echo "no change outside kept paths, skipping: $BRANCH"
+              SKIPPED+=("$BRANCH")
+              git merge --abort 2>/dev/null || true
+              git reset --hard HEAD 2>/dev/null || true
+              continue
+            fi
+
+            if git commit --no-edit >/dev/null; then
+              echo "merged: $BRANCH"
+              SUCCESS+=("$BRANCH")
+            else
+              echo "commit failed: $BRANCH"
+              FAILED+=("$BRANCH")
+              git reset --hard HEAD 2>/dev/null || true
+            fi
+          done
+
+          echo "=============================================="
+          echo "merge summary:"
+          [ ${#SUCCESS[@]} -gt 0 ] && printf '  merged:   %s\n' "${SUCCESS[@]}"
+          [ ${#FAILED[@]} -gt 0 ] && printf '  failed:   %s\n' "${FAILED[@]}"
+          [ ${#SKIPPED[@]} -gt 0 ] && printf '  skipped:  %s\n' "${SKIPPED[@]}"
+          [ -n "$IGNORED" ] && printf '  ignored:  %s\n' $IGNORED
+          exit 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # setup-gradle caches the wrapper distribution and dependency jars and
+      # retries transient resolution failures, which setup-java's cache does not.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure Android SDK licenses accepted
+        run: |
+          if [ -d "${ANDROID_HOME:-}/cmdline-tools" ]; then
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Signing material (release keystore or debug fallback)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          K_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          K_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_B64:-}" ] && [ -n "${KS_PASS:-}" ] && [ -n "${K_ALIAS:-}" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "${RUNNER_TEMP}/maxxing-release.jks"
+            {
+              echo "ANDROID_KEYSTORE_PATH=${RUNNER_TEMP}/maxxing-release.jks"
+              echo "ANDROID_KEYSTORE_PASSWORD=${KS_PASS}"
+              echo "ANDROID_KEY_ALIAS=${K_ALIAS}"
+              echo "ANDROID_KEY_PASSWORD=${K_PASS:-$KS_PASS}"
+            } >> "$GITHUB_ENV"
+            echo "release keystore decoded"
+            exit 0
+          fi
+          echo "::warning::release keystore secrets missing; the APK falls back to the debug key"
+
+      # Packaging only: disable lint / unit tests / signing validation and the
+      # lint modelling tasks that depend on them. Compile, dex and packaging
+      # tasks are untouched.
+      - name: Configure Gradle to skip non-essential tasks
+        shell: bash
+        run: |
+          set -euo pipefail
+          GH="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$GH/init.d"
+          cat > "$GH/init.d/skip-checks.gradle" <<'GRADLE'
+          gradle.taskGraph.whenReady { graph ->
+            def skipNames = ['lint', 'test']
+            def skipPrefixes = ['lintVital', 'lintAnalyze', 'generateReleaseLint',
+              'checkKotlinGradlePluginConfigurationErrors']
+            def skipped = graph.allTasks.findAll { t ->
+              def n = t.name
+              skipNames.contains(n) || skipPrefixes.any { n.startsWith(it) }
+            }
+            skipped.each { it.enabled = false }
+            if (!skipped.isEmpty()) {
+              println "gradle skipped ${skipped.size()} task(s): " + skipped.collect { "${it.project.path}:${it.name}" }.join(", ")
+            }
+          }
+          GRADLE
+          echo "init script written: $GH/init.d/skip-checks.gradle"
+          PROPS="$GH/gradle.properties"
+          touch "$PROPS"
+          for kv in "org.gradle.parallel=true" "org.gradle.warning.mode=all" \
+                    "org.gradle.console=plain" "org.gradle.logging.level=info"; do
+            grep -qxF "$kv" "$PROPS" || echo "$kv" >> "$PROPS"
+          done
+          tail -5 "$PROPS"
+
+      - name: Assemble release APK (packaging only)
+        env:
+          GRADLE_OPTS: >-
+            -Dorg.gradle.configuration-cache=false
+            -Dorg.gradle.logging.level=info
+            -Dorg.gradle.console=plain
+        run: |
+          ./gradlew :androidApp:assembleRelease --parallel --no-daemon \
+            || ./gradlew :androidApp:assembleRelease --parallel --no-daemon
+
+      - name: Verify APK
+        id: package
+        run: |
+          set -euo pipefail
+          APK="androidApp/build/outputs/apk/release/androidApp-release.apk"
+          test -f "$APK"
+          unzip -l "$APK" | grep -q "assets/composeResources/.*/app_icon.png"
+          unzip -l "$APK" | grep -q "classes.dex"
+
+          AAPT2="$(ls -d "${ANDROID_HOME}"/build-tools/*/aapt2 | sort -V | tail -1)"
+          CODE="$("$AAPT2" dump badging "$APK" | sed -nE "s/.*versionCode='([0-9]+)'.*/\1/p" | head -1)"
+          echo "versionCode: ${CODE} (expected ${{ needs.prepare-version.outputs.code }})"
+          [ "$CODE" = "${{ needs.prepare-version.outputs.code }}" ] || { echo "::error::versionCode mismatch"; exit 1; }
+
+          OUT="${APP_NAME}-${{ needs.prepare-version.outputs.name }}.apk"
+          cp "$APK" "$OUT"
+          ls -lh "$OUT"
+          echo "out=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact-android
+          path: ${{ steps.package.outputs.out }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  build-linux:
+    name: Build Linux AppImage
+    needs: prepare-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANDROID_VERSION_NAME: ${{ needs.prepare-version.outputs.name }}
+      ANDROID_VERSION_CODE: ${{ needs.prepare-version.outputs.code }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge all other branches
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          git config --global user.name "${{ github.repository_owner }}"
+          git config --global user.email "${{ github.repository_owner }}@users.noreply.github.com"
+          CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+          BRANCHES=$(git branch -r \
+            | sed 's/^[[:space:]]*//' \
+            | grep -v '\->' \
+            | grep -v "^origin/${CURRENT_BRANCH}$" \
+            | sed 's|^origin/||' \
+            | grep -Eiv '^(rm-|del-|delete-|remove-)' \
+            | sort -u | sed '/^$/d')
+          [ -z "$BRANCHES" ] && { echo "no other branch, skipping"; exit 0; }
+          KEPT_RE='^(.github|docs|fixtures)/|(^|/)test/'
+          for BRANCH in $BRANCHES; do
+            echo "merging $BRANCH"
+            if ! git merge --no-ff --no-commit -m "chore: merge origin/${BRANCH} into ${CURRENT_BRANCH}" "origin/${BRANCH}" >/dev/null 2>&1; then
+              CONFLICTS=$(git diff --name-only --diff-filter=U)
+              OTHER=$(echo "$CONFLICTS" | grep -vE "$KEPT_RE" || true)
+              if [ -z "$CONFLICTS" ] || [ -n "$OTHER" ]; then
+                echo "  skip: $BRANCH"
+                git merge --abort >/dev/null 2>&1 || true
+                git reset --hard -q HEAD
+                continue
+              fi
+              while IFS= read -r KEPT_FILE; do
+                [ -n "$KEPT_FILE" ] || continue
+                if git checkout --ours -- "$KEPT_FILE" 2>/dev/null; then
+                  git add -- "$KEPT_FILE" 2>/dev/null || true
+                else
+                  git rm -q -f -- "$KEPT_FILE" 2>/dev/null || true
+                fi
+              done <<< "$CONFLICTS"
+            fi
+            KEPT_FILES=$(git diff --cached --name-only | grep -E "$KEPT_RE" || true)
+            if [ -n "$KEPT_FILES" ]; then
+              while IFS= read -r KEPT_FILE; do
+                [ -n "$KEPT_FILE" ] || continue
+                git restore --source=HEAD --staged --worktree -- "$KEPT_FILE" >/dev/null 2>&1 \
+                  || git checkout HEAD -- "$KEPT_FILE" >/dev/null 2>&1 || true
+              done <<< "$KEPT_FILES"
+            fi
+            if git diff --cached --quiet; then
+              echo "  nothing to commit: $BRANCH"
+              git merge --abort >/dev/null 2>&1 || true
+              git reset --hard -q HEAD
+              continue
+            fi
+            git commit --no-edit >/dev/null && echo "  merged: $BRANCH" || git reset --hard -q HEAD
+          done
+          exit 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Gradle to skip non-essential tasks
+        shell: bash
+        run: |
+          set -euo pipefail
+          GH="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$GH/init.d"
+          cat > "$GH/init.d/skip-checks.gradle" <<'GRADLE'
+          gradle.taskGraph.whenReady { graph ->
+            def skipNames = ['lint', 'test']
+            def skipPrefixes = ['lintVital', 'lintAnalyze', 'generateReleaseLint',
+              'checkKotlinGradlePluginConfigurationErrors']
+            def skipped = graph.allTasks.findAll { t ->
+              def n = t.name
+              skipNames.contains(n) || skipPrefixes.any { n.startsWith(it) }
+            }
+            skipped.each { it.enabled = false }
+            if (!skipped.isEmpty()) {
+              println "gradle skipped ${skipped.size()} task(s)"
+            }
+          }
+          GRADLE
+          PROPS="$GH/gradle.properties"
+          touch "$PROPS"
+          for kv in "org.gradle.parallel=true" "org.gradle.warning.mode=all"; do
+            grep -qxF "$kv" "$PROPS" || echo "$kv" >> "$PROPS"
+          done
+
+      - name: Package Linux AppImage (packaging only)
+        run: |
+          ./gradlew :composeApp:packageLinuxAppImage --parallel --no-daemon \
+            || ./gradlew :composeApp:packageLinuxAppImage --parallel --no-daemon
+
+      - name: Verify AppImage
+        id: package
+        run: |
+          set -euo pipefail
+          APPIMAGE="composeApp/build/compose/binaries/main/appimage/${APP_NAME}-x86_64.AppImage"
+          test -x "$APPIMAGE"
+          grep -qE '^JAVA_VERSION="(2[1-9]|[3-9][0-9])' \
+            "composeApp/build/compose/binaries/main/app/${APP_NAME}/lib/runtime/release"
+          OUT="${APP_NAME}-${{ needs.prepare-version.outputs.name }}-x86_64.AppImage"
+          cp "$APPIMAGE" "$OUT"
+          ls -lh "$OUT"
+          echo "out=$OUT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact-linux
+          path: ${{ steps.package.outputs.out }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  # Release notes are generated and translated in their own job, in parallel
+  # with the build, so publishing never waits for the translation call.
+  translate-release:
+    name: Generate & translate release notes
+    needs: prepare-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only main publishes a Release, other branches have no reason to spend
+    # an AI call on translation.
+    if: ${{ github.ref == 'refs/heads/main' }}
+    outputs:
+      tag: ${{ needs.prepare-version.outputs.tag }}
+      prerelease: ${{ needs.prepare-version.outputs.prerelease }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Build release history from commits
+        run: |
+          set -euo pipefail
+          PATHS=(-- . ':(exclude).github/**')
+
+          BASE="${{ needs.prepare-version.outputs.tag }}"
+          PREV=""
+          for t in $(git tag -l 'v[0-9]*' --sort=-v:refname); do
+            git merge-base --is-ancestor "$t" HEAD 2>/dev/null || continue
+            v="${t#v}"
+            [ "$v" = "$BASE" ] && continue
+            smaller="$(printf '%s\n%s\n' "$v" "$BASE" | sort -V | head -1)"
+            if [ "$smaller" = "$v" ]; then PREV="$t"; break; fi
+          done
+          if [ -n "$PREV" ]; then
+            echo "previous released tag: $PREV"
+            LOG="$(git log "${PREV}..HEAD" -n 40 --no-merges --date=short --pretty=format:'- %s (%h)' "${PATHS[@]}" || true)"
+          else
+            LOG="$(git log -n 40 --no-merges --date=short --pretty=format:'- %s (%h)' "${PATHS[@]}" || true)"
+          fi
+          if [ -z "$LOG" ]; then
+            LOG="$(git log -n 30 --no-merges --date=short --pretty=format:'- %s (%h)' "${PATHS[@]}" || true)"
+          fi
+          [ -n "$LOG" ] || LOG="- 本次只有 CI / 工作流改动，没有功能变更"
+
+          BUILD_TIME="$(python3 -c "from datetime import datetime, timedelta, timezone; print(datetime.now(timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M:%S'))")"
+
+          {
+            echo "构建时间：${BUILD_TIME}（UTC+8）"
+            echo
+            printf '%s\n' "$LOG"
+            echo
+          } > release_history.md
+
+      - name: Merge branches & build merge summary
+        run: |
+          set -uo pipefail
+          git config user.name "${GITHUB_ACTOR:-github-actions}"
+          git config user.email "${GITHUB_ACTOR:-github-actions}@users.noreply.github.com"
+          OUT="merge_summary.md"
+          CURRENT="${GITHUB_REF_NAME:-$(git rev-parse --abbrev-ref HEAD)}"
+          KEPT_RE='^(.github|docs|fixtures)/|(^|/)test/'
+
+          BRANCHES="$(git branch -r --format='%(refname:short)' \
+            | grep '^origin/' | sed 's|^origin/||' | grep -v '^HEAD$' \
+            | grep -vx "$CURRENT" | sed '/^$/d' | sort -u)"
+          IGNORED="$(printf '%s\n' "$BRANCHES" | grep -Ei '^(rm-|del-|delete-|remove-)' || true)"
+          BRANCHES="$(printf '%s\n' "$BRANCHES" | grep -Eiv '^(rm-|del-|delete-|remove-)' | sed '/^$/d')"
+
+          first_subject() {
+            local branch="$1" base subject
+            base="$(git merge-base HEAD "origin/$branch" 2>/dev/null)" || { printf '（与本分支无共同历史）'; return; }
+            subject="$(git log --reverse --no-merges --format='%s' "$base..origin/$branch" -- . ':(exclude).github/**' 2>/dev/null \
+              | grep -Ev '^(ci|CI)(:|\s|$)' | head -1 || true)"
+            [ -n "$subject" ] || subject='（无功能性提交）'
+            printf '%s' "$subject"
+          }
+
+          declare -A SUBJECTS
+          while IFS= read -r BRANCH; do
+            [ -n "$BRANCH" ] || continue
+            SUBJECTS["$BRANCH"]="$(first_subject "$BRANCH")"
+          done <<< "$(printf '%s\n%s\n' "$BRANCHES" "$IGNORED" | sed '/^$/d')"
+
+          FAILED=(); SKIPPED=(); SUCCESS=()
+
+          for BRANCH in $BRANCHES; do
+            echo "=============================================="
+            echo "merging branch: $BRANCH"
+            if ! git merge --no-ff --no-commit -m "chore: merge origin/${BRANCH} into ${CURRENT}" "origin/$BRANCH" >/dev/null 2>&1; then
+              CONFLICTS="$(git diff --name-only --diff-filter=U)"
+              OTHER="$(printf '%s\n' "$CONFLICTS" | grep -Ev "$KEPT_RE" || true)"
+              if [ -z "$CONFLICTS" ] || [ -n "$OTHER" ]; then
+                echo "failed: $BRANCH"
+                FAILED+=("$BRANCH")
+                git merge --abort >/dev/null 2>&1 || true
+                git reset --hard -q HEAD
+                continue
+              fi
+              echo "conflicts only in kept paths, keeping current branch version"
+              while IFS= read -r KEPT_FILE; do
+                [ -n "$KEPT_FILE" ] || continue
+                if git checkout --ours -- "$KEPT_FILE" >/dev/null 2>&1; then
+                  git add -- "$KEPT_FILE" >/dev/null 2>&1 || true
+                else
+                  git rm -q -f -- "$KEPT_FILE" >/dev/null 2>&1 || true
+                fi
+              done <<< "$CONFLICTS"
+            fi
+
+            KEPT_FILES="$(git diff --cached --name-only | grep -E "$KEPT_RE" || true)"
+            if [ -n "$KEPT_FILES" ]; then
+              while IFS= read -r KEPT_FILE; do
+                [ -n "$KEPT_FILE" ] || continue
+                git restore --source=HEAD --staged --worktree -- "$KEPT_FILE" >/dev/null 2>&1 \
+                  || git checkout HEAD -- "$KEPT_FILE" >/dev/null 2>&1 || true
+              done <<< "$KEPT_FILES"
+            fi
+
+            if git diff --cached --quiet; then
+              echo "nothing to commit: $BRANCH"
+              SKIPPED+=("$BRANCH")
+              git merge --abort >/dev/null 2>&1 || true
+              git reset --hard -q HEAD
+              continue
+            fi
+
+            if git commit --no-edit >/dev/null; then
+              echo "merged: $BRANCH"
+              SUCCESS+=("$BRANCH")
+            else
+              echo "commit failed: $BRANCH"
+              FAILED+=("$BRANCH")
+              git reset --hard -q HEAD
+            fi
+          done
+
+          for BRANCH in $IGNORED; do
+            [ -n "$BRANCH" ] || continue
+            SKIPPED+=("$BRANCH")
+          done
+
+          {
+            echo '## 📜 合并说明'
+            echo
+            echo '❌❌❌失败合并分支❗❗❗:'
+            if [ ${#FAILED[@]} -eq 0 ]; then echo '  - 无'; else
+              for BRANCH in "${FAILED[@]}"; do printf '  - ❌🐞 %s  %s\n' "$BRANCH" "${SUBJECTS[$BRANCH]}"; done
+            fi
+            echo
+            echo '⚠️⚠️⚠️跳过合并分支:'
+            if [ ${#SKIPPED[@]} -eq 0 ]; then echo '  - 无'; else
+              for BRANCH in "${SKIPPED[@]}"; do printf '  - ⏭️ %s  %s\n' "$BRANCH" "${SUBJECTS[$BRANCH]}"; done
+            fi
+            echo
+            echo '🎉🎊🎯：成功合并分支:'
+            if [ ${#SUCCESS[@]} -eq 0 ]; then echo '  - 无'; else
+              for BRANCH in "${SUCCESS[@]}"; do printf '  - ✅ %s  %s\n' "$BRANCH" "${SUBJECTS[$BRANCH]}"; done
+            fi
+            echo
+          } > "$OUT"
+          echo "written $OUT"
+
+      - name: Combine release body
+        run: |
+          set -euo pipefail
+          {
+            cat merge_summary.md
+            echo "## 📜 版本说明:"
+            echo
+            cat release_history.md
+          } > release_body.txt
+          head -20 release_body.txt
+
+      # Commit subjects are English; this step rewrites the bullet lines into
+      # Simplified Chinese with any OpenAI-compatible endpoint. Without
+      # AI_API_KEY the original body is kept so publishing still works.
+      - name: Translate release notes (AI)
+        env:
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_BODY_PATH: release_body.txt
+        run: |
+          set -euo pipefail
+          if [ -z "${AI_API_KEY:-}" ]; then
+            echo "AI_API_KEY not configured, keeping the original body"
+            exit 0
+          fi
+          python3 - <<'PY' || echo "::warning::AI translation failed, keeping the original body"
+          import json, os, re, sys, urllib.error, urllib.request
+
+          PROVIDERS = {
+              "openai": ("https://api.openai.com/v1", "gpt-4o-mini"),
+              "deepseek": ("https://api.deepseek.com/v1", "deepseek-chat"),
+              "zhipu": ("https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"),
+              "moonshot": ("https://api.moonshot.cn/v1", "moonshot-v1-8k"),
+              "qwen": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
+              "dashscope": ("https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
+              "siliconflow": ("https://api.siliconflow.cn/v1", "Qwen/Qwen2.5-7B-Instruct"),
+              "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.0-flash"),
+              "doubao": ("https://ark.cn-beijing.volces.com/api/v3", ""),
+              "ark": ("https://ark.cn-beijing.volces.com/api/v3", ""),
+              "ollama": ("http://localhost:11434/v1", "llama3.1"),
+          }
+          LINE_RE = re.compile(r"^-\s+(.*?)\s+\(([0-9a-f]{7,40})\)\s*$")
+
+          key = os.environ.get("AI_API_KEY", "").strip()
+          body_path = os.environ.get("AI_BODY_PATH", "release_body.txt")
+          provider = (os.environ.get("AI_PROVIDER") or "openai").strip().lower()
+          base, model = PROVIDERS.get(provider, ("https://api.openai.com/v1", "gpt-4o-mini"))
+          base = (os.environ.get("AI_BASE_URL") or "").strip() or base
+          model = (os.environ.get("AI_MODEL") or "").strip() or model
+
+          text = open(body_path, encoding="utf-8").read()
+          items = [m for m in (LINE_RE.match(l) for l in text.splitlines()) if m]
+          if not key or not items or not model:
+              print("no translatable bullet or missing model, skipping")
+              sys.exit(0)
+
+          subjects = [m.group(1) for m in items]
+          prompt = (
+              "把下面的 Git 提交标题逐条翻译成简体中文。要求：\n"
+              "1) 每条一行，行首用「- 」；\n"
+              "2) 条数必须与输入完全一致，不要合并、拆分、增删；\n"
+              f"3) 只输出这 {len(subjects)} 行的翻译结果，不要解释、不要编号；\n"
+              "4) 保留专有名词（Gradle、Kotlin、Compose、APK、AppImage、CI、tag 等）原样。\n\n"
+              + "\n".join(f"- {s}" for s in subjects)
+          )
+          payload = {
+              "model": model,
+              "messages": [
+                  {"role": "system", "content": "你是严谨的本地化译者，只输出要求格式的译文。"},
+                  {"role": "user", "content": prompt},
+              ],
+              "temperature": 0.2,
+          }
+          req = urllib.request.Request(
+              base.rstrip("/") + "/chat/completions",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=120) as resp:
+                  out = json.loads(resp.read().decode())["choices"][0]["message"]["content"]
+          except (urllib.error.URLError, KeyError, ValueError, IndexError) as e:
+              print(f"::warning::translation failed, keeping the original body: {e}")
+              sys.exit(0)
+
+          translated = [re.sub(r"^[-*\d\.\s]+", "", l.strip()) for l in out.splitlines() if l.strip()]
+          if len(translated) != len(subjects):
+              print(f"::warning::translation count mismatch ({len(translated)} != {len(subjects)}), keeping the original body")
+              sys.exit(0)
+
+          new_lines, idx = [], 0
+          for line in text.splitlines():
+              m = LINE_RE.match(line)
+              if m:
+                  new_lines.append(f"- {translated[idx]} ({m.group(2)})")
+                  idx += 1
+              else:
+                  new_lines.append(line)
+          open(body_path, "w", encoding="utf-8").write("\n".join(new_lines) + "\n")
+          print(f"translated {idx} commit subject(s) with {provider}/{model}")
+          PY
+
+      - name: Upload release body
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-body
+          path: release_body.txt
+          if-no-files-found: error
+
+  upload-release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs:
+      - prepare-version
+      - build-android
+      - build-linux
+      - translate-release
+    # Every branch builds, but only main publishes a Release so that different
+    # branches never fight over the same tag and its assets.
+    if: ${{ !cancelled() && needs.build-android.result == 'success' && needs.build-linux.result == 'success' && needs.translate-release.result == 'success' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: artifact-*
+          merge-multiple: true
+
+      - name: Download release body
+        uses: actions/download-artifact@v4
+        with:
+          name: release-body
+          path: release-body
+
+      - name: Generate checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum ./*.apk ./*.AppImage > checksums.txt
+          ls -lh
+
+      # Create the release when missing, update it when present, and in both
+      # cases upload (clobber) the freshly built files: a release never ends up
+      # without its assets.
+      - name: Publish release and always upload files
+        env:
+          GH_TOKEN: ${{ secrets.MY_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.prepare-version.outputs.tag }}
+          PRERELEASE: ${{ needs.prepare-version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists, refreshing metadata before uploading"
+            gh release edit "$TAG" \
+              --title "$TAG" \
+              --notes-file release-body/release_body.txt \
+              --prerelease="$PRERELEASE" \
+              --latest
+          else
+            echo "creating release $TAG"
+            gh release create "$TAG" \
+              --title "$TAG" \
+              --notes-file release-body/release_body.txt \
+              --prerelease="$PRERELEASE" \
+              --latest
+          fi
+
+          echo "uploading assets for $TAG"
+          gh release upload "$TAG" \
+            dist/*.apk \
+            dist/*.AppImage \
+            dist/checksums.txt \
+            --clobber
+          gh release view "$TAG" --json assets \
+            --jq '.assets[] | "\(.name)  \(.size) bytes"'
