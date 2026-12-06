@@ -58,7 +58,9 @@ data class WorkflowJobStep(
     val name: String,
     val number: Int,
     val status: String,
-    val conclusion: String? = null
+    val conclusion: String? = null,
+    val startedAt: String? = null,
+    val completedAt: String? = null
 )
 
 @Serializable

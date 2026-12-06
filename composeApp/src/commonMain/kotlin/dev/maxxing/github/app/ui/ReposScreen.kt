@@ -1543,6 +1543,7 @@ fun RepoDetailScreen(
     val runJobsRequestGuard = remember(repo.fullName) { LatestRequestGuard() }
     var openedLogJob by remember(repo.fullName) { mutableStateOf<WorkflowJobSummary?>(null) }
     var jobLogsText by remember(repo.fullName) { mutableStateOf<String?>(null) }
+    var openedStepName by remember(repo.fullName) { mutableStateOf<String?>(null) }
     var jobLogsLoading by remember(repo.fullName) { mutableStateOf(false) }
     var runArtifacts by remember(repo.fullName) { mutableStateOf<List<WorkflowArtifact>?>(null) }
     var runArtifactsLoading by remember(repo.fullName) { mutableStateOf(false) }
@@ -1838,6 +1839,7 @@ fun RepoDetailScreen(
     fun openRun(run: WorkflowRunSummary, forceRefresh: Boolean = false) {
         openedRun = run
         openedLogJob = null
+        openedStepName = null
         jobLogsText = null
         runArtifacts = null
         runArtifactsLoading = true
@@ -1876,8 +1878,9 @@ fun RepoDetailScreen(
         }
     }
 
-    fun loadJobLog(job: WorkflowJobSummary) {
+    fun loadJobLog(job: WorkflowJobSummary, stepName: String? = null) {
         openedLogJob = job
+        openedStepName = stepName
         jobLogsText = null
         scope.launch {
             jobLogsLoading = true
@@ -3379,7 +3382,8 @@ fun RepoDetailScreen(
                                     actionsBusy = false
                                 }
                             },
-                            onOpenLogs = { job -> loadJobLog(job) }
+                            onOpenLogs = { job -> loadJobLog(job) },
+                            onOpenStepLog = { job, stepName -> loadJobLog(job, stepName) }
                         )
                     }
 
@@ -3396,8 +3400,10 @@ fun RepoDetailScreen(
                             job = logJob,
                             logs = jobLogsText,
                             isLoading = jobLogsLoading,
+                            stepName = openedStepName,
                             onBack = {
                                 openedLogJob = null
+                                openedStepName = null
                                 jobLogsText = null
                             }
                         )
@@ -5516,13 +5522,24 @@ internal fun WorkflowRunSummaryCard(
                 val duration = runDurationText(run.createdAt, run.updatedAt)
                 val relative = relativeTimeLabel(strings, run.createdAt)
                 if (duration != null || relative != null) {
-                    Text(
-                        text = listOfNotNull(duration, relative).joinToString(" • "),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            Lucide.Clock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = listOfNotNull(relative, duration).joinToString(" • "),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
@@ -5544,6 +5561,7 @@ internal fun WorkflowRunDetailView(
     onRerun: (failedOnly: Boolean) -> Unit,
     onCancel: () -> Unit,
     onOpenLogs: (WorkflowJobSummary) -> Unit,
+    onOpenStepLog: (WorkflowJobSummary, String) -> Unit = { _, _ -> },
     highlightedJobId: Long? = null
 ) {
     val strings = appStrings()
@@ -5637,18 +5655,24 @@ internal fun WorkflowRunDetailView(
                                 modifier = Modifier.horizontalScroll(rememberScrollState())
                             ) {
                                 if (startedRelative != null) {
-                                    Text(
-                                        text = "${strings.actionsOverviewStarted}: $startedRelative",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Icon(Lucide.Clock, contentDescription = null, modifier = Modifier.size(12.dp))
+                                        Text(
+                                            text = "${strings.actionsOverviewStarted}: $startedRelative",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                                 if (overviewDuration != null) {
-                                    Text(
-                                        text = "${strings.actionsOverviewDuration}: $overviewDuration",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Icon(Lucide.Clock, contentDescription = null, modifier = Modifier.size(12.dp))
+                                        Text(
+                                            text = "${strings.actionsOverviewDuration}: $overviewDuration",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                             if (canManageRuns) {
@@ -5757,10 +5781,19 @@ internal fun WorkflowRunDetailView(
                             }
                             job.steps.forEach { step ->
                                 val (sIcon, sTint) = actionStatusVisual(step.status, step.conclusion)
+                                val stepDuration = runDurationText(step.startedAt, step.completedAt)
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.padding(start = 8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(MaterialTheme.shapes.small)
+                                        .clickable {
+                                            if (jobLogAction(job.status, job.htmlUrl) != JobLogAction.UNAVAILABLE) {
+                                                onOpenStepLog(job, step.name)
+                                            }
+                                        }
+                                        .padding(start = 8.dp, top = 2.dp, bottom = 2.dp, end = 4.dp)
                                 ) {
                                     Icon(sIcon, contentDescription = null, tint = sTint, modifier = Modifier.size(14.dp))
                                     Text(
@@ -5768,8 +5801,22 @@ internal fun WorkflowRunDetailView(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
                                     )
+                                    if (stepDuration != null) {
+                                        Icon(
+                                            Lucide.Clock,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(12.dp)
+                                        )
+                                        Text(
+                                            text = stepDuration,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -5841,9 +5888,13 @@ internal fun WorkflowLogViewer(
     job: WorkflowJobSummary,
     logs: String?,
     isLoading: Boolean,
+    stepName: String? = null,
     onBack: () -> Unit
 ) {
     val strings = appStrings()
+    val stepSection = if (stepName != null && !logs.isNullOrBlank()) stepLogSection(logs, stepName) else null
+    val displayLogs = stepSection ?: logs
+    val title = if (stepName != null) "${job.name} • $stepName" else job.name
     Column(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FilledTonalButton(onClick = onBack) {
@@ -5851,22 +5902,67 @@ internal fun WorkflowLogViewer(
                 Spacer(Modifier.width(4.dp))
                 Text(strings.actionsJobsBack)
             }
-            Text(job.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (stepName != null && !stepSection.isNullOrBlank()) {
+            Text(
+                text = stepName,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else if (stepName != null && !logs.isNullOrBlank()) {
+            Text(
+                text = strings.actionsStepLogFallback,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         when {
             isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 MaxxingLoadingState(message = strings.actionsLoadingLogs)
             }
-            logs.isNullOrBlank() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            displayLogs.isNullOrBlank() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(strings.actionsNoLogs, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> CodeViewer(
-                code = logs,
-                filename = "${job.name}.log",
+                code = displayLogs,
+                filename = if (stepName != null) "${job.name}-${stepName}.log" else "${job.name}.log",
                 modifier = Modifier.weight(1f).fillMaxWidth()
             )
         }
     }
+}
+
+/**
+ * Cuts the `##[group]` / `##[endgroup]` block that belongs to a step out of a
+ * job log, so tapping a step can show just its own output. Returns null when
+ * the log has no matching group and the caller should fall back to the full log.
+ */
+internal fun stepLogSection(logs: String, stepName: String): String? {
+    val lines = logs.lines()
+    val start = lines.indexOfFirst { line ->
+        val marker = line.indexOf("##[group]")
+        if (marker < 0) return@indexOfFirst false
+        val title = line.substring(marker + "##[group]".length).trim()
+        title.isNotBlank() && (
+            title.contains(stepName, ignoreCase = true) ||
+                stepName.contains(title.removePrefix("Run ").trim(), ignoreCase = true)
+            )
+    }
+    if (start < 0) return null
+    var end = lines.lastIndex
+    for (i in start + 1 until lines.size) {
+        if (lines[i].contains("##[endgroup]")) {
+            end = i
+            break
+        }
+    }
+    val section = lines.subList(start, end + 1)
+        .joinToString("\n") { line ->
+            line.replace("##[group]", "").replace("##[endgroup]", "").trimEnd()
+        }
+        .trim()
+    return section.ifBlank { null }
 }
 
 @Composable

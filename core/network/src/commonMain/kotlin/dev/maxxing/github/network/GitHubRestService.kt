@@ -441,7 +441,9 @@ private data class RestWorkflowJobStepDto(
     val name: String = "",
     val number: Int = 0,
     val status: String = "queued",
-    val conclusion: String? = null
+    val conclusion: String? = null,
+    @SerialName("started_at") val startedAt: String? = null,
+    @SerialName("completed_at") val completedAt: String? = null
 )
 
 @Serializable
@@ -1175,7 +1177,14 @@ class GitHubRestService(
                 startedAt = job.startedAt,
                 completedAt = job.completedAt,
                 steps = job.steps.map { s ->
-                    WorkflowJobStep(name = s.name, number = s.number, status = s.status, conclusion = s.conclusion)
+                    WorkflowJobStep(
+                        name = s.name,
+                        number = s.number,
+                        status = s.status,
+                        conclusion = s.conclusion,
+                        startedAt = s.startedAt,
+                        completedAt = s.completedAt
+                    )
                 },
                 htmlUrl = job.htmlUrl
             )

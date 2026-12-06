@@ -1170,3 +1170,4 @@ localWipTitle,,WIP,開発中 (WIP),开发中,開發中
 localWipBody,,Local repository management is work in progress and will be available in a future update.,ローカルリポジトリ管理は現在開発中（WIP）です。今後のアップデートで対応予定です。,本地仓库管理仍在开发中，将在后续版本提供。,本地倉庫管理仍在開發中，將在後續版本提供。
 providerUnsupportedFeature,String,{0} is not available for this provider.,{0} はこのプロバイダーでは利用できません。,{0} 在此服务提供方不可用。,{0} 在此服務提供方不可用。
 featureRepoInsightsNotice,,Detailed contributor and commit graphs require GitHub; language breakdown is shown below.,コントリビューター・コミット推移の詳細は GitHub のみ対応しています（言語内訳のみ表示）。,详细的贡献者与提交图表需要 GitHub；语言分布显示在下方。,詳細的貢獻者與提交圖表需要 GitHub；語言分佈顯示在下方。
+actionsStepLogFallback,,This step has no separate log group; showing the full job log.,このステップには個別のログ範囲がないため、ジョブ全体のログを表示します。,该步骤没有独立的日志分组，显示整个任务的日志。,該步驟沒有獨立的日誌分組，顯示整個任務的日誌。
