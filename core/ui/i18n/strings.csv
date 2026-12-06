@@ -440,6 +440,15 @@ actionsLogsUnavailable,,Logs unavailable (check repo scope / expiration),ログ�
 actionsArtifactsTitle,,Artifacts,アーティファクト,构建产物,建置產物
 actionsArtifactDownload,,Download,ダウンロード,下载,下載
 actionsArtifactExpired,,expired,期限切れ,已过期,已過期
+actionsOverviewEvent,,Event,イベント,事件,事件
+actionsOverviewBranch,,Branch,ブランチ,分支,分支
+actionsOverviewCommit,,Commit,コミット,提交,提交
+actionsOverviewStarted,,Started,開始,开始,開始
+actionsOverviewDuration,,Duration,所要時間,耗时,耗時
+timeJustNow,,just now,たった今,刚刚,剛剛
+timeMinutesAgo,Long,{0} minutes ago,{0} 分前,{0} 分钟前,{0} 分鐘前
+timeHoursAgo,Long,{0} hours ago,{0} 時間前,{0} 小时前,{0} 小時前
+timeDaysAgo,Long,{0} days ago,{0} 日前,{0} 天前,{0} 天前
 workflowNewTitle,,New workflow,新しいワークフロー,新建工作流,新增工作流程
 workflowChoose,,Set up this workflow,このワークフローを設定,设置此工作流,設定此工作流程
 workflowChooseTemplateTitle,,Choose a workflow,ワークフローを選択,选择工作流,選擇工作流程

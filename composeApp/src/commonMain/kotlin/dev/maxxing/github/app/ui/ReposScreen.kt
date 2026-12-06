@@ -1178,6 +1178,46 @@ private fun CodeSearchHitCard(
     }
 }
 
+@OptIn(kotlin.time.ExperimentalTime::class)
+private fun isoTimestampMillis(value: String?): Long? {
+    val clean = value?.trim().orEmpty()
+    if (clean.isEmpty()) return null
+    return runCatching { kotlin.time.Instant.parse(clean).toEpochMilliseconds() }.getOrNull()
+}
+
+@OptIn(kotlin.time.ExperimentalTime::class)
+private fun nowTimestampMillis(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
+
+private fun formatDurationSeconds(seconds: Long): String {
+    val safe = seconds.coerceAtLeast(0)
+    val hours = safe / 3600
+    val minutes = (safe % 3600) / 60
+    val secs = safe % 60
+    return when {
+        hours > 0 -> "${hours}h ${minutes}m"
+        minutes > 0 -> "${minutes}m ${secs}s"
+        else -> "${secs}s"
+    }
+}
+
+/** Duration between two ISO timestamps; a missing end means "still running". */
+private fun runDurationText(startIso: String?, endIso: String?): String? {
+    val start = isoTimestampMillis(startIso) ?: return null
+    val end = isoTimestampMillis(endIso) ?: nowTimestampMillis()
+    return formatDurationSeconds(((end - start) / 1000).coerceAtLeast(0))
+}
+
+private fun relativeTimeLabel(strings: AppStrings, iso: String?): String? {
+    val millis = isoTimestampMillis(iso) ?: return null
+    val minutes = ((nowTimestampMillis() - millis) / 60_000).coerceAtLeast(0)
+    return when {
+        minutes < 1 -> strings.timeJustNow
+        minutes < 60 -> strings.timeMinutesAgo(minutes)
+        minutes < 24 * 60 -> strings.timeHoursAgo(minutes / 60)
+        else -> strings.timeDaysAgo(minutes / (24 * 60))
+    }
+}
+
 private fun formatArtifactSize(bytes: Long): String {
     if (bytes <= 0L) return "0 B"
     val units = listOf("B", "KB", "MB", "GB")
@@ -5473,6 +5513,17 @@ internal fun WorkflowRunSummaryCard(
                         )
                     }
                 }
+                val duration = runDurationText(run.createdAt, run.updatedAt)
+                val relative = relativeTimeLabel(strings, run.createdAt)
+                if (duration != null || relative != null) {
+                    Text(
+                        text = listOfNotNull(duration, relative).joinToString(" • "),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
@@ -5553,6 +5604,53 @@ internal fun WorkflowRunDetailView(
                                 Icon(statusIcon, contentDescription = null, tint = statusTint, modifier = Modifier.size(20.dp))
                                 Text(run.displayTitle.ifBlank { run.name }, style = MaterialTheme.typography.titleMedium)
                             }
+                            val overviewDuration = runDurationText(run.createdAt, run.updatedAt)
+                            val startedRelative = relativeTimeLabel(strings, run.createdAt)
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.horizontalScroll(rememberScrollState())
+                            ) {
+                                if (run.event.isNotBlank()) {
+                                    Text(
+                                        text = "${strings.actionsOverviewEvent}: ${run.event}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (run.headBranch.isNotBlank()) {
+                                    Text(
+                                        text = "${strings.actionsOverviewBranch}: ${run.headBranch}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (run.headSha.isNotBlank()) {
+                                    Text(
+                                        text = "${strings.actionsOverviewCommit}: ${run.headSha.take(7)}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.horizontalScroll(rememberScrollState())
+                            ) {
+                                if (startedRelative != null) {
+                                    Text(
+                                        text = "${strings.actionsOverviewStarted}: $startedRelative",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                if (overviewDuration != null) {
+                                    Text(
+                                        text = "${strings.actionsOverviewDuration}: $overviewDuration",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                             if (canManageRuns) {
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -5586,6 +5684,14 @@ internal fun WorkflowRunDetailView(
                     val (jIcon, jTint) = actionStatusVisual(job.status, job.conclusion)
                     val logAction = jobLogAction(job.status, job.htmlUrl)
                     val isHighlighted = job.id == highlightedJobId
+                    val jobDuration = runDurationText(job.startedAt, job.completedAt)
+                    val openJobLogs = {
+                        when (logAction) {
+                            JobLogAction.DOWNLOAD -> onOpenLogs(job)
+                            JobLogAction.OPEN_IN_BROWSER -> openUrlInBrowser(job.htmlUrl)
+                            JobLogAction.UNAVAILABLE -> Unit
+                        }
+                    }
                     ElevatedCard(
                         shape = MaterialTheme.shapes.large,
                         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -5602,6 +5708,7 @@ internal fun WorkflowRunDetailView(
                                     Modifier
                                 }
                             )
+                            .clickable(onClick = openJobLogs)
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
@@ -5609,7 +5716,16 @@ internal fun WorkflowRunDetailView(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(jIcon, contentDescription = null, tint = jTint, modifier = Modifier.size(18.dp))
-                                Text(job.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(job.name, style = MaterialTheme.typography.titleSmall)
+                                    if (jobDuration != null) {
+                                        Text(
+                                            text = jobDuration,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                                 if (logAction == JobLogAction.OPEN_IN_BROWSER) {
                                     FilledTonalButton(
                                         onClick = { openUrlInBrowser(job.htmlUrl) },
