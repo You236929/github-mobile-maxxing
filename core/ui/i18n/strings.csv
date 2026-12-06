@@ -366,7 +366,7 @@ issueTemplateBlankHint,,Start from an empty issue,空の Issue から作成,从�
 issueTemplateUnsupported,,This template cannot be rendered in the app,このテンプレートはアプリ内で表示できません,此模板无法在应用内显示,此範本無法在應用程式內顯示
 issueTemplateLoadFailed,,Failed to load issue templates,Issue テンプレートの読み込みに失敗しました,加载 Issue 模板失败,載入 Issue 範本失敗
 issueTemplateLoading,,Loading templates...,テンプレートを読み込み中...,正在加载模板...,正在載入範本...
-issueTemplateUsing,,Using template: {0},テンプレート: {0},已使用模板：{0},已使用範本：{0}
+issueTemplateUsing,String,Using template: {0},テンプレート: {0},已使用模板：{0},已使用範本：{0}
 issueTemplateChange,,Change,変更,更换,更換
 issueFormRequired,,Required,必須,必填,必填
 issueFormChoose,,Choose...,選択...,请选择...,請選擇...
