@@ -2132,9 +2132,10 @@ class GitHubRepository(
         repo: String,
         workflowId: Long,
         ref: String,
-        inputs: Map<String, String> = emptyMap()
+        inputs: Map<String, String> = emptyMap(),
+        booleanInputs: Set<String> = emptySet()
     ): Result<Unit> = runMutationCancellable {
-        restService.dispatchWorkflow(owner, repo, workflowId, ref, inputs)
+        restService.dispatchWorkflow(owner, repo, workflowId, ref, inputs, booleanInputs)
         val key = repoKey(owner, repo)
         workflowRunsCache.invalidateWhere { it.owner == key.owner && it.repo == key.repo }
     }

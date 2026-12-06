@@ -45,6 +45,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
@@ -170,6 +171,8 @@ import dev.maxxing.github.model.TreeEntry
 import dev.maxxing.github.model.TreeEntryType
 import dev.maxxing.github.model.UserSummary
 import dev.maxxing.github.model.WorkflowJobSummary
+import dev.maxxing.github.model.WorkflowDispatchInput
+import dev.maxxing.github.network.WorkflowInputParser
 import dev.maxxing.github.model.WorkflowRunSummary
 import dev.maxxing.github.model.WorkflowSummary
 import dev.maxxing.github.ui.components.CodeViewer
@@ -1492,6 +1495,9 @@ fun RepoDetailScreen(
     var selectedWorkflowStarter by remember(repo.fullName) { mutableStateOf<WorkflowStarter?>(null) }
     var creatingWorkflow by remember(repo.fullName) { mutableStateOf(false) }
     var createWorkflowError by remember(repo.fullName) { mutableStateOf<String?>(null) }
+    var dispatchInputs by remember(repo.fullName) { mutableStateOf<List<WorkflowDispatchInput>>(emptyList()) }
+    var dispatchInputsLoading by remember(repo.fullName) { mutableStateOf(false) }
+    var dispatchInputsWorkflowId by remember(repo.fullName) { mutableStateOf<Long?>(null) }
     var releases by remember(repo.fullName) { mutableStateOf(container.repository.peekReleases(repo.owner, repo.name)) }
     var releasesLoading by remember(repo.fullName) { mutableStateOf(false) }
     var releasesError by remember(repo.fullName) { mutableStateOf<String?>(null) }
@@ -1742,6 +1748,32 @@ fun RepoDetailScreen(
                 .onFailure { err ->
                     creatingWorkflow = false
                     createWorkflowError = strings.errorMessage(err, strings.workflowCreateFailedError)
+                }
+        }
+    }
+
+    fun loadDispatchInputs(workflow: WorkflowSummary?) {
+        if (workflow == null) {
+            dispatchInputs = emptyList()
+            dispatchInputsWorkflowId = null
+            return
+        }
+        dispatchInputsWorkflowId = workflow.id
+        dispatchInputs = emptyList()
+        dispatchInputsLoading = true
+        scope.launch {
+            container.repository.getFileContent(repo.owner, repo.name, workflow.path, repo.defaultBranch)
+                .onSuccess { content ->
+                    if (dispatchInputsWorkflowId == workflow.id) {
+                        dispatchInputs = WorkflowInputParser.parseInputs(content.content)
+                        dispatchInputsLoading = false
+                    }
+                }
+                .onFailure {
+                    if (dispatchInputsWorkflowId == workflow.id) {
+                        dispatchInputs = emptyList()
+                        dispatchInputsLoading = false
+                    }
                 }
         }
     }
@@ -3189,7 +3221,11 @@ fun RepoDetailScreen(
                             loadActions(wfId, forceRefresh = false)
                         },
                         onRefresh = { loadActions(selectedWorkflowId, forceRefresh = true) },
-                        onOpenDispatch = { showDispatchDialog = true },
+                        onOpenDispatch = {
+                            val candidates = workflows.filter { it.state == "active" }.ifEmpty { workflows }
+                            loadDispatchInputs(candidates.firstOrNull())
+                            showDispatchDialog = true
+                        },
                         onOpenRun = { run -> openRun(run) },
                         onOpenBranch = { branch ->
                             val cleanRef = branch.trim()
@@ -4296,12 +4332,15 @@ fun RepoDetailScreen(
             branches = detail?.branches.orEmpty().map { it.name }.ifEmpty { listOf(currentRef) },
             defaultBranch = currentRef,
             busy = actionsBusy,
+            inputs = dispatchInputs,
+            inputsLoading = dispatchInputsLoading,
+            onSelectWorkflow = { wf -> loadDispatchInputs(wf) },
             onDismiss = { if (!actionsBusy) showDispatchDialog = false },
-            onDispatch = { workflowId, ref, inputs ->
+            onDispatch = { workflowId, ref, inputs, booleanInputs ->
                 actionsBusy = true
                 scope.launch {
                     try {
-                        container.repository.dispatchWorkflow(repo.owner, repo.name, workflowId, ref, inputs)
+                        container.repository.dispatchWorkflow(repo.owner, repo.name, workflowId, ref, inputs, booleanInputs)
                             .onSuccess {
                                 showDispatchDialog = false
                                 onMessage(strings.actionsDispatchedMessage(ref))
@@ -5617,20 +5656,46 @@ private fun DispatchWorkflowDialog(
     branches: List<String>,
     defaultBranch: String,
     busy: Boolean,
+    inputs: List<WorkflowDispatchInput>,
+    inputsLoading: Boolean,
+    onSelectWorkflow: (WorkflowSummary) -> Unit,
     onDismiss: () -> Unit,
-    onDispatch: (workflowId: Long, ref: String, inputs: Map<String, String>) -> Unit
+    onDispatch: (
+        workflowId: Long,
+        ref: String,
+        inputs: Map<String, String>,
+        booleanInputs: Set<String>
+    ) -> Unit
 ) {
     val strings = appStrings()
     var selectedWf by remember(workflows) { mutableStateOf(workflows.firstOrNull()) }
     var ref by remember(defaultBranch) { mutableStateOf(defaultBranch) }
-    var inputsRaw by remember { mutableStateOf("") }
     var showWfMenu by remember { mutableStateOf(false) }
+    // Typed answers, keyed by input name; booleans are stored as "true"/"false"
+    // so the same map can be sent through the REST payload.
+    var answers by remember(inputs) {
+        mutableStateOf(
+            inputs.associate { input ->
+                input.name to when (input.type) {
+                    "boolean" -> if (input.default.equals("true", ignoreCase = true)) "true" else "false"
+                    else -> input.default.orEmpty()
+                }
+            }
+        )
+    }
+
+    val canRun = !busy && selectedWf != null && ref.isNotBlank() && inputs.all { input ->
+        if (input.type == "boolean") true else !input.required || answers[input.name].orEmpty().isNotBlank()
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(strings.actionsRunWorkflowTitle) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.heightIn(max = 460.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Box {
                     OutlinedButton(
                         onClick = { showWfMenu = true },
@@ -5646,6 +5711,7 @@ private fun DispatchWorkflowDialog(
                                 onClick = {
                                     selectedWf = wf
                                     showWfMenu = false
+                                    onSelectWorkflow(wf)
                                 }
                             )
                         }
@@ -5658,28 +5724,85 @@ private fun DispatchWorkflowDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = inputsRaw,
-                    onValueChange = { inputsRaw = it },
-                    label = { Text(strings.actionsInputsLabel) },
-                    minLines = 2,
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth()
-                )
+
+                if (inputsLoading) {
+                    MaxxingWavyProgress()
+                }
+
+                inputs.forEach { input ->
+                    val value = answers[input.name].orEmpty()
+                    val labelText = if (input.required) "${input.name} *" else input.name
+                    when {
+                        input.type == "boolean" -> {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Checkbox(
+                                    checked = value.equals("true", ignoreCase = true),
+                                    enabled = !busy,
+                                    onCheckedChange = { checked ->
+                                        answers = answers + (input.name to checked.toString())
+                                    }
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(labelText, style = MaterialTheme.typography.bodyMedium)
+                                    if (!input.description.isNullOrBlank()) {
+                                        Text(
+                                            text = input.description,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        input.type == "choice" && input.options.isNotEmpty() -> {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(labelText, style = MaterialTheme.typography.labelLarge)
+                                if (!input.description.isNullOrBlank()) {
+                                    Text(
+                                        text = input.description,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    items(items = input.options, key = { it }) { option ->
+                                        FilterChip(
+                                            selected = value == option,
+                                            enabled = !busy,
+                                            onClick = { answers = answers + (input.name to option) },
+                                            label = { Text(option) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        else -> {
+                            OutlinedTextField(
+                                value = value,
+                                onValueChange = { answers = answers + (input.name to it) },
+                                enabled = !busy,
+                                singleLine = true,
+                                label = { Text(labelText) },
+                                supportingText = if (!input.description.isNullOrBlank()) {
+                                    { Text(input.description) }
+                                } else null,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             Button(
-                enabled = !busy && selectedWf != null && ref.isNotBlank(),
+                enabled = canRun,
                 onClick = {
-                    val inputsMap = inputsRaw.lineSequence()
-                        .map { it.trim() }
-                        .filter { '=' in it }
-                        .associate {
-                            val idx = it.indexOf('=')
-                            it.substring(0, idx).trim() to it.substring(idx + 1).trim()
-                        }
-                    selectedWf?.let { wf -> onDispatch(wf.id, ref.trim(), inputsMap) }
+                    val booleanInputs = inputs.filter { it.type == "boolean" }.map { it.name }.toSet()
+                    val payload = answers.filterValues { it.isNotBlank() }
+                    selectedWf?.let { wf -> onDispatch(wf.id, ref.trim(), payload, booleanInputs) }
                 }
             ) {
                 Text(if (busy) strings.actionsStarting else strings.actionsRunWorkflowTitle)

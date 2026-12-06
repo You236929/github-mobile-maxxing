@@ -11,6 +11,19 @@ data class WorkflowSummary(
     val htmlUrl: String = ""
 )
 
+/**
+ * One `on.workflow_dispatch.inputs.<name>` entry, mirroring what GitHub's web
+ * "Run workflow" dialog renders (text / boolean / choice / environment / number).
+ */
+data class WorkflowDispatchInput(
+    val name: String,
+    val description: String? = null,
+    val required: Boolean = false,
+    val default: String? = null,
+    val type: String = "string",
+    val options: List<String> = emptyList()
+)
+
 @Serializable
 data class WorkflowRunSummary(
     val id: Long,

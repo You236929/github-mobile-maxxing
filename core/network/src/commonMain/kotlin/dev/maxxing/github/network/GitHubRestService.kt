@@ -1194,7 +1194,8 @@ class GitHubRestService(
         repo: String,
         workflowId: Long,
         ref: String,
-        inputs: Map<String, String> = emptyMap()
+        inputs: Map<String, String> = emptyMap(),
+        booleanInputs: Set<String> = emptySet()
     ) {
         val payload = buildJsonObject {
             put("ref", ref)
@@ -1202,7 +1203,10 @@ class GitHubRestService(
                 put(
                     "inputs",
                     buildJsonObject {
-                        inputs.forEach { (k, v) -> put(k, v) }
+                        inputs.forEach { (k, v) ->
+                            // workflow_dispatch rejects string values for boolean inputs.
+                            if (k in booleanInputs) put(k, JsonPrimitive(v.equals("true", ignoreCase = true))) else put(k, v)
+                        }
                     }
                 )
             }
