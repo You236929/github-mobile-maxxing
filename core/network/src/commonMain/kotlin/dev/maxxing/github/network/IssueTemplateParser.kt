@@ -215,6 +215,37 @@ object IssueTemplateParser {
         }
     }
 
+    /** `|`, `|-`, `|+`, `>`, `>-`, `>+`: the block scalar markers used by issue forms. */
+    private fun isBlockScalarIndicator(value: String): Boolean =
+        value == "|" || value == "|-" || value == "|+" ||
+            value == ">" || value == ">-" || value == ">+"
+
+    /**
+     * Collects the indented body of a block scalar (`value: |`, `description: |`, …).
+     * Relative indentation is preserved; folded (`>`) scalars join their lines with a space.
+     */
+    private fun collectBlockScalar(
+        lines: List<Line>,
+        start: Int,
+        parentIndent: Int,
+        folded: Boolean
+    ): Pair<String, Int> {
+        var index = start
+        var base: Int? = null
+        val collected = mutableListOf<Pair<Int, String>>()
+        while (index < lines.size && lines[index].indent > parentIndent) {
+            val line = lines[index]
+            if (base == null) base = line.indent
+            collected += line.indent to line.content
+            index++
+        }
+        val minimum = base ?: (parentIndent + 1)
+        val text = collected.joinToString(if (folded) " " else "\n") { (indent, content) ->
+            " ".repeat((indent - minimum).coerceAtLeast(0)) + content
+        }
+        return (if (text.isEmpty()) text else text + "\n") to index
+    }
+
     private fun parseList(lines: List<Line>, start: Int, indent: Int): Pair<YValue, Int> {
         val items = mutableListOf<YValue>()
         var index = start
@@ -235,6 +266,24 @@ object IssueTemplateParser {
                 val firstEntry = entryOf(rest, colon)
                 val entries = linkedMapOf<String, YValue>()
                 val inlineValue = firstEntry.second
+                val rawValue = rest.substring(colon + 1).trim()
+                val keyIndent = indent + line.content.indexOf(rest)
+                if (isBlockScalarIndicator(rawValue)) {
+                    val (blockValue, next) = collectBlockScalar(
+                        lines, index + 1, keyIndent, rawValue.startsWith(">")
+                    )
+                    entries[firstEntry.first] = YScalar(blockValue)
+                    index = next
+                    if (index < lines.size && lines[index].indent > indent) {
+                        val (child, nextIndex) = parseBlock(lines, index, lines[index].indent)
+                        val childMap = child as? YMap
+                            ?: throw IssueTemplateParseException("Expected map after ${firstEntry.first}")
+                        entries.putAll(childMap.entries)
+                        index = nextIndex
+                    }
+                    items += YMap(entries)
+                    continue
+                }
                 if (inlineValue == null) {
                     // `- key:` with the value on more indented lines (nested map or list).
                     val nestedIndent = lines.getOrNull(index + 1)?.indent
@@ -290,6 +339,10 @@ object IssueTemplateParser {
                     entries[key] = YScalar("")
                     index++
                 }
+            } else if (isBlockScalarIndicator(rest)) {
+                val (blockValue, next) = collectBlockScalar(lines, index + 1, indent, rest.startsWith(">"))
+                entries[key] = YScalar(blockValue)
+                index = next
             } else {
                 entries[key] = scalarOf(rest)
                 index++
