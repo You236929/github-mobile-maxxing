@@ -5685,12 +5685,13 @@ internal fun WorkflowRunDetailView(
                     val logAction = jobLogAction(job.status, job.htmlUrl)
                     val isHighlighted = job.id == highlightedJobId
                     val jobDuration = runDurationText(job.startedAt, job.completedAt)
-                    val openJobLogs = {
+                    val openJobLogs: () -> Unit = {
                         when (logAction) {
                             JobLogAction.DOWNLOAD -> onOpenLogs(job)
                             JobLogAction.OPEN_IN_BROWSER -> openUrlInBrowser(job.htmlUrl)
                             JobLogAction.UNAVAILABLE -> Unit
                         }
+                        Unit
                     }
                     ElevatedCard(
                         shape = MaterialTheme.shapes.large,
