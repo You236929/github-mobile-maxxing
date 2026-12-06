@@ -39,6 +39,7 @@ import dev.maxxing.github.model.UserProfile
 import dev.maxxing.github.model.UserSummary
 import dev.maxxing.github.model.WeeklyCommitActivity
 import dev.maxxing.github.model.WorkflowJobStep
+import dev.maxxing.github.model.WorkflowArtifact
 import dev.maxxing.github.model.WorkflowJobSummary
 import dev.maxxing.github.model.WorkflowRunSummary
 import dev.maxxing.github.model.WorkflowSummary
@@ -458,6 +459,23 @@ private data class RestWorkflowJobDto(
 @Serializable
 private data class RestWorkflowJobsResponse(
     val jobs: List<RestWorkflowJobDto> = emptyList()
+)
+
+@Serializable
+private data class RestWorkflowArtifactDto(
+    val id: Long,
+    val name: String = "",
+    @SerialName("size_in_bytes") val sizeInBytes: Long = 0,
+    val expired: Boolean = false,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("expires_at") val expiresAt: String? = null,
+    @SerialName("archive_download_url") val archiveDownloadUrl: String = ""
+)
+
+@Serializable
+private data class RestWorkflowArtifactsResponse(
+    @SerialName("total_count") val totalCount: Int = 0,
+    val artifacts: List<RestWorkflowArtifactDto> = emptyList()
 )
 
 @Serializable
@@ -1162,6 +1180,28 @@ class GitHubRestService(
                 htmlUrl = job.htmlUrl
             )
         }
+    }
+
+    suspend fun fetchWorkflowRunArtifacts(owner: String, repo: String, runId: Long): List<WorkflowArtifact> {
+        val res = httpClient.get("$baseUrl/repos/$owner/$repo/actions/runs/$runId/artifacts") {
+            parameter("per_page", 100)
+        }
+        if (!res.status.isSuccess()) {
+            throw GitHubApiException(res.status.value, "Failed to load artifacts for run #$runId (${res.status.value})")
+        }
+        return res.bodyOrDefaultOnEmpty<RestWorkflowArtifactsResponse> { RestWorkflowArtifactsResponse() }
+            .artifacts
+            .map { artifact ->
+                WorkflowArtifact(
+                    id = artifact.id,
+                    name = artifact.name,
+                    sizeBytes = artifact.sizeInBytes,
+                    expired = artifact.expired,
+                    createdAt = artifact.createdAt,
+                    expiresAt = artifact.expiresAt,
+                    archiveDownloadUrl = artifact.archiveDownloadUrl
+                )
+            }
     }
 
     suspend fun fetchJobLogs(owner: String, repo: String, jobId: Long): String =

@@ -24,6 +24,17 @@ data class WorkflowDispatchInput(
     val options: List<String> = emptyList()
 )
 
+/** One uploaded artifact of a workflow run, as listed on the run page. */
+data class WorkflowArtifact(
+    val id: Long,
+    val name: String,
+    val sizeBytes: Long = 0,
+    val expired: Boolean = false,
+    val createdAt: String? = null,
+    val expiresAt: String? = null,
+    val archiveDownloadUrl: String = ""
+)
+
 @Serializable
 data class WorkflowRunSummary(
     val id: Long,

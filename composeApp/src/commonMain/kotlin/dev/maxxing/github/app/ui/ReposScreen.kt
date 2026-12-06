@@ -101,6 +101,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Activity
+import com.composables.icons.lucide.Download
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ArrowLeftRight
 import com.composables.icons.lucide.Bookmark
@@ -171,6 +172,7 @@ import dev.maxxing.github.model.TreeEntry
 import dev.maxxing.github.model.TreeEntryType
 import dev.maxxing.github.model.UserSummary
 import dev.maxxing.github.model.WorkflowJobSummary
+import dev.maxxing.github.model.WorkflowArtifact
 import dev.maxxing.github.model.WorkflowDispatchInput
 import dev.maxxing.github.network.WorkflowInputParser
 import dev.maxxing.github.model.WorkflowRunSummary
@@ -1176,6 +1178,19 @@ private fun CodeSearchHitCard(
     }
 }
 
+private fun formatArtifactSize(bytes: Long): String {
+    if (bytes <= 0L) return "0 B"
+    val units = listOf("B", "KB", "MB", "GB")
+    var value = bytes.toDouble()
+    var unit = 0
+    while (value >= 1024.0 && unit < units.lastIndex) {
+        value /= 1024.0
+        unit++
+    }
+    val rounded = if (unit == 0) value.toInt().toString() else ((value * 10).toInt() / 10.0).toString()
+    return "$rounded ${units[unit]}"
+}
+
 @Composable
 private fun SearchUserCard(
     user: UserSummary,
@@ -1489,6 +1504,8 @@ fun RepoDetailScreen(
     var openedLogJob by remember(repo.fullName) { mutableStateOf<WorkflowJobSummary?>(null) }
     var jobLogsText by remember(repo.fullName) { mutableStateOf<String?>(null) }
     var jobLogsLoading by remember(repo.fullName) { mutableStateOf(false) }
+    var runArtifacts by remember(repo.fullName) { mutableStateOf<List<WorkflowArtifact>?>(null) }
+    var runArtifactsLoading by remember(repo.fullName) { mutableStateOf(false) }
     var actionsBusy by remember(repo.fullName) { mutableStateOf(false) }
     var showDispatchDialog by remember(repo.fullName) { mutableStateOf(false) }
     var showWorkflowTemplatePicker by remember(repo.fullName) { mutableStateOf(false) }
@@ -1782,6 +1799,23 @@ fun RepoDetailScreen(
         openedRun = run
         openedLogJob = null
         jobLogsText = null
+        runArtifacts = null
+        runArtifactsLoading = true
+        scope.launch {
+            container.repository.getWorkflowRunArtifacts(repo.owner, repo.name, run.id)
+                .onSuccess { artifacts ->
+                    if (openedRun?.id == run.id) {
+                        runArtifacts = artifacts
+                        runArtifactsLoading = false
+                    }
+                }
+                .onFailure {
+                    if (openedRun?.id == run.id) {
+                        runArtifacts = emptyList()
+                        runArtifactsLoading = false
+                    }
+                }
+        }
         val reqSeq = runJobsRequestGuard.next()
         scope.launch {
             jobsLoading = true
@@ -3258,12 +3292,21 @@ fun RepoDetailScreen(
                         WorkflowRunDetailView(
                             run = activeRun,
                             jobs = runJobs,
+                            artifacts = runArtifacts,
+                            artifactsLoading = runArtifactsLoading,
+                            onDownloadArtifact = { artifact ->
+                                val base = activeRun.htmlUrl.ifBlank {
+                                    "https://github.com/${repo.owner}/${repo.name}/actions/runs/${activeRun.id}"
+                                }
+                                openUrlInBrowser("$base/artifacts/${artifact.id}")
+                            },
                             isLoading = jobsLoading,
                             actionBusy = actionsBusy,
                             canManageRuns = capabilities.canPush,
                             onBack = {
                                 openedRun = null
                                 runJobs = null
+                                runArtifacts = null
                             },
                             onRefresh = { openRun(activeRun, forceRefresh = true) },
                             onRerun = { failedOnly ->
@@ -5439,6 +5482,9 @@ internal fun WorkflowRunSummaryCard(
 internal fun WorkflowRunDetailView(
     run: WorkflowRunSummary,
     jobs: List<WorkflowJobSummary>?,
+    artifacts: List<WorkflowArtifact>? = null,
+    artifactsLoading: Boolean = false,
+    onDownloadArtifact: (WorkflowArtifact) -> Unit = {},
     isLoading: Boolean,
     actionBusy: Boolean,
     canManageRuns: Boolean,
@@ -5607,6 +5653,62 @@ internal fun WorkflowRunDetailView(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (artifactsLoading || !artifacts.isNullOrEmpty()) {
+                    item(key = "run_artifacts") {
+                        ElevatedCard(
+                            shape = MaterialTheme.shapes.large,
+                            colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(Lucide.FileCode, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Text(strings.actionsArtifactsTitle, style = MaterialTheme.typography.titleSmall)
+                                }
+                                if (artifactsLoading) {
+                                    MaxxingWavyProgress()
+                                }
+                                artifacts.orEmpty().forEach { artifact ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = artifact.name,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = if (artifact.expired) {
+                                                    "${formatArtifactSize(artifact.sizeBytes)} · ${strings.actionsArtifactExpired}"
+                                                } else {
+                                                    formatArtifactSize(artifact.sizeBytes)
+                                                },
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        FilledTonalButton(
+                                            enabled = !artifact.expired,
+                                            onClick = { onDownloadArtifact(artifact) },
+                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                                        ) {
+                                            Icon(Lucide.Download, contentDescription = null, modifier = Modifier.size(14.dp))
+                                            Spacer(Modifier.width(4.dp))
+                                            Text(strings.actionsArtifactDownload)
+                                        }
+                                    }
                                 }
                             }
                         }

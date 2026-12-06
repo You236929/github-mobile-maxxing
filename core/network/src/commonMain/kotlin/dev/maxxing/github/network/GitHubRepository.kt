@@ -51,6 +51,7 @@ import dev.maxxing.github.model.UserProfile
 import dev.maxxing.github.model.UserSummary
 import dev.maxxing.github.model.ViewerProfile
 import dev.maxxing.github.model.WeeklyCommitActivity
+import dev.maxxing.github.model.WorkflowArtifact
 import dev.maxxing.github.model.WorkflowJobSummary
 import dev.maxxing.github.model.WorkflowRunSummary
 import dev.maxxing.github.model.WorkflowSummary
@@ -2102,6 +2103,17 @@ class GitHubRepository(
         forceRefresh = forceRefresh
     ) {
         restService.fetchWorkflowRunJobs(owner, repo, runId)
+    }
+
+    suspend fun getWorkflowRunArtifacts(
+        owner: String,
+        repo: String,
+        runId: Long
+    ): Result<List<WorkflowArtifact>> = runCatchingCancellable {
+        when (activeProviderType()) {
+            ProviderType.GITHUB -> restService.fetchWorkflowRunArtifacts(owner, repo, runId)
+            ProviderType.FORGEJO_GITEA, ProviderType.LOCAL -> emptyList()
+        }
     }
 
     suspend fun getJobLogs(owner: String, repo: String, jobId: Long): Result<String> = runCatchingCancellable {
