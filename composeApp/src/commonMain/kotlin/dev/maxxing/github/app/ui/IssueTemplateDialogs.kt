@@ -255,7 +255,7 @@ private fun FormFieldInput(
             value = (answer as? IssueFormAnswer.Text)?.value.orEmpty(),
             onValueChange = { onAnswer(IssueFormAnswer.Text(it)) },
             enabled = enabled,
-            label = { FieldLabel(field.label, field.required, invalid, strings.issueFormRequired) },
+            label = { FieldLabel(field.label, field.options.any { it.required }, invalid, strings.issueFormRequired) },
             supportingText = field.supportingText(invalid, strings.issueFormRequired),
             placeholder = field.placeholder?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
             isError = invalid,
@@ -267,7 +267,7 @@ private fun FormFieldInput(
             value = (answer as? IssueFormAnswer.Text)?.value.orEmpty(),
             onValueChange = { onAnswer(IssueFormAnswer.Text(it)) },
             enabled = enabled,
-            label = { FieldLabel(field.label, field.required, invalid, strings.issueFormRequired) },
+            label = { FieldLabel(field.label, field.options.any { it.required }, invalid, strings.issueFormRequired) },
             supportingText = field.supportingText(invalid, strings.issueFormRequired),
             placeholder = field.placeholder?.takeIf { it.isNotBlank() }?.let { { Text(it) } },
             isError = invalid,
@@ -278,7 +278,7 @@ private fun FormFieldInput(
         is IssueFormField.Dropdown -> {
             val selected = (answer as? IssueFormAnswer.Choices)?.values.orEmpty()
             Column(modifier = Modifier.fillMaxWidth()) {
-                FieldLabel(field.label, field.required, invalid, strings.issueFormRequired)
+                FieldLabel(field.label, field.options.any { it.required }, invalid, strings.issueFormRequired)
                 field.description?.takeIf { it.isNotBlank() }?.let { description ->
                     Text(
                         text = description,
@@ -320,7 +320,7 @@ private fun FormFieldInput(
         is IssueFormField.Checkboxes -> {
             val checked = (answer as? IssueFormAnswer.Checked)?.values.orEmpty()
             Column(modifier = Modifier.fillMaxWidth()) {
-                FieldLabel(field.label, field.required, invalid, strings.issueFormRequired)
+                FieldLabel(field.label, field.options.any { it.required }, invalid, strings.issueFormRequired)
                 field.description?.takeIf { it.isNotBlank() }?.let { description ->
                     Text(
                         text = description,
