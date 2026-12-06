@@ -5731,6 +5731,7 @@ private fun DispatchWorkflowDialog(
 
                 inputs.forEach { input ->
                     val value = answers[input.name].orEmpty()
+                    val hint = input.description?.takeIf { it.isNotBlank() }
                     val labelText = if (input.required) "${input.name} *" else input.name
                     when {
                         input.type == "boolean" -> {
@@ -5747,9 +5748,9 @@ private fun DispatchWorkflowDialog(
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(labelText, style = MaterialTheme.typography.bodyMedium)
-                                    if (!input.description.isNullOrBlank()) {
+                                    hint?.let { text ->
                                         Text(
-                                            text = input.description,
+                                            text = text,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -5760,9 +5761,9 @@ private fun DispatchWorkflowDialog(
                         input.type == "choice" && input.options.isNotEmpty() -> {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(labelText, style = MaterialTheme.typography.labelLarge)
-                                if (!input.description.isNullOrBlank()) {
+                                hint?.let { text ->
                                     Text(
-                                        text = input.description,
+                                        text = text,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -5786,9 +5787,7 @@ private fun DispatchWorkflowDialog(
                                 enabled = !busy,
                                 singleLine = true,
                                 label = { Text(labelText) },
-                                supportingText = if (!input.description.isNullOrBlank()) {
-                                    { Text(input.description) }
-                                } else null,
+                                supportingText = hint?.let { text -> { Text(text) } },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
