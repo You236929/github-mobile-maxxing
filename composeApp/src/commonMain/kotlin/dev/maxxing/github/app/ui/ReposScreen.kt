@@ -1488,6 +1488,10 @@ fun RepoDetailScreen(
     var jobLogsLoading by remember(repo.fullName) { mutableStateOf(false) }
     var actionsBusy by remember(repo.fullName) { mutableStateOf(false) }
     var showDispatchDialog by remember(repo.fullName) { mutableStateOf(false) }
+    var showWorkflowTemplatePicker by remember(repo.fullName) { mutableStateOf(false) }
+    var selectedWorkflowStarter by remember(repo.fullName) { mutableStateOf<WorkflowStarter?>(null) }
+    var creatingWorkflow by remember(repo.fullName) { mutableStateOf(false) }
+    var createWorkflowError by remember(repo.fullName) { mutableStateOf<String?>(null) }
     var releases by remember(repo.fullName) { mutableStateOf(container.repository.peekReleases(repo.owner, repo.name)) }
     var releasesLoading by remember(repo.fullName) { mutableStateOf(false) }
     var releasesError by remember(repo.fullName) { mutableStateOf<String?>(null) }
@@ -1713,6 +1717,32 @@ fun RepoDetailScreen(
                         }
                     }
             }
+        }
+    }
+
+    fun commitWorkflow(path: String, commitMessage: String, content: String) {
+        if (creatingWorkflow) return
+        creatingWorkflow = true
+        createWorkflowError = null
+        scope.launch {
+            container.repository.upsertRepoFile(
+                owner = repo.owner,
+                repo = repo.name,
+                path = path,
+                content = content,
+                message = commitMessage,
+                branch = repo.defaultBranch
+            )
+                .onSuccess {
+                    creatingWorkflow = false
+                    selectedWorkflowStarter = null
+                    onMessage(strings.workflowCreatedMessage(path.substringAfterLast('/')))
+                    loadActions(selectedWorkflowId, forceRefresh = true)
+                }
+                .onFailure { err ->
+                    creatingWorkflow = false
+                    createWorkflowError = strings.errorMessage(err, strings.workflowCreateFailedError)
+                }
         }
     }
 
@@ -3149,6 +3179,11 @@ fun RepoDetailScreen(
                         isLoading = actionsLoading || (!isPageActive && workflowRuns == null && actionsError == null),
                         errorMsg = actionsError,
                         canDispatch = capabilities.canPush,
+                        canCreateWorkflow = capabilities.canPush,
+                        onOpenNewWorkflow = {
+                            createWorkflowError = null
+                            showWorkflowTemplatePicker = true
+                        },
                         onSelectWorkflow = { wfId ->
                             selectedWorkflowId = wfId
                             loadActions(wfId, forceRefresh = false)
@@ -4280,8 +4315,35 @@ fun RepoDetailScreen(
             }
         )
     }
+
+    if (showWorkflowTemplatePicker) {
+        WorkflowTemplatePickerDialog(
+            onChoose = { starter ->
+                showWorkflowTemplatePicker = false
+                createWorkflowError = null
+                selectedWorkflowStarter = starter
+            },
+            onDismiss = { showWorkflowTemplatePicker = false }
+        )
+    }
+
+    selectedWorkflowStarter?.let { starter ->
+        WorkflowEditorDialog(
+            starter = starter,
+            isSubmitting = creatingWorkflow,
+            errorMsg = createWorkflowError,
+            onDismiss = {
+                if (!creatingWorkflow) {
+                    selectedWorkflowStarter = null
+                    createWorkflowError = null
+                }
+            },
+            onCommit = { path, message, content -> commitWorkflow(path, message, content) }
+        )
+    }
     }
 }
+
 
 
 @Composable
@@ -5136,6 +5198,8 @@ private fun RepoActionsTabContent(
     isLoading: Boolean,
     errorMsg: String?,
     canDispatch: Boolean,
+    canCreateWorkflow: Boolean = false,
+    onOpenNewWorkflow: () -> Unit = {},
     onSelectWorkflow: (Long?) -> Unit,
     onRefresh: () -> Unit,
     onOpenDispatch: () -> Unit,
@@ -5166,6 +5230,16 @@ private fun RepoActionsTabContent(
                         onClick = { onSelectWorkflow(wf.id) },
                         label = { Text(wf.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     )
+                }
+            }
+            if (canCreateWorkflow) {
+                FilledTonalButton(
+                    onClick = onOpenNewWorkflow,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(strings.workflowNewTitle, maxLines = 1, softWrap = false)
                 }
             }
             if (workflows.isNotEmpty() && canDispatch) {

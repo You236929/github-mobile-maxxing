@@ -437,6 +437,17 @@ actionsDispatchFailed,,Workflow dispatch failed,ワークフローの実行開�
 actionsRerunFailedError,,Re-run failed,再実行に失敗しました,重新运行失败,重新執行失敗
 actionsCancelFailedError,,Cancel failed,キャンセルに失敗しました,取消失败,取消失敗
 actionsLogsUnavailable,,Logs unavailable (check repo scope / expiration),ログを取得できません,日志不可用（请检查 repo 权限范围 / 是否已过期）,日誌不可用（請檢查 repo 權限範圍 / 是否已過期）
+workflowNewTitle,,New workflow,新しいワークフロー,新建工作流,新增工作流程
+workflowChooseTemplateTitle,,Choose a workflow,ワークフローを選択,选择工作流,選擇工作流程
+workflowSetupYourself,,Set up a workflow yourself,ワークフローを自分で作成,自行设置工作流,自行設定工作流程
+workflowSetupYourselfHint,,Start from a minimal workflow file and edit it in the app.,最小構成のワークフローから編集します。,从最小工作流文件开始，在应用内编辑。,從最小工作流程檔案開始，在應用程式內編輯。
+workflowContentLabel,,Workflow file,ワークフローファイル,工作流文件,工作流程檔案
+workflowFileNameLabel,,File name,ファイル名,文件名,檔案名稱
+workflowFileNameInvalid,,Use a .yml or .yaml file name without folders.,フォルダを含まない .yml / .yaml 名にしてください。,请使用不含目录的 .yml 或 .yaml 文件名。,請使用不含目錄的 .yml 或 .yaml 檔名。
+workflowCommitMessageLabel,,Commit message,コミットメッセージ,提交信息,提交訊息
+workflowCreateAction,,Create workflow,ワークフローを作成,创建工作流,建立工作流程
+workflowCreatedMessage,String,Created workflow {0},ワークフロー {0} を作成しました,已创建工作流 {0},已建立工作流程 {0}
+workflowCreateFailedError,,Failed to create workflow,ワークフローの作成に失敗しました,创建工作流失败,建立工作流程失敗
 fileUntitledName,,file,ファイル,文件,檔案
 fileCreateTitle,,Create File,ファイルを作成,创建文件,建立檔案
 fileEditTitle,,Edit File,ファイルを編集,编辑文件,編輯檔案
