@@ -1938,48 +1938,6 @@ fun RepoDetailScreen(
         resolveRepoCapabilities(repo, detail, effectiveViewerLogin)
     }
 
-    fun submitIssue(title: String, body: String, labels: List<String>) {
-        if (creatingIssue) return
-        creatingIssue = true
-        createIssueError = null
-        scope.launch {
-            container.repository.createIssue(repo.owner, repo.name, title, body, labels)
-                .onSuccess { createdNumber ->
-                    creatingIssue = false
-                    showCreateIssueDialog = false
-                    formIssueTemplate = null
-                    newIssueTitle = ""
-                    newIssueBody = ""
-                    selectedNewIssueLabels = emptySet()
-                    onMessage(strings.repoCreatedIssueMessage(createdNumber))
-                    loadRepoIssues(issueStateFilter, forceRefresh = true)
-                    onOpenIssueOrPull(IssuePullTarget(repo.owner, repo.name, createdNumber, title))
-                }
-                .onFailure { err ->
-                    creatingIssue = false
-                    createIssueError = strings.errorMessage(err, strings.repoCreateIssueFailed)
-                }
-        }
-    }
-
-    fun openNewIssueComposer() {
-        scope.launch {
-            container.repository.issueTemplates(repo.owner, repo.name)
-                .onSuccess { templates ->
-                    if (templates.isEmpty()) {
-                        showCreateIssueDialog = true
-                    } else {
-                        issueTemplateOptions = templates
-                        showIssueTemplatePicker = true
-                    }
-                }
-                .onFailure { err ->
-                    onMessage(strings.errorMessage(err, strings.issueTemplateLoadFailed))
-                    showCreateIssueDialog = true
-                }
-        }
-    }
-
     fun refreshRepoCountsInBackground() {
         val targetRepoFullName = repo.fullName
         scope.launch {
@@ -2028,6 +1986,48 @@ fun RepoDetailScreen(
                         issuesError = strings.errorMessage(it, strings.failedLoadIssues)
                         issuesLoading = false
                     }
+                }
+        }
+    }
+
+    fun submitIssue(title: String, body: String, labels: List<String>) {
+        if (creatingIssue) return
+        creatingIssue = true
+        createIssueError = null
+        scope.launch {
+            container.repository.createIssue(repo.owner, repo.name, title, body, labels)
+                .onSuccess { createdNumber ->
+                    creatingIssue = false
+                    showCreateIssueDialog = false
+                    formIssueTemplate = null
+                    newIssueTitle = ""
+                    newIssueBody = ""
+                    selectedNewIssueLabels = emptySet()
+                    onMessage(strings.repoCreatedIssueMessage(createdNumber))
+                    loadRepoIssues(issueStateFilter, forceRefresh = true)
+                    onOpenIssueOrPull(IssuePullTarget(repo.owner, repo.name, createdNumber, title))
+                }
+                .onFailure { err ->
+                    creatingIssue = false
+                    createIssueError = strings.errorMessage(err, strings.repoCreateIssueFailed)
+                }
+        }
+    }
+
+    fun openNewIssueComposer() {
+        scope.launch {
+            container.repository.issueTemplates(repo.owner, repo.name)
+                .onSuccess { templates ->
+                    if (templates.isEmpty()) {
+                        showCreateIssueDialog = true
+                    } else {
+                        issueTemplateOptions = templates
+                        showIssueTemplatePicker = true
+                    }
+                }
+                .onFailure { err ->
+                    onMessage(strings.errorMessage(err, strings.issueTemplateLoadFailed))
+                    showCreateIssueDialog = true
                 }
         }
     }
