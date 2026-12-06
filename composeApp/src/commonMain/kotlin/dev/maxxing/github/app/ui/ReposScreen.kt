@@ -151,6 +151,7 @@ import dev.maxxing.github.model.DiscussionListData
 import dev.maxxing.github.model.FileContent
 import dev.maxxing.github.model.GlobalSearchKind
 import dev.maxxing.github.model.IssueOrPullKind
+import dev.maxxing.github.model.IssueTemplate
 import dev.maxxing.github.model.IssueOrPullState
 import dev.maxxing.github.model.IssueOrPullSummary
 import dev.maxxing.github.model.IssueStateFilter
@@ -1414,6 +1415,9 @@ fun RepoDetailScreen(
     var creatingPr by remember(repo.fullName) { mutableStateOf(false) }
     var createPrError by remember(repo.fullName) { mutableStateOf<String?>(null) }
     val issuePrAttachmentController = rememberEditorAttachmentController(container, repo.owner, repo.name, onMessage)
+    var issueTemplateOptions by remember(repo.fullName) { mutableStateOf<List<IssueTemplate>>(emptyList()) }
+    var showIssueTemplatePicker by remember(repo.fullName) { mutableStateOf(false) }
+    var formIssueTemplate by remember(repo.fullName) { mutableStateOf<IssueTemplate?>(null) }
 
     var showFileEditorDialog by remember(repo.fullName) { mutableStateOf(false) }
     var editingExistingFile by remember(repo.fullName) { mutableStateOf<FileContent?>(null) }
@@ -1934,6 +1938,48 @@ fun RepoDetailScreen(
         resolveRepoCapabilities(repo, detail, effectiveViewerLogin)
     }
 
+    fun submitIssue(title: String, body: String, labels: List<String>) {
+        if (creatingIssue) return
+        creatingIssue = true
+        createIssueError = null
+        scope.launch {
+            container.repository.createIssue(repo.owner, repo.name, title, body, labels)
+                .onSuccess { createdNumber ->
+                    creatingIssue = false
+                    showCreateIssueDialog = false
+                    formIssueTemplate = null
+                    newIssueTitle = ""
+                    newIssueBody = ""
+                    selectedNewIssueLabels = emptySet()
+                    onMessage(strings.repoCreatedIssueMessage(createdNumber))
+                    loadRepoIssues(issueStateFilter, forceRefresh = true)
+                    onOpenIssueOrPull(IssuePullTarget(repo.owner, repo.name, createdNumber, title))
+                }
+                .onFailure { err ->
+                    creatingIssue = false
+                    createIssueError = strings.errorMessage(err, strings.repoCreateIssueFailed)
+                }
+        }
+    }
+
+    fun openNewIssueComposer() {
+        scope.launch {
+            container.repository.issueTemplates(repo.owner, repo.name)
+                .onSuccess { templates ->
+                    if (templates.isEmpty()) {
+                        showCreateIssueDialog = true
+                    } else {
+                        issueTemplateOptions = templates
+                        showIssueTemplatePicker = true
+                    }
+                }
+                .onFailure { err ->
+                    onMessage(strings.errorMessage(err, strings.issueTemplateLoadFailed))
+                    showCreateIssueDialog = true
+                }
+        }
+    }
+
     fun refreshRepoCountsInBackground() {
         val targetRepoFullName = repo.fullName
         scope.launch {
@@ -2292,7 +2338,7 @@ fun RepoDetailScreen(
                     }
                     if (capabilities.canCreateIssue) {
                         FilledTonalButton(
-                            onClick = { showCreateIssueDialog = true },
+                            onClick = { openNewIssueComposer() },
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
                             Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -3431,7 +3477,7 @@ fun RepoDetailScreen(
                     },
                     onCreateNew = when (issuesSection) {
                         RepoIssuesSection.ISSUES -> if (capabilities.canCreateIssue) {
-                            { showCreateIssueDialog = true }
+                            { openNewIssueComposer() }
                         } else null
                         RepoIssuesSection.LABELS -> if (capabilities.canPush) {
                             {
@@ -3656,25 +3702,7 @@ fun RepoDetailScreen(
                 val title = newIssueTitle.trim()
                 val body = newIssueBody
                 val labels = if (capabilities.canTriage) selectedNewIssueLabels.toList() else emptyList()
-                creatingIssue = true
-                createIssueError = null
-                scope.launch {
-                    container.repository.createIssue(repo.owner, repo.name, title, body, labels)
-                        .onSuccess { createdNumber ->
-                            creatingIssue = false
-                            showCreateIssueDialog = false
-                            newIssueTitle = ""
-                            newIssueBody = ""
-                            selectedNewIssueLabels = emptySet()
-                            onMessage(strings.repoCreatedIssueMessage(createdNumber))
-                            loadRepoIssues(issueStateFilter, forceRefresh = true)
-                            onOpenIssueOrPull(IssuePullTarget(repo.owner, repo.name, createdNumber, title))
-                        }
-                        .onFailure { err ->
-                            creatingIssue = false
-                            createIssueError = strings.errorMessage(err, strings.repoCreateIssueFailed)
-                        }
-                }
+                submitIssue(title, body, labels)
             },
             headerContent = {
                 OutlinedTextField(
@@ -3768,6 +3796,54 @@ fun RepoDetailScreen(
                             .onFailure { onMessage(strings.errorMessage(it, strings.failedDeleteLabel)) }
                         issueLabelActionBusy = false
                     }
+                }
+            )
+        }
+    }
+
+    if (showIssueTemplatePicker) {
+        IssueTemplatePickerDialog(
+            templates = issueTemplateOptions,
+            onChoose = { chosen ->
+                showIssueTemplatePicker = false
+                when {
+                    chosen == null -> showCreateIssueDialog = true
+                    !chosen.supported -> {
+                        onMessage(strings.issueTemplateUnsupported)
+                        showCreateIssueDialog = true
+                    }
+                    chosen.isForm -> {
+                        formIssueTemplate = chosen
+                        newIssueTitle = chosen.title
+                        selectedNewIssueLabels = chosen.labels.toSet()
+                        createIssueError = null
+                    }
+                    else -> {
+                        newIssueTitle = chosen.title
+                        newIssueBody = chosen.body
+                        selectedNewIssueLabels = chosen.labels.toSet()
+                        showCreateIssueDialog = true
+                    }
+                }
+            },
+            onDismiss = { showIssueTemplatePicker = false }
+        )
+    }
+
+    formIssueTemplate?.let { template ->
+        if (template.isForm) {
+            IssueFormDialog(
+                template = template,
+                isSubmitting = creatingIssue,
+                error = createIssueError,
+                onDismiss = {
+                    if (!creatingIssue) {
+                        formIssueTemplate = null
+                        createIssueError = null
+                    }
+                },
+                onSubmit = { title, body, labels ->
+                    submitIssue(title, body, if (capabilities.canTriage) labels else emptyList())
                 }
             )
         }

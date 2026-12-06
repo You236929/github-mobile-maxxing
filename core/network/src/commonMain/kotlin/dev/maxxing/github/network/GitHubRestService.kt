@@ -16,6 +16,7 @@ import dev.maxxing.github.model.GistDetail
 import dev.maxxing.github.model.GistFile
 import dev.maxxing.github.model.GistSummary
 import dev.maxxing.github.model.IssueOrPullKind
+import dev.maxxing.github.model.IssueTemplate
 import dev.maxxing.github.model.IssueOrPullState
 import dev.maxxing.github.model.IssueOrPullSummary
 import dev.maxxing.github.model.LabelTag
@@ -1566,6 +1567,31 @@ class GitHubRestService(
                 }
                 .sortedWith(compareBy<TreeEntry> { it.type != TreeEntryType.TREE }.thenBy { it.name.lowercase() })
         }
+    }
+
+    /**
+     * Reads the repository's issue templates from `.github/ISSUE_TEMPLATE`.
+     *
+     * Returns an empty list when the directory (or the whole `.github` folder) does not exist,
+     * which is the normal case for repositories that only offer the blank issue form.
+     */
+    suspend fun fetchIssueTemplates(owner: String, repo: String): List<IssueTemplate> {
+        val entries = try {
+            fetchDirectoryContents(owner, repo, ".github/ISSUE_TEMPLATE")
+        } catch (e: GitHubApiException) {
+            if (e.statusCode == 404) return emptyList()
+            throw e
+        }
+        return entries.mapNotNull { entry ->
+            if (entry.type != dev.maxxing.github.model.TreeEntryType.BLOB) return@mapNotNull null
+            val file = try {
+                fetchFileContent(owner, repo, entry.path)
+            } catch (_: GitHubApiException) {
+                return@mapNotNull null
+            }
+            if (file.isBinary) return@mapNotNull null
+            IssueTemplateParser.parse(entry.name, file.content)
+        }.sortedBy { it.name.lowercase() }
     }
 
     @OptIn(ExperimentalEncodingApi::class)

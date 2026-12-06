@@ -23,6 +23,7 @@ import dev.maxxing.github.model.GistSummary
 import dev.maxxing.github.model.IssueFilterPreset
 import dev.maxxing.github.model.IssueOrPullDetail
 import dev.maxxing.github.model.IssueOrPullKind
+import dev.maxxing.github.model.IssueTemplate
 import dev.maxxing.github.model.IssueOrPullState
 import dev.maxxing.github.model.IssueOrPullSummary
 import dev.maxxing.github.model.IssueStateFilter
@@ -1128,6 +1129,18 @@ class GitHubRepository(
         recordIssueStateTransition(owner, repo, number, nextState)
         issueDetailCache.invalidate(issuePullKey(owner, repo, number))
     }
+
+    /**
+     * Issue templates declared by the repository, used by the "new issue" composer.
+     * GitHub-only: Forgejo/Gitea templates are not read here.
+     */
+    suspend fun issueTemplates(owner: String, repo: String): Result<List<IssueTemplate>> =
+        runCatching {
+            when (activeProviderType()) {
+                ProviderType.GITHUB -> restService.fetchIssueTemplates(owner, repo)
+                else -> emptyList()
+            }
+        }
 
     suspend fun createIssue(
         owner: String,
