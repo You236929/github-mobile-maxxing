@@ -26,12 +26,18 @@ data class IssueForm(
 )
 
 sealed interface IssueFormField {
+    val id: String
+    val label: String
+
     /** Static explanatory Markdown rendered as part of the form. */
-    data class Markdown(val value: String) : IssueFormField
+    data class Markdown(val value: String) : IssueFormField {
+        override val id: String = "markdown"
+        override val label: String = ""
+    }
 
     data class Input(
-        val id: String,
-        val label: String,
+        override val id: String,
+        override val label: String,
         val description: String? = null,
         val placeholder: String? = null,
         val initialValue: String = "",
@@ -39,8 +45,8 @@ sealed interface IssueFormField {
     ) : IssueFormField
 
     data class Textarea(
-        val id: String,
-        val label: String,
+        override val id: String,
+        override val label: String,
         val description: String? = null,
         val placeholder: String? = null,
         val initialValue: String = "",
@@ -49,8 +55,8 @@ sealed interface IssueFormField {
     ) : IssueFormField
 
     data class Dropdown(
-        val id: String,
-        val label: String,
+        override val id: String,
+        override val label: String,
         val description: String? = null,
         val options: List<String> = emptyList(),
         val defaultOption: String? = null,
@@ -59,8 +65,8 @@ sealed interface IssueFormField {
     ) : IssueFormField
 
     data class Checkboxes(
-        val id: String,
-        val label: String,
+        override val id: String,
+        override val label: String,
         val description: String? = null,
         val options: List<IssueFormCheckbox> = emptyList()
     ) : IssueFormField
