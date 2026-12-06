@@ -438,6 +438,7 @@ actionsRerunFailedError,,Re-run failed,再実行に失敗しました,重新运�
 actionsCancelFailedError,,Cancel failed,キャンセルに失敗しました,取消失败,取消失敗
 actionsLogsUnavailable,,Logs unavailable (check repo scope / expiration),ログを取得できません,日志不可用（请检查 repo 权限范围 / 是否已过期）,日誌不可用（請檢查 repo 權限範圍 / 是否已過期）
 workflowNewTitle,,New workflow,新しいワークフロー,新建工作流,新增工作流程
+workflowChoose,,Set up this workflow,このワークフローを設定,设置此工作流,設定此工作流程
 workflowChooseTemplateTitle,,Choose a workflow,ワークフローを選択,选择工作流,選擇工作流程
 workflowSetupYourself,,Set up a workflow yourself,ワークフローを自分で作成,自行设置工作流,自行設定工作流程
 workflowSetupYourselfHint,,Start from a minimal workflow file and edit it in the app.,最小構成のワークフローから編集します。,从最小工作流文件开始，在应用内编辑。,從最小工作流程檔案開始，在應用程式內編輯。

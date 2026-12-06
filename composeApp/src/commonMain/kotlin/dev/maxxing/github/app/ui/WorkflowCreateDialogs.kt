@@ -240,7 +240,7 @@ fun WorkflowTemplatePickerDialog(
     val strings = appStrings()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(strings.createTemplateTitle) },
+        title = { Text(strings.workflowChooseTemplateTitle) },
         text = {
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
@@ -267,7 +267,7 @@ fun WorkflowTemplatePickerDialog(
                             )
                         }
                         TextButton(onClick = { onChoose(WorkflowStarters.yourself) }) {
-                            Text(strings.create)
+                            Text(strings.workflowChoose)
                         }
                     }
                 }
@@ -296,7 +296,7 @@ fun WorkflowTemplatePickerDialog(
                             )
                         }
                         TextButton(onClick = { onChoose(starter) }) {
-                            Text(strings.create)
+                            Text(strings.workflowChoose)
                         }
                     }
                 }
