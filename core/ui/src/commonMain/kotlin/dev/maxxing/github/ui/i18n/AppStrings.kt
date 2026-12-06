@@ -556,9 +556,15 @@ object EnglishStrings : AppStrings(AppLanguage.DEFAULT)
 
 object JapaneseStrings : AppStrings(AppLanguage.JAPANESE)
 
+object SimplifiedChineseStrings : AppStrings(AppLanguage.SIMPLIFIED_CHINESE)
+
+object TraditionalChineseStrings : AppStrings(AppLanguage.TRADITIONAL_CHINESE)
+
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {
     AppLanguage.DEFAULT -> EnglishStrings
     AppLanguage.JAPANESE -> JapaneseStrings
+    AppLanguage.SIMPLIFIED_CHINESE -> SimplifiedChineseStrings
+    AppLanguage.TRADITIONAL_CHINESE -> TraditionalChineseStrings
 }
 
 val LocalAppStrings = staticCompositionLocalOf<AppStrings> { EnglishStrings }

@@ -56,5 +56,7 @@ data class CustomFontFile(
 @Serializable
 enum class AppLanguage(val code: String) {
     DEFAULT("en"),
-    JAPANESE("ja")
+    JAPANESE("ja"),
+    SIMPLIFIED_CHINESE("zh-Hans"),
+    TRADITIONAL_CHINESE("zh-Hant")
 }
