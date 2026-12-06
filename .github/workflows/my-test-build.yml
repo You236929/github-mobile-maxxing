@@ -39,10 +39,62 @@ env:
   TAG_INPUT: ${{ github.event.inputs.tag_name || github.event.client_payload.tag_name }}
 
 jobs:
+  # Version numbers are computed exactly once, before any branch merging, so
+  # the APK, the AppImage and the release tag of one run always agree.
+  prepare-version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute version and tag
+        id: version
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag_name || github.event.client_payload.tag_name }}
+          PRE_INPUT: ${{ github.event.inputs.pre || github.event.client_payload.pre }}
+        run: |
+          set -euo pipefail
+          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+          MAJOR_MINOR="$(printf '%s' "$LATEST_TAG" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
+          MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
+          if [ -n "${TAG_INPUT:-}" ]; then
+            NAME="${TAG_INPUT#v}"
+          else
+            NAME="${MAJOR_MINOR}.${COMMIT_COUNT}"
+          fi
+          CODE=$((COMMIT_COUNT + 100))
+          PRE="${PRE_INPUT:-false}"
+          {
+            echo "name=${NAME}"
+            echo "code=${CODE}"
+            echo "tag=${NAME}"
+            echo "short_sha=${SHORT_SHA}"
+            echo "commit_count=${COMMIT_COUNT}"
+            echo "prerelease=${PRE}"
+          } >> "$GITHUB_OUTPUT"
+          echo "resolved version: name=${NAME} code=${CODE} tag=v${NAME} prerelease=${PRE}"
+
   build-android:
     name: Build Android APK
+    needs: prepare-version
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      ANDROID_VERSION_NAME: ${{ needs.prepare-version.outputs.name }}
+      ANDROID_VERSION_CODE: ${{ needs.prepare-version.outputs.code }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -179,29 +231,6 @@ jobs:
             yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
 
-      - name: Resolve version metadata
-        id: version
-        run: |
-          set -euo pipefail
-          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
-          SHORT_SHA="$(git rev-parse --short HEAD)"
-          LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
-            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
-          MAJOR_MINOR="$(printf '%s' "$LATEST_TAG" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
-          MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
-          if [ -n "${TAG_INPUT}" ]; then
-            NAME="${TAG_INPUT#v}"
-          else
-            NAME="${MAJOR_MINOR}.${COMMIT_COUNT}"
-          fi
-          {
-            echo "name=${NAME}"
-            echo "code=$((COMMIT_COUNT + 100))"
-            echo "short_sha=${SHORT_SHA}"
-            echo "commit_count=${COMMIT_COUNT}"
-          } >> "$GITHUB_OUTPUT"
-          echo "versionName=${NAME} versionCode=$((COMMIT_COUNT + 100))"
-
       - name: Signing material (release keystore or debug fallback)
         id: signing
         env:
@@ -259,8 +288,6 @@ jobs:
 
       - name: Assemble release APK (packaging only)
         env:
-          ANDROID_VERSION_NAME: ${{ steps.version.outputs.name }}
-          ANDROID_VERSION_CODE: ${{ steps.version.outputs.code }}
           GRADLE_OPTS: >-
             -Dorg.gradle.configuration-cache=false
             -Dorg.gradle.logging.level=info
@@ -280,10 +307,10 @@ jobs:
 
           AAPT2="$(ls -d "${ANDROID_HOME}"/build-tools/*/aapt2 | sort -V | tail -1)"
           CODE="$("$AAPT2" dump badging "$APK" | sed -nE "s/.*versionCode='([0-9]+)'.*/\1/p" | head -1)"
-          echo "versionCode: ${CODE} (expected ${{ steps.version.outputs.code }})"
-          [ "$CODE" = "${{ steps.version.outputs.code }}" ] || { echo "::error::versionCode mismatch"; exit 1; }
+          echo "versionCode: ${CODE} (expected ${{ needs.prepare-version.outputs.code }})"
+          [ "$CODE" = "${{ needs.prepare-version.outputs.code }}" ] || { echo "::error::versionCode mismatch"; exit 1; }
 
-          OUT="${APP_NAME}-${{ steps.version.outputs.name }}.apk"
+          OUT="${APP_NAME}-${{ needs.prepare-version.outputs.name }}.apk"
           cp "$APK" "$OUT"
           ls -lh "$OUT"
           echo "out=$OUT" >> "$GITHUB_OUTPUT"
@@ -299,8 +326,12 @@ jobs:
 
   build-linux:
     name: Build Linux AppImage
+    needs: prepare-version
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      ANDROID_VERSION_NAME: ${{ needs.prepare-version.outputs.name }}
+      ANDROID_VERSION_CODE: ${{ needs.prepare-version.outputs.code }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -371,25 +402,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # Same naming rule as the Android job, so the APK and the AppImage of one
-      # run always carry the same version string.
-      - name: Resolve version metadata
-        id: version
-        run: |
-          set -euo pipefail
-          COMMIT_COUNT="$(git rev-list --count "${GITHUB_SHA}")"
-          LATEST_TAG="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
-            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
-          MAJOR_MINOR="$(printf '%s' "$LATEST_TAG" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
-          MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
-          if [ -n "${TAG_INPUT}" ]; then
-            NAME="${TAG_INPUT#v}"
-          else
-            NAME="${MAJOR_MINOR}.${COMMIT_COUNT}"
-          fi
-          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
-          echo "versionName=${NAME}"
-
       - name: Configure Gradle to skip non-essential tasks
         shell: bash
         run: |
@@ -430,7 +442,7 @@ jobs:
           test -x "$APPIMAGE"
           grep -qE '^JAVA_VERSION="(2[1-9]|[3-9][0-9])' \
             "composeApp/build/compose/binaries/main/app/${APP_NAME}/lib/runtime/release"
-          OUT="${APP_NAME}-${{ steps.version.outputs.name }}-x86_64.AppImage"
+          OUT="${APP_NAME}-${{ needs.prepare-version.outputs.name }}-x86_64.AppImage"
           cp "$APPIMAGE" "$OUT"
           ls -lh "$OUT"
           echo "out=$OUT" >> "$GITHUB_OUTPUT"
@@ -448,14 +460,15 @@ jobs:
   # with the build, so publishing never waits for the translation call.
   translate-release:
     name: Generate & translate release notes
+    needs: prepare-version
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Only main publishes a Release, other branches have no reason to spend
     # an AI call on translation.
     if: ${{ github.ref == 'refs/heads/main' }}
     outputs:
-      tag: ${{ steps.tag.outputs.tag }}
-      prerelease: ${{ steps.tag.outputs.prerelease }}
+      tag: ${{ needs.prepare-version.outputs.tag }}
+      prerelease: ${{ needs.prepare-version.outputs.prerelease }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -463,43 +476,12 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Resolve tag and prerelease flag
-        id: tag
-        env:
-          TAG_INPUT: ${{ env.TAG_INPUT }}
-          PRE_INPUT: ${{ inputs.pre }}
-        run: |
-          set -euo pipefail
-          TAG=""
-          if [ -n "${TAG_INPUT:-}" ]; then
-            TAG="$(bash scripts/validate-release-tag.sh "${TAG_INPUT}")"
-            echo "using input tag: $TAG"
-          else
-            # TAG = v<major.minor>.<commit count>: the same commit always maps to
-            # the same tag, so re-running the workflow cannot publish a new
-            # release for unchanged code (upload-release skips existing tags).
-            LATEST="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname \
-              | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
-            MAJOR_MINOR="$(printf '%s' "$LATEST" | sed -n 's/^v\([0-9]\+\.[0-9]\+\)\.[0-9]\+$/\1/p')"
-            MAJOR_MINOR="${MAJOR_MINOR:-1.0}"
-            TAG="v${MAJOR_MINOR}.$(git rev-list --count "${GITHUB_SHA}")"
-            echo "computed tag: $TAG"
-          fi
-          echo "tag=${TAG#v}" >> "$GITHUB_OUTPUT"
-
-          if [ -n "${PRE_INPUT:-}" ]; then
-            PRE="$PRE_INPUT"
-          else
-            PRE="false"
-          fi
-          echo "prerelease=${PRE}" >> "$GITHUB_OUTPUT"
-
       - name: Build release history from commits
         run: |
           set -euo pipefail
           PATHS=(-- . ':(exclude).github/**')
 
-          BASE="${{ steps.tag.outputs.tag }}"
+          BASE="${{ needs.prepare-version.outputs.tag }}"
           PREV=""
           for t in $(git tag -l 'v[0-9]*' --sort=-v:refname); do
             git merge-base --is-ancestor "$t" HEAD 2>/dev/null || continue
@@ -753,6 +735,7 @@ jobs:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
     needs:
+      - prepare-version
       - build-android
       - build-linux
       - translate-release
@@ -782,35 +765,38 @@ jobs:
           sha256sum ./*.apk ./*.AppImage > checksums.txt
           ls -lh
 
-      - name: Check whether the release already exists
-        id: existing
+      # Create the release when missing, update it when present, and in both
+      # cases upload (clobber) the freshly built files: a release never ends up
+      # without its assets.
+      - name: Publish release and always upload files
         env:
           GH_TOKEN: ${{ secrets.MY_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.prepare-version.outputs.tag }}
+          PRERELEASE: ${{ needs.prepare-version.outputs.prerelease }}
         run: |
           set -euo pipefail
-          if gh release view "v${{ needs.translate-release.outputs.tag }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "release v${{ needs.translate-release.outputs.tag }} already exists, skipping publish"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG exists, refreshing metadata before uploading"
+            gh release edit "$TAG" \
+              --title "$TAG" \
+              --notes-file release-body/release_body.txt \
+              --prerelease="$PRERELEASE" \
+              --latest
           else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "creating release $TAG"
+            gh release create "$TAG" \
+              --title "$TAG" \
+              --notes-file release-body/release_body.txt \
+              --prerelease="$PRERELEASE" \
+              --latest
           fi
 
-      - name: Publish release
-        if: steps.existing.outputs.exists != 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ needs.translate-release.outputs.tag }}
-          name: v${{ needs.translate-release.outputs.tag }}
-          body_path: release-body/release_body.txt
-          prerelease: ${{ needs.translate-release.outputs.prerelease }}
-          generate_release_notes: false
-          append_body: false
-          make_latest: true
-          fail_on_unmatched_files: false
-          files: |
-            dist/*.apk
-            dist/*.AppImage
-            dist/checksums.txt
-        env:
-          GITHUB_TOKEN: ${{ secrets.MY_GITHUB_TOKEN || secrets.GITHUB_TOKEN }}
+          echo "uploading assets for $TAG"
+          gh release upload "$TAG" \
+            dist/*.apk \
+            dist/*.AppImage \
+            dist/checksums.txt \
+            --clobber
+          gh release view "$TAG" --json assets \
+            --jq '.assets[] | "\(.name)  \(.size) bytes"'
