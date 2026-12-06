@@ -200,9 +200,9 @@ fun IssueFormDialog(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                if (!template.about.isNullOrBlank()) {
+                template.about?.takeIf { it.isNotBlank() }?.let { about ->
                     Text(
-                        text = template.about,
+                        text = about,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -279,9 +279,9 @@ private fun FormFieldInput(
             val selected = (answer as? IssueFormAnswer.Choices)?.values.orEmpty()
             Column(modifier = Modifier.fillMaxWidth()) {
                 FieldLabel(field.label, field.required, invalid, strings.issueFormRequired)
-                if (!field.description.isNullOrBlank()) {
+                field.description?.takeIf { it.isNotBlank() }?.let { description ->
                     Text(
-                        text = field.description,
+                        text = description,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -321,9 +321,9 @@ private fun FormFieldInput(
             val checked = (answer as? IssueFormAnswer.Checked)?.values.orEmpty()
             Column(modifier = Modifier.fillMaxWidth()) {
                 FieldLabel(field.label, field.required, invalid, strings.issueFormRequired)
-                if (!field.description.isNullOrBlank()) {
+                field.description?.takeIf { it.isNotBlank() }?.let { description ->
                     Text(
-                        text = field.description,
+                        text = description,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
