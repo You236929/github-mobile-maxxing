@@ -42,6 +42,7 @@ import dev.maxxing.github.model.ReleaseSummary
 import dev.maxxing.github.model.RepoDetail
 import dev.maxxing.github.model.RepoInsightsData
 import dev.maxxing.github.model.RepoSecurityOverview
+import dev.maxxing.github.model.RepoPage
 import dev.maxxing.github.model.RepoSummary
 import dev.maxxing.github.model.ReviewEvent
 import dev.maxxing.github.model.SecurityAdvisorySummary
@@ -543,6 +544,11 @@ class GitHubRepository(
     private val pullFilesCache = LruMemoryCache<IssuePullKey, List<PullFileChange>>(ttl = 60.seconds, maxEntries = 48)
     private val pullReviewSyncCache = LruMemoryCache<IssuePullKey, PullReviewSyncState>(ttl = 60.seconds, maxEntries = 48)
     private val viewerReposCache = LruMemoryCache<String, List<RepoSummary>>(ttl = 300.seconds, maxEntries = 4)
+    private var viewerStarredNextCursor: String? = null
+    private var viewerStarredHasNextPage: Boolean = false
+    private var viewerStarredUsedRest: Boolean = false
+    private val userStarredNextCursors = mutableMapOf<String, String?>()
+    private val userStarredHasNextPages = mutableMapOf<String, Boolean>()
     private val searchReposCache = LruMemoryCache<String, List<RepoSummary>>(ttl = 90.seconds, maxEntries = 16)
     private val repoDetailCache = LruMemoryCache<RepoKey, RepoDetail>(ttl = 120.seconds, maxEntries = 32)
     private val repoIssuesCache = LruMemoryCache<RepoIssuesKey, List<IssueOrPullSummary>>(ttl = 60.seconds, maxEntries = 48)
@@ -598,6 +604,11 @@ class GitHubRepository(
         pullFilesCache.clear()
         pullReviewSyncCache.clear()
         viewerReposCache.clear()
+        viewerStarredNextCursor = null
+        viewerStarredHasNextPage = false
+        viewerStarredUsedRest = false
+        userStarredNextCursors.clear()
+        userStarredHasNextPages.clear()
         searchReposCache.clear()
         repoDetailCache.clear()
         repoIssuesCache.clear()
@@ -1211,6 +1222,12 @@ class GitHubRepository(
             }
         }
 
+    fun hasMoreStarredRepositories(): Boolean =
+        viewerStarredHasNextPage && !viewerStarredNextCursor.isNullOrBlank()
+
+    fun hasMoreUserStarredRepositories(login: String): Boolean =
+        userStarredHasNextPages[login] == true && !userStarredNextCursors[login].isNullOrBlank()
+
     suspend fun getStarredRepositories(forceRefresh: Boolean = false): Result<List<RepoSummary>> =
         cachedFetch(
             cache = viewerReposCache,
@@ -1221,16 +1238,71 @@ class GitHubRepository(
         ) {
             when (activeProviderType()) {
                 ProviderType.GITHUB -> try {
-                    graphQlService.fetchStarredRepositories()
+                    val page = graphQlService.fetchStarredRepositoriesPage(after = null)
+                    viewerStarredNextCursor = page.nextCursor
+                    viewerStarredHasNextPage = page.hasNextPage
+                    viewerStarredUsedRest = false
+                    page.items
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    restService.fetchStarredRepositoriesRest()
+                    val page = restService.fetchStarredRepositoriesRestPage(pageUrl = null)
+                    viewerStarredNextCursor = page.nextCursor
+                    viewerStarredHasNextPage = page.hasNextPage
+                    viewerStarredUsedRest = true
+                    page.items
                 }
-                ProviderType.FORGEJO_GITEA -> forgejoService.fetchStarredRepositories(activeForgejoApiBaseUrl())
-                ProviderType.LOCAL -> emptyList()
+                ProviderType.FORGEJO_GITEA -> {
+                    val page = forgejoService.fetchStarredRepositoriesPage(activeForgejoApiBaseUrl(), page = 1)
+                    viewerStarredNextCursor = page.nextCursor
+                    viewerStarredHasNextPage = page.hasNextPage
+                    viewerStarredUsedRest = false
+                    page.items
+                }
+                ProviderType.LOCAL -> {
+                    viewerStarredNextCursor = null
+                    viewerStarredHasNextPage = false
+                    viewerStarredUsedRest = false
+                    emptyList()
+                }
             }
         }
+
+    suspend fun loadMoreStarredRepositories(): Result<List<RepoSummary>> {
+        val cursor = viewerStarredNextCursor
+        if (!viewerStarredHasNextPage || cursor.isNullOrBlank()) {
+            return Result.success(viewerReposCache.peek("STARRED").orEmpty())
+        }
+        val generation = cacheGeneration
+        return try {
+            val page = when (activeProviderType()) {
+                ProviderType.GITHUB -> if (viewerStarredUsedRest) {
+                    restService.fetchStarredRepositoriesRestPage(pageUrl = cursor)
+                } else {
+                    graphQlService.fetchStarredRepositoriesPage(after = cursor)
+                }
+                ProviderType.FORGEJO_GITEA -> {
+                    val pageNum = cursor.toIntOrNull() ?: return Result.success(viewerReposCache.peek("STARRED").orEmpty())
+                    forgejoService.fetchStarredRepositoriesPage(activeForgejoApiBaseUrl(), page = pageNum)
+                }
+                ProviderType.LOCAL -> RepoPage(emptyList())
+            }
+            if (generation != cacheGeneration) {
+                return Result.success(viewerReposCache.peek("STARRED").orEmpty())
+            }
+            val existing = viewerReposCache.peek("STARRED").orEmpty()
+            val merged = mergeUniqueRepos(existing, page.items)
+            viewerStarredNextCursor = if (page.nextCursor == cursor) null else page.nextCursor
+            viewerStarredHasNextPage = page.hasNextPage && viewerStarredNextCursor != null
+            viewerReposCache.put("STARRED", merged)
+            persistToDiskAsync("viewer_repos", "STARRED", merged)
+            Result.success(merged)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     suspend fun searchRepositories(query: String, forceRefresh: Boolean = false): Result<List<RepoSummary>> {
         val trimmed = query.trim()
@@ -1546,10 +1618,70 @@ class GitHubRepository(
         forceRefresh = forceRefresh
     ) {
         when (activeProviderType()) {
-            ProviderType.GITHUB -> restService.fetchUserStarredRepositories(login)
-            ProviderType.FORGEJO_GITEA -> forgejoService.fetchUserStarredRepositories(activeForgejoApiBaseUrl(), login)
-            ProviderType.LOCAL -> emptyList()
+            ProviderType.GITHUB -> {
+                val page = restService.fetchUserStarredRepositoriesPage(login, pageUrl = null)
+                userStarredNextCursors[login] = page.nextCursor
+                userStarredHasNextPages[login] = page.hasNextPage
+                page.items
+            }
+            ProviderType.FORGEJO_GITEA -> {
+                val page = forgejoService.fetchUserStarredRepositoriesPage(activeForgejoApiBaseUrl(), login, page = 1)
+                userStarredNextCursors[login] = page.nextCursor
+                userStarredHasNextPages[login] = page.hasNextPage
+                page.items
+            }
+            ProviderType.LOCAL -> {
+                userStarredNextCursors.remove(login)
+                userStarredHasNextPages.remove(login)
+                emptyList()
+            }
         }
+    }
+
+    suspend fun loadMoreUserStarredRepositories(login: String): Result<List<RepoSummary>> {
+        val cursor = userStarredNextCursors[login]
+        if (userStarredHasNextPages[login] != true || cursor.isNullOrBlank()) {
+            return Result.success(userStarredCache.peek(login).orEmpty())
+        }
+        val generation = cacheGeneration
+        return try {
+            val page = when (activeProviderType()) {
+                ProviderType.GITHUB -> restService.fetchUserStarredRepositoriesPage(login, pageUrl = cursor)
+                ProviderType.FORGEJO_GITEA -> {
+                    val pageNum = cursor.toIntOrNull() ?: return Result.success(userStarredCache.peek(login).orEmpty())
+                    forgejoService.fetchUserStarredRepositoriesPage(activeForgejoApiBaseUrl(), login, page = pageNum)
+                }
+                ProviderType.LOCAL -> RepoPage(emptyList())
+            }
+            if (generation != cacheGeneration) {
+                return Result.success(userStarredCache.peek(login).orEmpty())
+            }
+            val existing = userStarredCache.peek(login).orEmpty()
+            val merged = mergeUniqueRepos(existing, page.items)
+            val nextCursor = if (page.nextCursor == cursor) null else page.nextCursor
+            userStarredNextCursors[login] = nextCursor
+            userStarredHasNextPages[login] = page.hasNextPage && nextCursor != null
+            userStarredCache.put(login, merged)
+            Result.success(merged)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private fun mergeUniqueRepos(existing: List<RepoSummary>, incoming: List<RepoSummary>): List<RepoSummary> {
+        if (incoming.isEmpty()) return existing
+        val seen = existing.mapTo(HashSet(existing.size + incoming.size)) {
+            it.fullName.lowercase().ifBlank { it.id }
+        }
+        val out = ArrayList<RepoSummary>(existing.size + incoming.size)
+        out.addAll(existing)
+        for (repo in incoming) {
+            val key = repo.fullName.lowercase().ifBlank { repo.id }
+            if (seen.add(key)) out.add(repo)
+        }
+        return out
     }
 
     suspend fun getUserOrganizations(

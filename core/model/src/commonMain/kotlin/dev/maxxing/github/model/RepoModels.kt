@@ -37,6 +37,13 @@ data class RepoSummary(
     val parent: RepoParentSummary? = null
 )
 
+@Serializable
+data class RepoPage(
+    val items: List<RepoSummary>,
+    val nextCursor: String? = null,
+    val hasNextPage: Boolean = false
+)
+
 data class RepoCapabilities(
     val viewerPermission: String?,
     val permissionResolved: Boolean,
