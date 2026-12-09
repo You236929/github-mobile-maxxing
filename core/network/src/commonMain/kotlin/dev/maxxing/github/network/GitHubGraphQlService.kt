@@ -26,6 +26,7 @@ import dev.maxxing.github.model.PullReviewSyncState
 import dev.maxxing.github.model.PullReviewThread
 import dev.maxxing.github.model.ReactionSummary
 import dev.maxxing.github.model.RepoDetail
+import dev.maxxing.github.model.RepoPage
 import dev.maxxing.github.model.RepoParentSummary
 import dev.maxxing.github.model.RepoSummary
 import dev.maxxing.github.model.ReviewEvent
@@ -1159,23 +1160,75 @@ class GitHubGraphQlService(
         return nodes.mapNotNull { (it as? JsonObject)?.let(::parseRepoSummary) }
     }
 
-    suspend fun fetchStarredRepositories(): List<RepoSummary> {
-        val data = execute(
-            """
-            query {
-              viewer {
-                starredRepositories(first: 40, orderBy: { field: STARRED_AT, direction: DESC }) {
-                  nodes { $REPO_LIST_CORE_FIELDS }
+    suspend fun fetchStarredRepositoriesPage(
+        after: String? = null,
+        pageSize: Int = STARRED_REPOS_PAGE_SIZE
+    ): RepoPage {
+        val data = if (after.isNullOrBlank()) {
+            execute(
+                """
+                query {
+                  viewer {
+                    starredRepositories(first: $pageSize, orderBy: { field: STARRED_AT, direction: DESC }) {
+                      pageInfo { hasNextPage endCursor }
+                      nodes { $REPO_LIST_CORE_FIELDS }
+                    }
+                  }
                 }
-              }
-            }
-            """.trimIndent()
-        )
-        val nodes = data.obj("viewer")?.obj("starredRepositories")?.arr("nodes")
-            ?: return emptyList()
-        return nodes.mapNotNull { el ->
+                """.trimIndent()
+            )
+        } else {
+            executeJson(
+                query = """
+                    query(${"$"}after: String!) {
+                      viewer {
+                        starredRepositories(first: $pageSize, after: ${"$"}after, orderBy: { field: STARRED_AT, direction: DESC }) {
+                          pageInfo { hasNextPage endCursor }
+                          nodes { $REPO_LIST_CORE_FIELDS }
+                        }
+                      }
+                    }
+                """.trimIndent(),
+                variables = buildJsonObject {
+                    put("after", after)
+                }
+            )
+        }
+        val starredObj = data.obj("viewer")?.obj("starredRepositories")
+        val items = starredObj?.arr("nodes").orEmpty().mapNotNull { el ->
             (el as? JsonObject)?.let { parseRepoSummary(it, defaultViewerHasStarred = true) }
         }
+        val pageInfo = starredObj?.obj("pageInfo")
+        val hasNext = pageInfo?.bool("hasNextPage") == true
+        val endCursor = pageInfo?.str("endCursor")?.takeIf { it.isNotBlank() }
+        return RepoPage(
+            items = items,
+            nextCursor = if (hasNext) endCursor else null,
+            hasNextPage = hasNext && endCursor != null
+        )
+    }
+
+    suspend fun fetchStarredRepositories(): List<RepoSummary> {
+        val repos = mutableListOf<RepoSummary>()
+        val seenKeys = mutableSetOf<String>()
+        val seenCursors = mutableSetOf<String>()
+        var nextCursor: String? = null
+        var pagesFetched = 0
+
+        while (pagesFetched < MAX_STARRED_REPOS_PAGES) {
+            if (nextCursor != null && !seenCursors.add(nextCursor)) break
+            val page = fetchStarredRepositoriesPage(after = nextCursor)
+            page.items.forEach { repo ->
+                val dedupeKey = repo.fullName.lowercase().ifBlank { repo.id }
+                if (seenKeys.add(dedupeKey)) {
+                    repos += repo
+                }
+            }
+            pagesFetched++
+            if (!page.hasNextPage || page.nextCursor == null) break
+            nextCursor = page.nextCursor
+        }
+        return repos
     }
 
     suspend fun searchRepositories(query: String): List<RepoSummary> {
@@ -1747,6 +1800,8 @@ class GitHubGraphQlService(
 
     companion object {
         private const val MAX_REVIEW_FILES_PAGES = 30
+        internal const val STARRED_REPOS_PAGE_SIZE = 50
+        internal const val MAX_STARRED_REPOS_PAGES = 30
         private val TRIAGE_OR_HIGHER_PERMS = setOf("ADMIN", "MAINTAIN", "WRITE", "TRIAGE")
         private val WRITE_OR_HIGHER_PERMS = setOf("ADMIN", "MAINTAIN", "WRITE")
         private val VALID_REACTION_CONTENTS = setOf(

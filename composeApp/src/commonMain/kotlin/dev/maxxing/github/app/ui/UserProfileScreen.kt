@@ -154,6 +154,8 @@ fun UserProfileScreen(
 
     var isLoading by remember(login) { mutableStateOf(profile == null) }
     var tabLoading by remember(login) { mutableStateOf(false) }
+    var isLoadingMoreStarred by remember(login) { mutableStateOf(false) }
+    var hasMoreStarred by remember(login) { mutableStateOf(container.repository.hasMoreUserStarredRepositories(login)) }
     // Non-Compose counters so stale responses are dropped without extra recompositions.
     val profileRequestGuard = remember(login) { LatestRequestGuard() }
     val tabRequestGuard = remember(login) { LatestRequestGuard() }
@@ -216,7 +218,12 @@ fun UserProfileScreen(
                 ProfileTab.REPOS -> container.repository.getUserRepositories(login, currentProfile.isOrganization, forceRefresh)
                     .onSuccess { if (tabRequestGuard.isLatest(reqSeq)) repos = it }
                 ProfileTab.STARRED -> container.repository.getUserStarredRepositories(login, forceRefresh)
-                    .onSuccess { if (tabRequestGuard.isLatest(reqSeq)) starred = it }
+                    .onSuccess {
+                        if (tabRequestGuard.isLatest(reqSeq)) {
+                            starred = it
+                            hasMoreStarred = container.repository.hasMoreUserStarredRepositories(login)
+                        }
+                    }
                 ProfileTab.ACTIVITY -> container.repository.getUserEvents(login, forceRefresh)
                     .onSuccess { if (tabRequestGuard.isLatest(reqSeq)) events = it }
                 ProfileTab.FOLLOWERS -> container.repository.getUserFollowers(login, forceRefresh)
@@ -483,6 +490,30 @@ fun UserProfileScreen(
                                 } else {
                                     items(starred, key = { "ps_${it.fullName}" }, contentType = { "repo" }) { repo ->
                                         RepoSummaryCard(repo = repo, onClick = { onOpenRepo(repo) })
+                                    }
+                                    if (hasMoreStarred) {
+                                        item(key = "profile_starred_load_more", contentType = "load_more") {
+                                            LaunchedEffect(starred.size, hasMoreStarred) {
+                                                if (!isLoadingMoreStarred && hasMoreStarred) {
+                                                    isLoadingMoreStarred = true
+                                                    container.repository.loadMoreUserStarredRepositories(login)
+                                                        .onSuccess { updated ->
+                                                            starred = updated
+                                                            hasMoreStarred = container.repository.hasMoreUserStarredRepositories(login)
+                                                        }
+                                                        .onFailure {
+                                                            hasMoreStarred = false
+                                                        }
+                                                    isLoadingMoreStarred = false
+                                                }
+                                            }
+                                            Box(
+                                                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                MaxxingWavyProgress()
+                                            }
+                                        }
                                     }
                                 }
                             }

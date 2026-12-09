@@ -29,6 +29,7 @@ import dev.maxxing.github.model.ReleaseSummary
 import dev.maxxing.github.model.RepoDetail
 import dev.maxxing.github.model.RepoInsightsData
 import dev.maxxing.github.model.RepoParentSummary
+import dev.maxxing.github.model.RepoPage
 import dev.maxxing.github.model.RepoSummary
 import dev.maxxing.github.model.ReviewEvent
 import dev.maxxing.github.model.TagRef
@@ -568,17 +569,46 @@ class ForgejoGiteaService(
         return res.decodeOrDefault<List<ForgejoRepoDto>> { emptyList() }.map { it.toRepoSummary() }
     }
 
-    suspend fun fetchStarredRepositories(apiBaseUrl: String, limit: Int = 50): List<RepoSummary> {
+    suspend fun fetchStarredRepositoriesPage(
+        apiBaseUrl: String,
+        page: Int = 1,
+        limit: Int = 50
+    ): RepoPage {
         val base = cleanApiBase(apiBaseUrl)
         val res = httpClient.get("$base/user/starred") {
             parameter("limit", limit)
+            parameter("page", page)
         }
         if (!res.status.isSuccess()) {
             throw GitHubApiException(res.status.value, "Failed to load starred repositories (${res.status.value})")
         }
-        return res.decodeOrDefault<List<ForgejoRepoDto>> { emptyList() }.map {
+        val batch = res.decodeOrDefault<List<ForgejoRepoDto>> { emptyList() }.map {
             it.toRepoSummary(viewerHasStarred = true)
         }
+        val hasNext = batch.size >= limit
+        return RepoPage(
+            items = batch,
+            nextCursor = if (hasNext) (page + 1).toString() else null,
+            hasNextPage = hasNext
+        )
+    }
+
+    suspend fun fetchStarredRepositories(apiBaseUrl: String, limit: Int = 50): List<RepoSummary> {
+        val repos = mutableListOf<RepoSummary>()
+        val seenKeys = mutableSetOf<String>()
+        var page = 1
+        while (page <= MAX_STARRED_REPOS_PAGES) {
+            val result = fetchStarredRepositoriesPage(apiBaseUrl, page = page, limit = limit)
+            result.items.forEach { repo ->
+                val dedupeKey = repo.fullName.lowercase().ifBlank { repo.id }
+                if (seenKeys.add(dedupeKey)) {
+                    repos += repo
+                }
+            }
+            if (!result.hasNextPage) break
+            page++
+        }
+        return repos
     }
 
     suspend fun searchRepositories(apiBaseUrl: String, query: String, limit: Int = 30): List<RepoSummary> {
@@ -1243,12 +1273,48 @@ class ForgejoGiteaService(
         return res.decodeOrDefault<List<ForgejoRepoDto>> { emptyList() }.map { it.toRepoSummary() }
     }
 
-    suspend fun fetchUserStarredRepositories(apiBaseUrl: String, login: String): List<RepoSummary> {
-        val res = httpClient.get("${cleanApiBase(apiBaseUrl)}/users/${login.trim().encodeURLPathPart()}/starred") {
-            parameter("limit", 50)
+    suspend fun fetchUserStarredRepositoriesPage(
+        apiBaseUrl: String,
+        login: String,
+        page: Int = 1,
+        limit: Int = 50
+    ): RepoPage {
+        val base = cleanApiBase(apiBaseUrl)
+        val encodedLogin = login.trim().encodeURLPathPart()
+        val res = httpClient.get("$base/users/$encodedLogin/starred") {
+            parameter("limit", limit)
+            parameter("page", page)
         }
-        if (!res.status.isSuccess()) return emptyList()
-        return res.decodeOrDefault<List<ForgejoRepoDto>> { emptyList() }.map { it.toRepoSummary(viewerHasStarred = true) }
+        if (!res.status.isSuccess()) {
+            return RepoPage(items = emptyList(), nextCursor = null, hasNextPage = false)
+        }
+        val batch = res.decodeOrDefault<List<ForgejoRepoDto>> { emptyList() }.map {
+            it.toRepoSummary(viewerHasStarred = true)
+        }
+        val hasNext = batch.size >= limit
+        return RepoPage(
+            items = batch,
+            nextCursor = if (hasNext) (page + 1).toString() else null,
+            hasNextPage = hasNext
+        )
+    }
+
+    suspend fun fetchUserStarredRepositories(apiBaseUrl: String, login: String, limit: Int = 50): List<RepoSummary> {
+        val repos = mutableListOf<RepoSummary>()
+        val seenKeys = mutableSetOf<String>()
+        var page = 1
+        while (page <= MAX_STARRED_REPOS_PAGES) {
+            val result = fetchUserStarredRepositoriesPage(apiBaseUrl, login, page = page, limit = limit)
+            result.items.forEach { repo ->
+                val dedupeKey = repo.fullName.lowercase().ifBlank { repo.id }
+                if (seenKeys.add(dedupeKey)) {
+                    repos += repo
+                }
+            }
+            if (!result.hasNextPage) break
+            page++
+        }
+        return repos
     }
 
     suspend fun fetchUserOrganizations(apiBaseUrl: String, login: String): List<OrganizationSummary> {

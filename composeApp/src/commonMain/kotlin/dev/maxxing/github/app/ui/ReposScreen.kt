@@ -409,6 +409,8 @@ private fun RepoListPane(
 
     var isLoading by remember { mutableStateOf(repos.isEmpty()) }
     var isRefreshing by remember { mutableStateOf(false) }
+    var isLoadingMoreStarred by remember { mutableStateOf(false) }
+    var hasMoreStarred by remember { mutableStateOf(container.repository.hasMoreStarredRepositories()) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var requestSeq by remember { mutableStateOf(0) }
     var showCreateRepoDialog by remember { mutableStateOf(false) }
@@ -538,6 +540,7 @@ private fun RepoListPane(
                     .also { if (requestSeq != currentSeq || activeTab != targetTab) return@launch }
                     .onSuccess {
                         repos = it
+                        hasMoreStarred = container.repository.hasMoreStarredRepositories()
                         isLoading = false
                         isRefreshing = false
                         if (container.repository.peekViewerRepositories() == null) {
@@ -951,6 +954,32 @@ private fun RepoListPane(
                                 contentType = { "repo_summary" }
                             ) { repo ->
                                 RepoSummaryCard(repo = repo, onClick = { onSelectRepo(repo) })
+                            }
+                            if (isPageActive && pageTab == RepoListTab.STARRED && hasMoreStarred) {
+                                item(key = "starred_load_more", contentType = "load_more") {
+                                    LaunchedEffect(pageRepos.size, hasMoreStarred) {
+                                        if (!isLoadingMoreStarred && hasMoreStarred) {
+                                            isLoadingMoreStarred = true
+                                            container.repository.loadMoreStarredRepositories()
+                                                .onSuccess { updated ->
+                                                    if (activeTab == RepoListTab.STARRED) {
+                                                        repos = updated
+                                                    }
+                                                    hasMoreStarred = container.repository.hasMoreStarredRepositories()
+                                                }
+                                                .onFailure {
+                                                    hasMoreStarred = false
+                                                }
+                                            isLoadingMoreStarred = false
+                                        }
+                                    }
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        MaxxingWavyProgress()
+                                    }
+                                }
                             }
                         }
                     }
