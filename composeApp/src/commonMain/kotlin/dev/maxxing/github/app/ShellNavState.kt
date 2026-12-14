@@ -15,6 +15,7 @@ enum class SettingsSection {
     APPEARANCE,
     NOTIFICATIONS,
     GENERAL,
+    EXPERIMENTAL,
     APP_INFO
 }
 

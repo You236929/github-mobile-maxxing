@@ -15,16 +15,26 @@ import kotlin.test.assertFalse
 
 class RepoDetailTabOrderTest {
     @Test
-    fun `repo detail tabs start with Code Issues PRs and omit standalone Commits tab`() {
-        val labels = RepoDetailTab.entries.map { it.localizedLabel(EnglishStrings) }
+    fun `repo detail tabs start with Code by default and prepend README when expressive UI is enabled`() {
+        val defaultLabels = visibleRepoDetailTabs(expressiveUiEnabled = false).map { it.localizedLabel(EnglishStrings) }
         assertEquals(
             listOf("Code", "Issues", "PRs", "Actions", "Releases", "Discussions", "Security", "Insights"),
-            labels
+            defaultLabels
         )
-        assertFalse("Commits" in labels)
+        assertFalse("Commits" in defaultLabels)
         assertEquals(
             listOf("コード", "Issue", "PR", "Actions", "リリース", "ディスカッション", "セキュリティ", "統計"),
-            RepoDetailTab.entries.map { it.localizedLabel(JapaneseStrings) }
+            visibleRepoDetailTabs(expressiveUiEnabled = false).map { it.localizedLabel(JapaneseStrings) }
+        )
+
+        val expressiveLabels = visibleRepoDetailTabs(expressiveUiEnabled = true).map { it.localizedLabel(EnglishStrings) }
+        assertEquals(
+            listOf("README", "Code", "Issues", "PRs", "Actions", "Releases", "Discussions", "Security", "Insights"),
+            expressiveLabels
+        )
+        assertEquals(
+            listOf("README", "コード", "Issue", "PR", "Actions", "リリース", "ディスカッション", "セキュリティ", "統計"),
+            visibleRepoDetailTabs(expressiveUiEnabled = true).map { it.localizedLabel(JapaneseStrings) }
         )
     }
 

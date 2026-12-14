@@ -8,6 +8,7 @@ import dev.maxxing.github.app.SettingsSection
 import dev.maxxing.github.app.update.AppBuildVersion
 import dev.maxxing.github.app.update.AppVersionChannel
 import dev.maxxing.github.app.update.AvailableAppUpdate
+import dev.maxxing.github.auth.ExperimentalPreferences
 import dev.maxxing.github.auth.GitHubLinkHandlingState
 import dev.maxxing.github.auth.NotificationPreferences
 import dev.maxxing.github.auth.ThemePreferences
@@ -192,6 +193,9 @@ class SettingsHierarchyTest {
         val appInfo = items.first { it.section == SettingsSection.APP_INFO }
         assertEquals("v1.0.89 (abc1234)", appInfo.subtitle)
 
+        val experimental = items.first { it.section == SettingsSection.EXPERIMENTAL }
+        assertEquals("1 enabled", experimental.subtitle)
+
         assertEquals(
             "v1.0.89 (abc1234) · Update available: v1.0.90",
             buildSettingsAppInfoSubtitle(
@@ -304,6 +308,20 @@ class SettingsHierarchyTest {
         assertEquals(
             "日本語 · github.com リンク無効",
             formatGeneralSummary(AppLanguage.JAPANESE, androidDisabled, JapaneseStrings)
+        )
+    }
+
+    @Test
+    fun formatExperimentalSummaryReflectsEnabledFeatureCount() {
+        assertEquals("1 enabled", formatExperimentalSummary(ExperimentalPreferences(), EnglishStrings))
+        assertEquals("1 件オン", formatExperimentalSummary(ExperimentalPreferences(), JapaneseStrings))
+        assertEquals(
+            "Off",
+            formatExperimentalSummary(ExperimentalPreferences(expressiveUiEnabled = false), EnglishStrings)
+        )
+        assertEquals(
+            "オフ",
+            formatExperimentalSummary(ExperimentalPreferences(expressiveUiEnabled = false), JapaneseStrings)
         )
     }
 }

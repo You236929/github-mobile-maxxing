@@ -124,6 +124,7 @@ fun HomeScreen(
     onNavigateInbox: () -> Unit,
     onNavigateIssuesPrs: () -> Unit,
     onNavigateRepos: () -> Unit,
+    onNavigateSettings: () -> Unit = {},
     onOpenGists: () -> Unit = {},
     onOpenUser: (String) -> Unit = {},
     onOpenBranch: ((owner: String, repo: String, branch: String) -> Unit)? = null,
@@ -145,9 +146,11 @@ fun HomeScreen(
         HomeDashboardPane(
             container = container,
             unreadCount = unreadCount,
+            showBottomDock = isTabActive && repoStack.isEmpty() && selectedIssueTarget == null,
             onNavigateInbox = onNavigateInbox,
             onNavigateIssuesPrs = onNavigateIssuesPrs,
             onNavigateRepos = onNavigateRepos,
+            onNavigateSettings = onNavigateSettings,
             onOpenRepo = { owner, name ->
                 pushRepo(
                     RepoSummary(
@@ -205,9 +208,11 @@ fun HomeScreen(
 private fun HomeDashboardPane(
     container: AppContainer,
     unreadCount: Int,
+    showBottomDock: Boolean,
     onNavigateInbox: () -> Unit,
     onNavigateIssuesPrs: () -> Unit,
     onNavigateRepos: () -> Unit,
+    onNavigateSettings: () -> Unit,
     onOpenRepo: (owner: String, name: String) -> Unit,
     onOpenIssueOrPull: (IssuePullTarget) -> Unit,
     onOpenGists: () -> Unit,
@@ -366,7 +371,7 @@ private fun HomeDashboardPane(
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 84.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         calendar?.takeIf { it.weeks.isNotEmpty() }?.let { cal ->
@@ -595,12 +600,24 @@ private fun HomeDashboardPane(
                 }
             }
         }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(16.dp)
-            ) {
-                accountSwitcherPill()
+            if (LocalExpressiveUiEnabled.current) {
+                MaxxingHomeBottomDock(
+                    unreadCount = unreadCount,
+                    onOpenInbox = onNavigateInbox,
+                    onOpenIssues = onNavigateIssuesPrs,
+                    onOpenRepos = onNavigateRepos,
+                    onOpenSettings = onNavigateSettings,
+                    visible = showBottomDock,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(16.dp)
+                ) {
+                    accountSwitcherPill()
+                }
             }
         }
     }

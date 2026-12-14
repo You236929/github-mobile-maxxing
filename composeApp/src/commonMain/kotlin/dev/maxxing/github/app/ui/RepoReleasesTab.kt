@@ -162,35 +162,20 @@ internal fun RepoReleasesTabContent(
                     }
                 }
                 releases.isNullOrEmpty() -> {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            Lucide.Tag,
-                            contentDescription = null,
-                            modifier = Modifier.size(44.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(strings.releasesNoneTitle, style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = if (tags.isNotEmpty()) {
-                                strings.releasesNoneWithTags(tags.size)
-                            } else {
-                                strings.releasesNoneEmpty
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    MaxxingCenteredEmptyState(
+                        icon = Lucide.Tag,
+                        title = strings.releasesNoneTitle,
+                        subtitle = if (tags.isNotEmpty()) {
+                            strings.releasesNoneWithTags(tags.size)
+                        } else {
+                            strings.releasesNoneEmpty
+                        }
+                    )
                 }
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(items = releases, key = { it.id }, contentType = { "release" }) { release ->

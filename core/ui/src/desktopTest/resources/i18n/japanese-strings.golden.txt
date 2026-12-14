@@ -334,6 +334,9 @@ errorSignInAgainSuffix	。サインインし直してください。
 errorWithDetail	zqa1\n詳細: zqb2
 errorWithHttpStatus	zqa1（HTTP 7301）
 expandDetails	詳細を展開
+experimentalExpressiveUiDesc	フローティング下部ドック、連結ピル、リポジトリの独立した README タブを使用します。
+experimentalExpressiveUiTitle	新 UI（Material 3 Expressive）
+experimentalIntro	開発中の機能をデフォルト適用前に試せます。動作やレイアウトは変更される場合があります。
 exploreTitle	探索
 failedCancelRun	実行のキャンセルに失敗しました
 failedCreateDiscussion	ディスカッションの作成に失敗しました
@@ -1026,9 +1029,12 @@ sendCommentDesc	コメントを送信
 sendTestNotification	テスト通知を送信
 settingsCategoryAppInfo	アプリ情報
 settingsCategoryAppearance	外観
+settingsCategoryExperimental	実験的機能
 settingsCategoryGeneral	一般
 settingsCategoryNotifications	通知
 settingsSummaryDynamicColor	ダイナミックカラー
+settingsSummaryExperimentalEnabled	7301 件オン
+settingsSummaryExperimentalOff	オフ
 settingsSummaryLinksEnabled	github.com リンク有効
 settingsSummaryLinksOff	github.com リンク無効
 settingsSummaryNotificationsBlocked	システムでブロック中

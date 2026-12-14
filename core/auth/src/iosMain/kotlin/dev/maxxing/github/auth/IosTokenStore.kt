@@ -330,6 +330,16 @@ internal class IosTokenStore(
             .getOrDefault(UpdatePreferences())
     }
 
+    override suspend fun saveExperimentalPreferences(prefs: ExperimentalPreferences) {
+        userDefaults.setObject(json.encodeToString(prefs), forKey = KEY_EXPERIMENTAL_PREFS)
+    }
+
+    override suspend fun loadExperimentalPreferences(): ExperimentalPreferences {
+        val raw = userDefaults.stringForKey(KEY_EXPERIMENTAL_PREFS) ?: return ExperimentalPreferences()
+        return runCatching { json.decodeFromString<ExperimentalPreferences>(raw) }
+            .getOrDefault(ExperimentalPreferences())
+    }
+
     override suspend fun saveSeenNotificationMarkers(markers: Map<String, String>) {
         userDefaults.setObject(json.encodeToString(markers), forKey = KEY_SEEN_NOTIFS)
     }
@@ -387,6 +397,7 @@ internal class IosTokenStore(
         private const val KEY_THEME_PREFS = "theme_prefs"
         private const val KEY_NOTIF_PREFS = "notif_prefs"
         private const val KEY_UPDATE_PREFS = "update_prefs"
+        private const val KEY_EXPERIMENTAL_PREFS = "experimental_prefs"
         private const val KEY_SEEN_NOTIFS = "seen_notifs"
         private const val KEY_PINNED_REPOS = "pinned_repos"
         private const val KEY_HAS_LAUNCHED_BEFORE = "has_launched_before"

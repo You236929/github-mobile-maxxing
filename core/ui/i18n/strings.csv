@@ -126,7 +126,13 @@ savedClientId,,Saved Client ID,クライアント ID を保存しました,已�
 settingsCategoryAppearance,,Appearance,外観,外观,外觀
 settingsCategoryNotifications,,Notifications,通知,通知,通知
 settingsCategoryGeneral,,General,一般,通用,通用
+settingsCategoryExperimental,,Experimental,実験的機能,实验性功能,實驗性功能
 settingsCategoryAppInfo,,App Info,アプリ情報,应用信息,應用資訊
+settingsSummaryExperimentalOff,,Off,オフ,已关闭,已關閉
+settingsSummaryExperimentalEnabled,Int,{0} enabled,{0} 件オン,已开启 {0} 项,已開啟 {0} 項
+experimentalIntro,,"Try in-progress features before they become the default. Layouts and behavior may change.",開発中の機能をデフォルト適用前に試せます。動作やレイアウトは変更される場合があります。,在成为默认体验前提前试用开发中的功能。布局和行为可能会发生变化。,在成為預設體驗前搶先試用開發中的功能。版面與行為可能會變動。
+experimentalExpressiveUiTitle,,Redesigned UI (Material 3 Expressive),新 UI（Material 3 Expressive）,新版界面（Material 3 Expressive）,新版介面（Material 3 Expressive）
+experimentalExpressiveUiDesc,,"Use floating bottom docks, connected pills, and a separate README tab in repositories.",フローティング下部ドック、連結ピル、リポジトリの独立した README タブを使用します。,在仓库中使用悬浮底部工具栏、连接胶囊以及独立的 README 标签页。,在儲存庫中使用懸浮底部工具列、連結膠囊以及獨立的 README 分頁。
 settingsSummaryDynamicColor,,Dynamic Color,ダイナミックカラー,动态取色,動態取色
 settingsSummaryNotificationsOn,,On,オン,开,開
 settingsSummaryNotificationsOff,,Off,オフ,关,關

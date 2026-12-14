@@ -1,6 +1,8 @@
 package dev.maxxing.github.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -102,6 +104,7 @@ import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Activity
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ArrowLeftRight
+import com.composables.icons.lucide.BookMarked
 import com.composables.icons.lucide.Bookmark
 import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.CircleCheck
@@ -156,7 +159,10 @@ import dev.maxxing.github.model.IssueOrPullSummary
 import dev.maxxing.github.model.IssueStateFilter
 import dev.maxxing.github.model.LabelTag
 import dev.maxxing.github.model.MilestoneSummary
+import dev.maxxing.github.model.ProviderCapabilities
+import dev.maxxing.github.model.ProviderType
 import dev.maxxing.github.model.PullFileChange
+import dev.maxxing.github.model.capabilities
 import dev.maxxing.github.model.ReleaseSummary
 import dev.maxxing.github.model.RepoDetail
 import dev.maxxing.github.model.RepoInsightsData
@@ -245,6 +251,7 @@ internal fun RepoListTabRow(
 }
 
 internal enum class RepoDetailTab {
+    README,
     CODE,
     ISSUES,
     PULLS,
@@ -255,6 +262,7 @@ internal enum class RepoDetailTab {
     INSIGHTS;
 
     fun localizedLabel(strings: AppStrings): String = when (this) {
+        README -> "README"
         CODE -> strings.repoDetailTabCode
         ISSUES -> strings.repoDetailTabIssues
         PULLS -> strings.repoDetailTabPulls
@@ -263,6 +271,19 @@ internal enum class RepoDetailTab {
         DISCUSSIONS -> strings.repoDetailTabDiscussions
         SECURITY -> strings.repoDetailTabSecurity
         INSIGHTS -> strings.repoDetailTabInsights
+    }
+}
+
+internal fun visibleRepoDetailTabs(
+    capabilities: ProviderCapabilities = ProviderType.GITHUB.capabilities(),
+    expressiveUiEnabled: Boolean = true
+): List<RepoDetailTab> = RepoDetailTab.entries.filter { tab ->
+    when (tab) {
+        RepoDetailTab.README -> expressiveUiEnabled
+        RepoDetailTab.ACTIONS -> capabilities.supportsActions
+        RepoDetailTab.DISCUSSIONS -> capabilities.supportsDiscussions
+        RepoDetailTab.SECURITY -> capabilities.supportsSecurity
+        else -> true
     }
 }
 
@@ -305,6 +326,7 @@ private val TRENDING_LANGUAGES = listOf("All", "Kotlin", "TypeScript", "Python",
 fun ReposScreen(
     container: AppContainer,
     isTabActive: Boolean = true,
+    onBack: () -> Unit = {},
     onOpenUser: (String) -> Unit = {},
     onOpenBranch: ((owner: String, repo: String, branch: String) -> Unit)? = null,
     accountSwitcherPill: @Composable () -> Unit = {},
@@ -325,6 +347,8 @@ fun ReposScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         RepoListPane(
             container = container,
+            showBottomDock = isTabActive && repoStack.isEmpty() && selectedIssueTarget == null,
+            onBack = onBack,
             onSelectRepo = { pushRepo(it) },
             onSelectCodeHit = { hit ->
                 pushRepo(
@@ -383,6 +407,8 @@ fun ReposScreen(
 @Composable
 private fun RepoListPane(
     container: AppContainer,
+    showBottomDock: Boolean,
+    onBack: () -> Unit,
     onSelectRepo: (RepoSummary) -> Unit,
     onSelectCodeHit: (CodeSearchHit) -> Unit,
     onSelectIssuePull: (IssuePullTarget) -> Unit,
@@ -420,16 +446,11 @@ private fun RepoListPane(
     var newRepoAutoInit by remember { mutableStateOf(true) }
     var createRepoBusy by remember { mutableStateOf(false) }
     var isSearchFocused by remember { mutableStateOf(false) }
+    var listFilterExpanded by remember { mutableStateOf(false) }
     val strings = appStrings()
-    val visibleRepoTabs = remember(providerCapabilities) {
-        RepoDetailTab.entries.filter { tab ->
-            when (tab) {
-                RepoDetailTab.ACTIONS -> providerCapabilities.supportsActions
-                RepoDetailTab.DISCUSSIONS -> providerCapabilities.supportsDiscussions
-                RepoDetailTab.SECURITY -> providerCapabilities.supportsSecurity
-                else -> true
-            }
-        }
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
+    val visibleRepoTabs = remember(providerCapabilities, expressiveUiEnabled) {
+        visibleRepoDetailTabs(providerCapabilities, expressiveUiEnabled)
     }
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -604,25 +625,35 @@ private fun RepoListPane(
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
-                FilledTonalButton(
-                    onClick = { showCreateRepoDialog = true },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(strings.newAction)
-                }
-                IconButton(onClick = { loadRepos(forceRefresh = true) }) {
-                    Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
+                if (expressiveUiEnabled) {
+                    MaxxingHeaderActionButton(
+                        label = strings.newAction,
+                        icon = Lucide.Plus,
+                        onClick = { showCreateRepoDialog = true }
+                    )
+                } else {
+                    FilledTonalButton(
+                        onClick = { showCreateRepoDialog = true },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(strings.newAction)
+                    }
+                    IconButton(onClick = { loadRepos(forceRefresh = true) }) {
+                        Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
+                    }
                 }
             }
-            MaxxingCollapsibleSection(visible = showExpandedHeader) {
+            MaxxingCollapsibleSection(visible = showExpandedHeader && (!expressiveUiEnabled || activeTab == RepoListTab.SEARCH)) {
                 Column {
-                    Spacer(Modifier.height(MaxxingTopHeaderDefaults.TabBarTopSpacing))
-                    RepoListTabRow(
-                        activeTab = activeTab,
-                        onSelectTab = { activeTab = it }
-                    )
+                    if (!expressiveUiEnabled) {
+                        Spacer(Modifier.height(MaxxingTopHeaderDefaults.TabBarTopSpacing))
+                        RepoListTabRow(
+                            activeTab = activeTab,
+                            onSelectTab = { activeTab = it }
+                        )
+                    }
                     if (activeTab == RepoListTab.SEARCH) {
                         Spacer(Modifier.height(10.dp))
                         Row(
@@ -750,12 +781,7 @@ private fun RepoListPane(
             onRefresh = { loadRepos(forceRefresh = true) },
             modifier = Modifier.fillMaxSize().nestedScroll(headerNestedScroll)
         ) {
-            MaxxingSwipeableTabPager(
-                tabs = RepoListTab.entries,
-                selectedTab = activeTab,
-                onSelectTab = { activeTab = it },
-                modifier = Modifier.fillMaxSize()
-            ) { pageTab ->
+            val repoListTabBody: @Composable (RepoListTab) -> Unit = { pageTab ->
                 val isPageActive = pageTab == activeTab
                 val apiLang = trendingLang.takeUnless { it == "All" }
                 val trimmedQuery = searchQuery.trim()
@@ -867,7 +893,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && submittedSearchQuery.isBlank() -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -883,7 +909,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && searchKind == GlobalSearchKind.ISSUES_PRS -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -913,7 +939,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && searchKind == GlobalSearchKind.CODE -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -929,7 +955,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && searchKind == GlobalSearchKind.USERS -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -945,7 +971,7 @@ private fun RepoListPane(
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -985,14 +1011,109 @@ private fun RepoListPane(
                     }
                 }
             }
+            if (expressiveUiEnabled) {
+                MaxxingExpressiveTabContent(
+                    targetState = activeTab,
+                    indexOf = { RepoListTab.entries.indexOf(it) },
+                    modifier = Modifier.fillMaxSize(),
+                    content = repoListTabBody
+                )
+            } else {
+                MaxxingSwipeableTabPager(
+                    tabs = RepoListTab.entries,
+                    selectedTab = activeTab,
+                    onSelectTab = { activeTab = it },
+                    modifier = Modifier.fillMaxSize(),
+                    content = repoListTabBody
+                )
+            }
         }
     }
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(16.dp)
-        ) {
-            accountSwitcherPill()
+        if (expressiveUiEnabled) {
+            val repoTabPillLabel = when (activeTab) {
+                RepoListTab.MINE -> strings.repoTabMine
+                RepoListTab.STARRED -> strings.repoTabStarred
+                RepoListTab.SEARCH -> strings.repoTabExplore
+            }
+            MaxxingDockExpandableHost(
+                expanded = listFilterExpanded,
+                onDismiss = { listFilterExpanded = false },
+                visible = showBottomDock,
+                topBar = { compact ->
+                    MaxxingDockThreeSlotBar(
+                        onBack = {
+                            when {
+                                listFilterExpanded -> listFilterExpanded = false
+                                activeTab == RepoListTab.SEARCH -> activeTab = RepoListTab.MINE
+                                else -> onBack()
+                            }
+                        },
+                        compact = compact,
+                        centerContent = {
+                            MaxxingDockPillButton(
+                                label = repoTabPillLabel,
+                                expandable = true,
+                                expanded = listFilterExpanded,
+                                onClick = { listFilterExpanded = !listFilterExpanded }
+                            )
+                        },
+                        rightContent = {
+                            MaxxingDockCircleButton(
+                                icon = Lucide.Search,
+                                contentDescription = strings.repoTabExplore,
+                                containerColor = if (activeTab == RepoListTab.SEARCH) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                contentColor = if (activeTab == RepoListTab.SEARCH) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                onClick = {
+                                    listFilterExpanded = false
+                                    activeTab = RepoListTab.SEARCH
+                                    headerTracker.expand()
+                                }
+                            )
+                        }
+                    )
+                },
+                expandedTray = {
+                    MaxxingDockConnectedPillGroup(
+                        items = RepoListTab.entries,
+                        selectedPredicate = { activeTab == it },
+                        labelProvider = { tab ->
+                            when (tab) {
+                                RepoListTab.MINE -> strings.repoTabMine
+                                RepoListTab.STARRED -> strings.repoTabStarred
+                                RepoListTab.SEARCH -> strings.repoTabExplore
+                            }
+                        },
+                        iconProvider = { tab ->
+                            when (tab) {
+                                RepoListTab.MINE -> Lucide.FolderGit2
+                                RepoListTab.STARRED -> MaxxingFilledIcons.Star
+                                RepoListTab.SEARCH -> Lucide.Compass
+                            }
+                        },
+                        onSelect = { tab ->
+                            activeTab = tab
+                            listFilterExpanded = false
+                        },
+                        fillEqualWidth = true
+                    )
+                }
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(16.dp)
+            ) {
+                accountSwitcherPill()
+            }
         }
     }
 
@@ -1352,16 +1473,10 @@ fun RepoDetailScreen(
     onMessage: (String) -> Unit
 ) {
     val strings = appStrings()
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
     val providerCapabilities = container.repository.activeCapabilities()
-    val visibleRepoTabs = remember(providerCapabilities) {
-        RepoDetailTab.entries.filter { tab ->
-            when (tab) {
-                RepoDetailTab.ACTIONS -> providerCapabilities.supportsActions
-                RepoDetailTab.DISCUSSIONS -> providerCapabilities.supportsDiscussions
-                RepoDetailTab.SECURITY -> providerCapabilities.supportsSecurity
-                else -> true
-            }
-        }
+    val visibleRepoTabs = remember(providerCapabilities, expressiveUiEnabled) {
+        visibleRepoDetailTabs(providerCapabilities, expressiveUiEnabled)
     }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
@@ -1383,7 +1498,14 @@ fun RepoDetailScreen(
         mutableStateOf(container.repository.peekRepoSubscription(repo.owner, repo.name) ?: false)
     }
     var forkBusy by remember(repo.fullName) { mutableStateOf(false) }
-    var activeTab by remember(repo.fullName) { mutableStateOf(RepoDetailTab.CODE) }
+    var activeTab by remember(repo.fullName) {
+        mutableStateOf(if (expressiveUiEnabled && initialFilePath == null) RepoDetailTab.README else RepoDetailTab.CODE)
+    }
+    LaunchedEffect(expressiveUiEnabled) {
+        if (!expressiveUiEnabled && activeTab == RepoDetailTab.README) {
+            activeTab = RepoDetailTab.CODE
+        }
+    }
     var showCommitsView by remember(repo.fullName) { mutableStateOf(false) }
 
     var currentPath by remember(repo.fullName) { mutableStateOf("") }
@@ -2279,11 +2401,37 @@ fun RepoDetailScreen(
     }
 
     val headerNestedScroll = remember(headerCollapseTracker) { headerCollapseTracker.toNestedScrollConnection() }
-    val repoHeaderVerticalPadding by animateDpAsState(if (headerCollapseTracker.isCollapsed) 4.dp else 12.dp)
+    val repoHeaderVerticalPadding by animateDpAsState(
+        if (headerCollapseTracker.isCollapsed) {
+            if (expressiveUiEnabled) 6.dp else 4.dp
+        } else {
+            12.dp
+        }
+    )
+    var repoDeckExpanded by remember(repo.fullName) { mutableStateOf(false) }
+
+    val resolvedOpenIssuesCount: Int? = when {
+        detail != null -> detail!!.summary.openIssuesCount
+        repo.openPullRequestsCount != null -> repo.openIssuesCount
+        issueStateFilter == IssueStateFilter.OPEN && repoIssues != null -> repoIssues!!.size
+        else -> null
+    }
+    val resolvedOpenPullsCount: Int? = when {
+        detail != null -> detail!!.summary.openPullRequestsCount
+        repo.openPullRequestsCount != null -> repo.openPullRequestsCount
+        pullStateFilter == IssueStateFilter.OPEN && repoPulls != null -> repoPulls!!.size
+        else -> null
+    }
+    val starCount = (detail?.summary?.stargazersCount ?: repo.stargazersCount).let { base ->
+        if (isStarred == (detail?.summary?.viewerHasStarred ?: repo.viewerHasStarred)) base
+        else if (isStarred) base + 1 else (base - 1).coerceAtLeast(0)
+    }
+    val forksNum = detail?.summary?.forksCount ?: repo.forksCount
+    val primaryLang = detail?.summary?.language ?: repo.language
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-        // Header
+        // Compact Sketch Header: Owner / Repo Name + Stats pill bar
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
             Column(
                 modifier = Modifier
@@ -2291,54 +2439,33 @@ fun RepoDetailScreen(
                     .statusBarsPadding()
                     .padding(horizontal = 16.dp, vertical = repoHeaderVerticalPadding)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
-                        Icon(Lucide.ArrowLeft, contentDescription = strings.back)
-                    }
-                    Text(
-                        text = repo.fullName,
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable(enabled = repo.owner.isNotBlank()) { onOpenUser(repo.owner) }
-                    )
-                    IconButton(
-                        onClick = {
-                            scope.launch {
-                                val nowPinned = container.sessionManager.togglePinnedRepo(repo.fullName)
-                                onMessage(if (nowPinned) strings.repoPinnedMessage(repo.fullName) else strings.repoUnpinnedMessage(repo.fullName))
-                            }
-                        }
-                    ) {
-                        Icon(
-                            imageVector = if (isPinned) MaxxingFilledIcons.Bookmark else Lucide.Bookmark,
-                            contentDescription = if (isPinned) strings.repoUnpinAction else strings.repoPinAction,
-                            tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    if (capabilities.canCreateIssue) {
-                        FilledTonalButton(
-                            onClick = { showCreateIssueDialog = true },
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text(strings.subjectIssue, maxLines = 1, softWrap = false)
-                        }
-                    }
-                }
-
-                if (isForkRepo) {
-                    val parentTarget = effectiveParent
+                if (expressiveUiEnabled) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier
-                            .padding(start = 12.dp, bottom = 2.dp)
-                            .then(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        MaxxingRepoOwnerConnectedPill(
+                            owner = repo.owner,
+                            repoName = repo.name,
+                            onOwnerClick = { onOpenUser(repo.owner) },
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (capabilities.canCreateIssue) {
+                            MaxxingHeaderActionButton(
+                                label = strings.subjectIssue,
+                                icon = Lucide.Plus,
+                                onClick = { showCreateIssueDialog = true }
+                            )
+                        }
+                    }
+
+                    if (isForkRepo) {
+                        val parentTarget = effectiveParent
+                        Spacer(Modifier.height(2.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.then(
                                 if (parentTarget != null) {
                                     Modifier.clickable {
                                         onOpenRepo(
@@ -2352,394 +2479,502 @@ fun RepoDetailScreen(
                                             )
                                         )
                                     }
-                                } else {
-                                    Modifier
-                                }
+                                } else Modifier
                             )
-                    ) {
-                        Icon(
-                            Lucide.GitFork,
-                            contentDescription = strings.fork,
-                            tint = if (parentTarget != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = if (parentTarget != null) strings.repoForkedFrom(parentTarget.fullName) else strings.repoForkLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (parentTarget != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        ) {
+                            Icon(
+                                Lucide.GitFork,
+                                contentDescription = strings.fork,
+                                tint = if (parentTarget != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = if (parentTarget != null) strings.repoForkedFrom(parentTarget.fullName) else strings.repoForkLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (parentTarget != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
-                }
 
-                AnimatedVisibility(
-                    visible = !headerCollapseTracker.isCollapsed,
-                    enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-                    exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
-                ) {
-                    Column {
-                        Spacer(Modifier.height(8.dp))
-                        // 1) MD3E Connected Social Action Group (Star · Watch · Fork · Network)
-                        val isLightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-                        val starCount = (detail?.summary?.stargazersCount ?: repo.stargazersCount).let { base ->
-                            if (isStarred == (detail?.summary?.viewerHasStarred ?: repo.viewerHasStarred)) base
-                            else if (isStarred) base + 1 else (base - 1).coerceAtLeast(0)
-                        }
-                        val forksNum = detail?.summary?.forksCount ?: repo.forksCount
-                        val starCheckedBg = if (isLightTheme) Color(0xFFFEF3C7) else Color(0xFF453208)
-                        val starCheckedFg = if (isLightTheme) Color(0xFF92400E) else Color(0xFFFCD34D)
-                        val starIconTint = if (isLightTheme) Color(0xFFD97706) else Color(0xFFFBBF24)
-                        val actionPad = PaddingValues(horizontal = 11.dp, vertical = 6.dp)
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
-                        ) {
-                            ToggleButton(
-                                checked = isStarred,
-                                onCheckedChange = {
-                                    val next = !isStarred
-                                    isStarred = next
-                                    scope.launch {
-                                        container.repository.setStarred(repo.owner, repo.name, next)
-                                            .onSuccess { onMessage(if (next) strings.repoStarredMessage(repo.fullName) else strings.repoUnstarredMessage(repo.fullName)) }
-                                            .onFailure { isStarred = !next }
-                                    }
-                                },
-                                shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                                contentPadding = actionPad,
-                                colors = FilledTonalToggleButtonDefaults.colors(
-                                    checkedContainerColor = starCheckedBg,
-                                    checkedContentColor = starCheckedFg
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = if (isStarred) MaxxingFilledIcons.Star else Lucide.Star,
-                                    contentDescription = if (isStarred) strings.starred else strings.star,
-                                    tint = if (isStarred) starIconTint else MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    text = if (isStarred) "${strings.starred} ${formatCompactCount(starCount)}" else "${strings.star} ${formatCompactCount(starCount)}",
-                                    fontWeight = if (isStarred) FontWeight.SemiBold else FontWeight.Medium,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
+                    AnimatedVisibility(
+                        visible = !headerCollapseTracker.isCollapsed,
+                        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+                        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+                    ) {
+                        val statEntries = buildList {
+                            add(Triple(formatCompactCount(starCount), MaxxingFilledIcons.Star as ImageVector?, MaxxingStarAmber))
+                            add(Triple(formatCompactCount(forksNum), Lucide.GitFork as ImageVector?, MaterialTheme.colorScheme.onSurfaceVariant))
+                            if (resolvedOpenIssuesCount != null) {
+                                add(Triple(formatCompactCount(resolvedOpenIssuesCount), Lucide.CircleDot as ImageVector?, MaterialTheme.colorScheme.primary))
                             }
-
-                            ToggleButton(
-                                checked = isWatching,
-                                onCheckedChange = {
-                                    val next = !isWatching
-                                    isWatching = next
-                                    scope.launch {
-                                        container.repository.setRepoSubscription(repo.owner, repo.name, next)
-                                            .onSuccess { onMessage(if (next) strings.repoWatchingMessage(repo.fullName) else strings.repoUnwatchedMessage(repo.fullName)) }
-                                            .onFailure {
-                                                isWatching = !next
-                                                onMessage(strings.errorMessage(it, strings.repoWatchUpdateFailed))
-                                            }
-                                    }
-                                },
-                                shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                                contentPadding = actionPad,
-                                colors = FilledTonalToggleButtonDefaults.colors(
-                                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = if (isWatching) Lucide.Eye else Lucide.EyeOff,
-                                    contentDescription = if (isWatching) strings.repoWatching else strings.repoWatch,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    text = if (isWatching) strings.repoWatching else strings.repoWatch,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-
-                            ToggleButton(
-                                checked = false,
-                                enabled = !forkBusy,
-                                onCheckedChange = {
-                                    forkBusy = true
-                                    scope.launch {
-                                        container.repository.forkRepository(repo.owner, repo.name)
-                                            .onSuccess { forked ->
-                                                forkBusy = false
-                                                onMessage(strings.repoForkedMessage(forked.fullName))
-                                                onOpenRepo(forked)
-                                            }
-                                            .onFailure {
-                                                forkBusy = false
-                                                onMessage(strings.errorMessage(it, strings.repoForkFailed))
-                                            }
-                                    }
-                                },
-                                shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                                contentPadding = actionPad,
-                                colors = FilledTonalToggleButtonDefaults.colors()
-                            ) {
-                                Icon(Lucide.GitFork, contentDescription = strings.fork, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    text = if (forkBusy) strings.repoForking else "${strings.fork} ${formatCompactCount(forksNum)}",
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
-
-                            ToggleButton(
-                                checked = false,
-                                onCheckedChange = { openPeopleTab(RepoPeopleTab.STARGAZERS) },
-                                shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
-                                contentPadding = actionPad,
-                                colors = FilledTonalToggleButtonDefaults.colors()
-                            ) {
-                                Icon(Lucide.Users, contentDescription = strings.repoNetwork, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(strings.repoNetwork, maxLines = 1, softWrap = false)
-                            }
-
-                            Box {
-                                ToggleButton(
-                                    checked = showShareMenu,
-                                    onCheckedChange = { showShareMenu = true },
-                                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                                    contentPadding = actionPad,
-                                    colors = FilledTonalToggleButtonDefaults.colors()
-                                ) {
-                                    Icon(Lucide.Share2, contentDescription = strings.shareRepository, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(strings.share, maxLines = 1, softWrap = false)
-                                }
-                                val repoUrl = resolveRepoWebUrl(repo.owner, repo.name, container.repository.activeWebBaseUrl())
-                                DropdownMenu(
-                                    expanded = showShareMenu,
-                                    onDismissRequest = { showShareMenu = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        leadingIcon = { Icon(Lucide.Copy, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                        text = { Text(strings.copyUrl) },
-                                        onClick = {
-                                            showShareMenu = false
-                                            clipboard.setText(AnnotatedString(repoUrl))
-                                            onMessage(strings.signInCopiedValue(repoUrl))
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        leadingIcon = { Icon(Lucide.Share2, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                        text = { Text(strings.shareEllipsis) },
-                                        onClick = {
-                                            showShareMenu = false
-                                            if (!shareText(repoUrl, title = repo.fullName)) {
-                                                clipboard.setText(AnnotatedString(repoUrl))
-                                                onMessage(strings.signInCopiedValue(repoUrl))
-                                            }
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        leadingIcon = { Icon(Lucide.ExternalLink, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                        text = { Text(strings.openInBrowser) },
-                                        onClick = {
-                                            showShareMenu = false
-                                            if (!openUrlInBrowser(repoUrl)) {
-                                                clipboard.setText(AnnotatedString(repoUrl))
-                                                onMessage(strings.signInCopiedValue(repoUrl))
-                                            }
-                                        }
-                                    )
-                                }
+                            if (!primaryLang.isNullOrBlank()) {
+                                add(Triple(primaryLang, null as ImageVector?, MaterialTheme.colorScheme.onSecondaryContainer))
                             }
                         }
-
-                        Spacer(Modifier.height(8.dp))
-                        // 2) Distinct Git Reference Field (10.dp rounded rectangle) + Compare button
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(modifier = Modifier.weight(1f)) {
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { showBranchMenu = true }
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            Lucide.GitBranch,
-                                            contentDescription = strings.repoBranchOrTag,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        Text(
-                                            text = currentRef,
-                                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        Icon(
-                                            Lucide.ChevronDown,
-                                            contentDescription = strings.repoSwitchBranchOrTag,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                    }
-                                }
-                                DropdownMenu(expanded = showBranchMenu, onDismissRequest = { showBranchMenu = false }) {
-                                    val branches = detail?.branches.orEmpty()
-                                    val selectRef: (String) -> Unit = { selected ->
-                                        showBranchMenu = false
-                                        currentRef = selected
-                                        openedCommitSha = null
-                                        loadDirectory("", selected)
-                                        if (activeTab == RepoDetailTab.CODE && showCommitsView && !showCompareView) {
-                                            loadCommits(selected, forceRefresh = false)
-                                        }
-                                        scope.launch {
-                                            container.repository.getReadme(repo.owner, repo.name, selected)
-                                                .onSuccess { if (currentRef == selected) readme = it }
-                                        }
-                                    }
-                                    if (branches.isEmpty() && repoTags.isEmpty()) {
-                                        DropdownMenuItem(
-                                            text = { Text(currentRef, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            onClick = { showBranchMenu = false }
-                                        )
+                            statEntries.forEachIndexed { idx, (label, icon, tint) ->
+                                val isLang = icon == null
+                                MaxxingConnectedStatPill(
+                                    index = idx,
+                                    count = statEntries.size,
+                                    text = label,
+                                    icon = icon,
+                                    iconTint = tint,
+                                    containerColor = if (isLang) {
+                                        MaterialTheme.colorScheme.secondaryContainer
                                     } else {
-                                        branches.forEach { b ->
-                                            DropdownMenuItem(
-                                                leadingIcon = { Icon(Lucide.GitBranch, contentDescription = null, modifier = Modifier.size(15.dp)) },
-                                                text = { Text(b.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                                onClick = { selectRef(b.name) }
+                                        MaterialTheme.colorScheme.surfaceContainerHigh
+                                    },
+                                    contentColor = if (isLang) {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    }
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onBack) {
+                            Icon(Lucide.ArrowLeft, contentDescription = strings.back)
+                        }
+                        Text(
+                            text = repo.fullName,
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable(enabled = repo.owner.isNotBlank()) { onOpenUser(repo.owner) }
+                        )
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    val nowPinned = container.sessionManager.togglePinnedRepo(repo.fullName)
+                                    onMessage(if (nowPinned) strings.repoPinnedMessage(repo.fullName) else strings.repoUnpinnedMessage(repo.fullName))
+                                }
+                            }
+                        ) {
+                            Icon(
+                                imageVector = if (isPinned) MaxxingFilledIcons.Bookmark else Lucide.Bookmark,
+                                contentDescription = if (isPinned) strings.repoUnpinAction else strings.repoPinAction,
+                                tint = if (isPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        if (capabilities.canCreateIssue) {
+                            FilledTonalButton(
+                                onClick = { showCreateIssueDialog = true },
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text(strings.subjectIssue, maxLines = 1, softWrap = false)
+                            }
+                        }
+                    }
+
+                    if (isForkRepo) {
+                        val parentTarget = effectiveParent
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .padding(start = 12.dp, bottom = 2.dp)
+                                .then(
+                                    if (parentTarget != null) {
+                                        Modifier.clickable {
+                                            onOpenRepo(
+                                                RepoSummary(
+                                                    id = "parent_${parentTarget.fullName}",
+                                                    name = parentTarget.name,
+                                                    owner = parentTarget.owner,
+                                                    fullName = parentTarget.fullName,
+                                                    defaultBranch = parentTarget.defaultBranch,
+                                                    ownerAvatarUrl = parentTarget.ownerAvatarUrl
+                                                )
                                             )
                                         }
-                                        if (repoTags.isNotEmpty()) {
-                                            HorizontalDivider()
-                                            repoTags.take(20).forEach { tag ->
-                                                DropdownMenuItem(
-                                                    leadingIcon = { Icon(Lucide.Tag, contentDescription = null, modifier = Modifier.size(15.dp)) },
-                                                    text = { Text(tag.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                                    onClick = { selectRef(tag.name) }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (providerCapabilities.supportsRepoCompare) {
-                            FilledTonalButton(
-                                shape = RoundedCornerShape(10.dp),
-                                onClick = {
-                                    openedCommitSha = null
-                                    showCommitsView = true
-                                    showCompareView = true
-                                    activeTab = RepoDetailTab.CODE
-                                    val branches = detail?.branches.orEmpty()
-                                    val defaultRef = detail?.summary?.defaultBranch ?: repo.defaultBranch
-                                    val otherBranch = branches.firstOrNull { it.name != defaultRef }?.name
-                                    val upstreamBase = effectiveParent?.let { "${it.owner}:${it.defaultBranch}" }
-                                    val base: String
-                                    val head: String
-                                    if (currentRef != defaultRef) {
-                                        base = defaultRef
-                                        head = currentRef
-                                    } else if (otherBranch != null) {
-                                        base = defaultRef
-                                        head = otherBranch
-                                    } else if (upstreamBase != null) {
-                                        base = upstreamBase
-                                        head = currentRef
                                     } else {
-                                        base = defaultRef
-                                        head = currentRef
+                                        Modifier
                                     }
-                                    compareBase = base
-                                    compareHead = head
-                                    runCompare(base, head)
-                                },
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp)
-                            ) {
-                                Icon(Lucide.ArrowLeftRight, contentDescription = null, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text(strings.repoCompare, maxLines = 1, softWrap = false)
-                            }
-                            }
+                                )
+                        ) {
+                            Icon(
+                                Lucide.GitFork,
+                                contentDescription = strings.fork,
+                                tint = if (parentTarget != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = if (parentTarget != null) strings.repoForkedFrom(parentTarget.fullName) else strings.repoForkLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (parentTarget != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
-                }
 
-                Spacer(Modifier.height(6.dp))
-                // 3) Underlined Scrollable Section Tabs (distinct from action buttons above)
-                val resolvedOpenIssuesCount: Int? = when {
-                    detail != null -> detail!!.summary.openIssuesCount
-                    repo.openPullRequestsCount != null -> repo.openIssuesCount
-                    issueStateFilter == IssueStateFilter.OPEN && repoIssues != null -> repoIssues!!.size
-                    else -> null
-                }
-                val resolvedOpenPullsCount: Int? = when {
-                    detail != null -> detail!!.summary.openPullRequestsCount
-                    repo.openPullRequestsCount != null -> repo.openPullRequestsCount
-                    pullStateFilter == IssueStateFilter.OPEN && repoPulls != null -> repoPulls!!.size
-                    else -> null
-                }
-                PrimaryScrollableTabRow(
-                    selectedTabIndex = visibleRepoTabs.indexOf(activeTab).coerceAtLeast(0),
-                    containerColor = Color.Transparent,
-                    edgePadding = 0.dp
-                ) {
-                    visibleRepoTabs.forEach { tab ->
-                        val icon = when (tab) {
-                            RepoDetailTab.CODE -> Lucide.Folder
-                            RepoDetailTab.ISSUES -> Lucide.CircleDot
-                            RepoDetailTab.PULLS -> Lucide.GitPullRequest
-                            RepoDetailTab.ACTIONS -> Lucide.Play
-                            RepoDetailTab.RELEASES -> Lucide.Tag
-                            RepoDetailTab.DISCUSSIONS -> Lucide.MessageSquare
-                            RepoDetailTab.SECURITY -> Lucide.ShieldCheck
-                            RepoDetailTab.INSIGHTS -> Lucide.Activity
-                        }
-                        val selected = activeTab == tab
-                        Tab(
-                            selected = selected,
-                            onClick = { selectRepoDetailTab(tab) },
-                            selectedContentColor = MaterialTheme.colorScheme.primary,
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    AnimatedVisibility(
+                        visible = !headerCollapseTracker.isCollapsed,
+                        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+                        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+                    ) {
+                        Column {
+                            Spacer(Modifier.height(8.dp))
+                            val isLightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+                            val starCheckedBg = if (isLightTheme) Color(0xFFFEF3C7) else Color(0xFF453208)
+                            val starCheckedFg = if (isLightTheme) Color(0xFF92400E) else Color(0xFFFCD34D)
+                            val starIconTint = if (isLightTheme) Color(0xFFD97706) else Color(0xFFFBBF24)
+                            val actionPad = PaddingValues(horizontal = 11.dp, vertical = 6.dp)
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
+                            ) {
+                                ToggleButton(
+                                    checked = isStarred,
+                                    onCheckedChange = {
+                                        val next = !isStarred
+                                        isStarred = next
+                                        scope.launch {
+                                            container.repository.setStarred(repo.owner, repo.name, next)
+                                                .onSuccess { onMessage(if (next) strings.repoStarredMessage(repo.fullName) else strings.repoUnstarredMessage(repo.fullName)) }
+                                                .onFailure { isStarred = !next }
+                                        }
+                                    },
+                                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                                    contentPadding = actionPad,
+                                    colors = FilledTonalToggleButtonDefaults.colors(
+                                        checkedContainerColor = starCheckedBg,
+                                        checkedContentColor = starCheckedFg
+                                    )
                                 ) {
-                                    Icon(icon, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Icon(
+                                        imageVector = if (isStarred) MaxxingFilledIcons.Star else Lucide.Star,
+                                        contentDescription = if (isStarred) strings.starred else strings.star,
+                                        tint = if (isStarred) starIconTint else MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
                                     Text(
-                                        text = formatLocalizedRepoDetailTabLabel(tab, resolvedOpenIssuesCount, resolvedOpenPullsCount, strings),
+                                        text = if (isStarred) "${strings.starred} ${formatCompactCount(starCount)}" else "${strings.star} ${formatCompactCount(starCount)}",
+                                        fontWeight = if (isStarred) FontWeight.SemiBold else FontWeight.Medium,
                                         maxLines = 1,
                                         softWrap = false
                                     )
                                 }
+
+                                ToggleButton(
+                                    checked = isWatching,
+                                    onCheckedChange = {
+                                        val next = !isWatching
+                                        isWatching = next
+                                        scope.launch {
+                                            container.repository.setRepoSubscription(repo.owner, repo.name, next)
+                                                .onSuccess { onMessage(if (next) strings.repoWatchingMessage(repo.fullName) else strings.repoUnwatchedMessage(repo.fullName)) }
+                                                .onFailure {
+                                                    isWatching = !next
+                                                    onMessage(strings.errorMessage(it, strings.repoWatchUpdateFailed))
+                                                }
+                                        }
+                                    },
+                                    shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
+                                    contentPadding = actionPad,
+                                    colors = FilledTonalToggleButtonDefaults.colors(
+                                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = if (isWatching) Lucide.Eye else Lucide.EyeOff,
+                                        contentDescription = if (isWatching) strings.repoWatching else strings.repoWatch,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = if (isWatching) strings.repoWatching else strings.repoWatch,
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
+
+                                ToggleButton(
+                                    checked = false,
+                                    enabled = !forkBusy,
+                                    onCheckedChange = {
+                                        forkBusy = true
+                                        scope.launch {
+                                            container.repository.forkRepository(repo.owner, repo.name)
+                                                .onSuccess { forked ->
+                                                    forkBusy = false
+                                                    onMessage(strings.repoForkedMessage(forked.fullName))
+                                                    onOpenRepo(forked)
+                                                }
+                                                .onFailure {
+                                                    forkBusy = false
+                                                    onMessage(strings.errorMessage(it, strings.repoForkFailed))
+                                                }
+                                        }
+                                    },
+                                    shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
+                                    contentPadding = actionPad,
+                                    colors = FilledTonalToggleButtonDefaults.colors()
+                                ) {
+                                    Icon(Lucide.GitFork, contentDescription = strings.fork, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = if (forkBusy) strings.repoForking else "${strings.fork} ${formatCompactCount(forksNum)}",
+                                        maxLines = 1,
+                                        softWrap = false
+                                    )
+                                }
+
+                                ToggleButton(
+                                    checked = false,
+                                    onCheckedChange = { openPeopleTab(RepoPeopleTab.STARGAZERS) },
+                                    shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
+                                    contentPadding = actionPad,
+                                    colors = FilledTonalToggleButtonDefaults.colors()
+                                ) {
+                                    Icon(Lucide.Users, contentDescription = strings.repoNetwork, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(strings.repoNetwork, maxLines = 1, softWrap = false)
+                                }
+
+                                Box {
+                                    ToggleButton(
+                                        checked = showShareMenu,
+                                        onCheckedChange = { showShareMenu = true },
+                                        shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                                        contentPadding = actionPad,
+                                        colors = FilledTonalToggleButtonDefaults.colors()
+                                    ) {
+                                        Icon(Lucide.Share2, contentDescription = strings.shareRepository, modifier = Modifier.size(16.dp))
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(strings.share, maxLines = 1, softWrap = false)
+                                    }
+                                    val repoUrl = resolveRepoWebUrl(repo.owner, repo.name, container.repository.activeWebBaseUrl())
+                                    DropdownMenu(
+                                        expanded = showShareMenu,
+                                        onDismissRequest = { showShareMenu = false }
+                                    ) {
+                                        DropdownMenuItem(
+                                            leadingIcon = { Icon(Lucide.Copy, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                            text = { Text(strings.copyUrl) },
+                                            onClick = {
+                                                showShareMenu = false
+                                                clipboard.setText(AnnotatedString(repoUrl))
+                                                onMessage(strings.signInCopiedValue(repoUrl))
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            leadingIcon = { Icon(Lucide.Share2, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                            text = { Text(strings.shareEllipsis) },
+                                            onClick = {
+                                                showShareMenu = false
+                                                if (!shareText(repoUrl, title = repo.fullName)) {
+                                                    clipboard.setText(AnnotatedString(repoUrl))
+                                                    onMessage(strings.signInCopiedValue(repoUrl))
+                                                }
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            leadingIcon = { Icon(Lucide.ExternalLink, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                            text = { Text(strings.openInBrowser) },
+                                            onClick = {
+                                                showShareMenu = false
+                                                if (!openUrlInBrowser(repoUrl)) {
+                                                    clipboard.setText(AnnotatedString(repoUrl))
+                                                    onMessage(strings.signInCopiedValue(repoUrl))
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
                             }
-                        )
+
+                            Spacer(Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(modifier = Modifier.weight(1f)) {
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { showBranchMenu = true }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            Icon(
+                                                Lucide.GitBranch,
+                                                contentDescription = strings.repoBranchOrTag,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                            Text(
+                                                text = currentRef,
+                                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            Icon(
+                                                Lucide.ChevronDown,
+                                                contentDescription = strings.repoSwitchBranchOrTag,
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.size(15.dp)
+                                            )
+                                        }
+                                    }
+                                    DropdownMenu(expanded = showBranchMenu, onDismissRequest = { showBranchMenu = false }) {
+                                        val branches = detail?.branches.orEmpty()
+                                        val selectRef: (String) -> Unit = { selected ->
+                                            showBranchMenu = false
+                                            currentRef = selected
+                                            openedCommitSha = null
+                                            loadDirectory("", selected)
+                                            if (activeTab == RepoDetailTab.CODE && showCommitsView && !showCompareView) {
+                                                loadCommits(selected, forceRefresh = false)
+                                            }
+                                            scope.launch {
+                                                container.repository.getReadme(repo.owner, repo.name, selected)
+                                                    .onSuccess { if (currentRef == selected) readme = it }
+                                            }
+                                        }
+                                        if (branches.isEmpty() && repoTags.isEmpty()) {
+                                            DropdownMenuItem(
+                                                text = { Text(currentRef, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                                onClick = { showBranchMenu = false }
+                                            )
+                                        } else {
+                                            branches.forEach { b ->
+                                                DropdownMenuItem(
+                                                    leadingIcon = { Icon(Lucide.GitBranch, contentDescription = null, modifier = Modifier.size(15.dp)) },
+                                                    text = { Text(b.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                                    onClick = { selectRef(b.name) }
+                                                )
+                                            }
+                                            if (repoTags.isNotEmpty()) {
+                                                HorizontalDivider()
+                                                repoTags.take(20).forEach { tag ->
+                                                    DropdownMenuItem(
+                                                        leadingIcon = { Icon(Lucide.Tag, contentDescription = null, modifier = Modifier.size(15.dp)) },
+                                                        text = { Text(tag.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                                        onClick = { selectRef(tag.name) }
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (providerCapabilities.supportsRepoCompare) {
+                                    FilledTonalButton(
+                                        shape = RoundedCornerShape(10.dp),
+                                        onClick = {
+                                            openedCommitSha = null
+                                            showCommitsView = true
+                                            showCompareView = true
+                                            activeTab = RepoDetailTab.CODE
+                                            val branches = detail?.branches.orEmpty()
+                                            val defaultRef = detail?.summary?.defaultBranch ?: repo.defaultBranch
+                                            val otherBranch = branches.firstOrNull { it.name != defaultRef }?.name
+                                            val upstreamBase = effectiveParent?.let { "${it.owner}:${it.defaultBranch}" }
+                                            val base: String
+                                            val head: String
+                                            if (currentRef != defaultRef) {
+                                                base = defaultRef
+                                                head = currentRef
+                                            } else if (otherBranch != null) {
+                                                base = defaultRef
+                                                head = otherBranch
+                                            } else if (upstreamBase != null) {
+                                                base = upstreamBase
+                                                head = currentRef
+                                            } else {
+                                                base = defaultRef
+                                                head = currentRef
+                                            }
+                                            compareBase = base
+                                            compareHead = head
+                                            runCompare(base, head)
+                                        },
+                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp)
+                                    ) {
+                                        Icon(Lucide.ArrowLeftRight, contentDescription = null, modifier = Modifier.size(15.dp))
+                                        Spacer(Modifier.width(5.dp))
+                                        Text(strings.repoCompare, maxLines = 1, softWrap = false)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(6.dp))
+                    PrimaryScrollableTabRow(
+                        selectedTabIndex = visibleRepoTabs.indexOf(activeTab).coerceAtLeast(0),
+                        containerColor = Color.Transparent,
+                        edgePadding = 0.dp
+                    ) {
+                        visibleRepoTabs.forEach { tab ->
+                            val icon = when (tab) {
+                                RepoDetailTab.README -> Lucide.BookMarked
+                                RepoDetailTab.CODE -> Lucide.Folder
+                                RepoDetailTab.ISSUES -> Lucide.CircleDot
+                                RepoDetailTab.PULLS -> Lucide.GitPullRequest
+                                RepoDetailTab.ACTIONS -> Lucide.Play
+                                RepoDetailTab.RELEASES -> Lucide.Tag
+                                RepoDetailTab.DISCUSSIONS -> Lucide.MessageSquare
+                                RepoDetailTab.SECURITY -> Lucide.ShieldCheck
+                                RepoDetailTab.INSIGHTS -> Lucide.Activity
+                            }
+                            val selected = activeTab == tab
+                            Tab(
+                                selected = selected,
+                                onClick = { selectRepoDetailTab(tab) },
+                                selectedContentColor = MaterialTheme.colorScheme.primary,
+                                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                text = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(icon, contentDescription = null, modifier = Modifier.size(15.dp))
+                                        Text(
+                                            text = formatLocalizedRepoDetailTabLabel(tab, resolvedOpenIssuesCount, resolvedOpenPullsCount, strings),
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
 
                 if (isLoading) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(6.dp))
                     MaxxingWavyProgress()
                 }
             }
@@ -2751,15 +2986,85 @@ fun RepoDetailScreen(
                 .fillMaxWidth()
                 .nestedScroll(headerNestedScroll)
         ) {
-            MaxxingSwipeableTabPager(
-                tabs = visibleRepoTabs,
-                selectedTab = activeTab,
-                onSelectTab = { selectRepoDetailTab(it) },
-                swipeEnabled = !isInInnerRepoDetailView && !hasOpenEditor,
-                modifier = Modifier.fillMaxSize()
-            ) { pageTab ->
+            val repoDetailTabBody: @Composable (RepoDetailTab) -> Unit = { pageTab ->
             val isPageActive = pageTab == activeTab
             when (pageTab) {
+            RepoDetailTab.README -> {
+                val repoDesc = detail?.summary?.description ?: repo.description
+                val readmeSections = rememberNormalizedMarkdownSections(
+                    content = readme.orEmpty(),
+                    repoOwner = repo.owner,
+                    repoName = repo.name,
+                    branchRef = currentRef,
+                    documentPath = "README.md"
+                )
+                PullToRefreshBox(
+                    isRefreshing = isLoading && readme != null,
+                    onRefresh = {
+                        scope.launch {
+                            container.repository.getReadme(repo.owner, repo.name, currentRef)
+                                .onSuccess { readme = it }
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    if (readmeSections.isEmpty() && isLoading) {
+                        Box(
+                            modifier = Modifier.fillMaxSize().padding(bottom = MaxxingDockBottomInset),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            MaxxingLoadingState(message = strings.loading)
+                        }
+                    } else if (readmeSections.isEmpty()) {
+                        MaxxingCenteredEmptyState(
+                            icon = Lucide.BookMarked,
+                            title = "No README",
+                            subtitle = repoDesc?.takeIf { it.isNotBlank() } ?: "This repository has no README on $currentRef.",
+                            actionLabel = strings.repoDetailTabCode,
+                            onAction = { selectRepoDetailTab(RepoDetailTab.CODE) }
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (!repoDesc.isNullOrBlank()) {
+                                item(key = "repo_desc_card") {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.large,
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = repoDesc,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            itemsIndexed(
+                                items = readmeSections,
+                                key = { idx, _ -> "readme_tab_${repo.fullName}_${currentRef}_$idx" },
+                                contentType = { _, _ -> "md_section" }
+                            ) { _, section ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    shape = MaterialTheme.shapes.large,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    GitHubMarkdownPreNormalized(
+                                        normalizedContent = section,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             RepoDetailTab.CODE -> {
                 val allRefs = remember(detail?.branches, repoTags, currentRef, repo.defaultBranch, effectiveParent) {
                     buildList {
@@ -2792,7 +3097,7 @@ fun RepoDetailScreen(
                         )
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             // Breadcrumbs + New File action
@@ -2912,7 +3217,7 @@ fun RepoDetailScreen(
                                 }
                             }
 
-                            if (readmeSections.isNotEmpty() && dirPath.isBlank()) {
+                            if (!expressiveUiEnabled && readmeSections.isNotEmpty() && dirPath.isBlank()) {
                                 item(key = "readme_header_$dirPath", contentType = "readme_header") {
                                     Text(
                                         text = "README.md",
@@ -3048,7 +3353,7 @@ fun RepoDetailScreen(
                                     ) {
                                         LazyColumn(
                                             modifier = Modifier.fillMaxSize(),
-                                            contentPadding = PaddingValues(16.dp),
+                                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                                             verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             itemsIndexed(
@@ -3581,8 +3886,357 @@ fun RepoDetailScreen(
                 )
             }
         }
+            }
+            if (expressiveUiEnabled) {
+                MaxxingExpressiveTabContent(
+                    targetState = activeTab,
+                    indexOf = { visibleRepoTabs.indexOf(it) },
+                    modifier = Modifier.fillMaxSize(),
+                    content = repoDetailTabBody
+                )
+            } else {
+                MaxxingSwipeableTabPager(
+                    tabs = visibleRepoTabs,
+                    selectedTab = activeTab,
+                    onSelectTab = { selectRepoDetailTab(it) },
+                    swipeEnabled = !isInInnerRepoDetailView && !hasOpenEditor,
+                    modifier = Modifier.fillMaxSize(),
+                    content = repoDetailTabBody
+                )
+            }
         }
         }
+
+        if (expressiveUiEnabled) {
+            val isLightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+            val starCheckedBg = if (isLightTheme) Color(0xFFFEF3C7) else Color(0xFF453208)
+            val starIconTint = if (isLightTheme) Color(0xFFD97706) else Color(0xFFFBBF24)
+            val centerSectionLabel = formatLocalizedRepoDetailTabLabel(activeTab, resolvedOpenIssuesCount, resolvedOpenPullsCount, strings)
+
+            MaxxingDockExpandableHost(
+            expanded = repoDeckExpanded,
+            onDismiss = { repoDeckExpanded = false },
+            visible = !isInInnerRepoDetailView && !hasOpenEditor,
+            topBar = { compact ->
+                MaxxingDockThreeSlotBar(
+                    onBack = {
+                        if (repoDeckExpanded) {
+                            repoDeckExpanded = false
+                        } else {
+                            onBack()
+                        }
+                    },
+                    compact = compact,
+                    centerContent = {
+                        MaxxingDockPillButton(
+                            label = centerSectionLabel,
+                            expandable = true,
+                            expanded = repoDeckExpanded,
+                            onClick = { repoDeckExpanded = !repoDeckExpanded }
+                        )
+                    },
+                    rightContent = {
+                        MaxxingDockCircleButton(
+                            icon = if (isStarred) MaxxingFilledIcons.Star else Lucide.Star,
+                            contentDescription = if (isStarred) strings.starred else strings.star,
+                            containerColor = if (isStarred) starCheckedBg else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = if (isStarred) starIconTint else MaterialTheme.colorScheme.onSurface,
+                            onClick = {
+                                val next = !isStarred
+                                isStarred = next
+                                scope.launch {
+                                    container.repository.setStarred(repo.owner, repo.name, next)
+                                        .onSuccess { onMessage(if (next) strings.repoStarredMessage(repo.fullName) else strings.repoUnstarredMessage(repo.fullName)) }
+                                        .onFailure { isStarred = !next }
+                                }
+                            }
+                        )
+                    }
+                )
+            },
+            expandedTray = {
+                // Row 1 (top): Watch, Fork, Network, Share, Pin as MD3E Connected Pills
+                MaxxingDockConnectedRow {
+                    MaxxingDockConnectedPillItem(
+                        index = 0,
+                        count = 5,
+                        label = if (isWatching) strings.repoWatching else strings.repoWatch,
+                        icon = if (isWatching) Lucide.Eye else Lucide.EyeOff,
+                        selected = isWatching,
+                        onClick = {
+                            val next = !isWatching
+                            isWatching = next
+                            scope.launch {
+                                container.repository.setRepoSubscription(repo.owner, repo.name, next)
+                                    .onSuccess { onMessage(if (next) strings.repoWatchingMessage(repo.fullName) else strings.repoUnwatchedMessage(repo.fullName)) }
+                                    .onFailure {
+                                        isWatching = !next
+                                        onMessage(strings.errorMessage(it, strings.repoWatchUpdateFailed))
+                                    }
+                            }
+                        }
+                    )
+                    MaxxingDockConnectedPillItem(
+                        index = 1,
+                        count = 5,
+                        label = if (forkBusy) strings.repoForking else "${strings.fork} ${formatCompactCount(forksNum)}",
+                        icon = Lucide.GitFork,
+                        selected = false,
+                        onClick = {
+                            if (!forkBusy) {
+                                forkBusy = true
+                                repoDeckExpanded = false
+                                scope.launch {
+                                    container.repository.forkRepository(repo.owner, repo.name)
+                                        .onSuccess { forked ->
+                                            forkBusy = false
+                                            onMessage(strings.repoForkedMessage(forked.fullName))
+                                            onOpenRepo(forked)
+                                        }
+                                        .onFailure {
+                                            forkBusy = false
+                                            onMessage(strings.errorMessage(it, strings.repoForkFailed))
+                                        }
+                                }
+                            }
+                        }
+                    )
+                    MaxxingDockConnectedPillItem(
+                        index = 2,
+                        count = 5,
+                        label = strings.repoNetwork,
+                        icon = Lucide.Users,
+                        selected = false,
+                        onClick = {
+                            repoDeckExpanded = false
+                            openPeopleTab(RepoPeopleTab.STARGAZERS)
+                        }
+                    )
+                    Box {
+                        MaxxingDockConnectedPillItem(
+                            index = 3,
+                            count = 5,
+                            label = strings.share,
+                            icon = Lucide.Share2,
+                            selected = showShareMenu,
+                            onClick = { showShareMenu = true }
+                        )
+                        val repoUrl = resolveRepoWebUrl(repo.owner, repo.name, container.repository.activeWebBaseUrl())
+                        DropdownMenu(
+                            expanded = showShareMenu,
+                            onDismissRequest = { showShareMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                leadingIcon = { Icon(Lucide.Copy, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                text = { Text(strings.copyUrl) },
+                                onClick = {
+                                    showShareMenu = false
+                                    repoDeckExpanded = false
+                                    clipboard.setText(AnnotatedString(repoUrl))
+                                    onMessage(strings.signInCopiedValue(repoUrl))
+                                }
+                            )
+                            DropdownMenuItem(
+                                leadingIcon = { Icon(Lucide.Share2, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                text = { Text(strings.shareEllipsis) },
+                                onClick = {
+                                    showShareMenu = false
+                                    repoDeckExpanded = false
+                                    if (!shareText(repoUrl, title = repo.fullName)) {
+                                        clipboard.setText(AnnotatedString(repoUrl))
+                                        onMessage(strings.signInCopiedValue(repoUrl))
+                                    }
+                                }
+                            )
+                            DropdownMenuItem(
+                                leadingIcon = { Icon(Lucide.ExternalLink, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                text = { Text(strings.openInBrowser) },
+                                onClick = {
+                                    showShareMenu = false
+                                    repoDeckExpanded = false
+                                    if (!openUrlInBrowser(repoUrl)) {
+                                        clipboard.setText(AnnotatedString(repoUrl))
+                                        onMessage(strings.signInCopiedValue(repoUrl))
+                                    }
+                                }
+                            )
+                        }
+                    }
+                    MaxxingDockConnectedPillItem(
+                        index = 4,
+                        count = 5,
+                        label = if (isPinned) strings.repoUnpinAction else strings.repoPinAction,
+                        icon = if (isPinned) MaxxingFilledIcons.Bookmark else Lucide.Bookmark,
+                        selected = isPinned,
+                        onClick = {
+                            scope.launch {
+                                val nowPinned = container.sessionManager.togglePinnedRepo(repo.fullName)
+                                onMessage(if (nowPinned) strings.repoPinnedMessage(repo.fullName) else strings.repoUnpinnedMessage(repo.fullName))
+                            }
+                        }
+                    )
+                }
+
+                // Row 2 (middle): Branch switcher + Compare as MD3E Connected Pill pair
+                val hasCompare = providerCapabilities.supportsRepoCompare
+                val branchShape = rememberConnectedPillShape(
+                    index = 0,
+                    count = if (hasCompare) 2 else 1,
+                    pressed = showBranchMenu,
+                    outerRadius = 20.dp,
+                    innerRadius = 6.dp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        Surface(
+                            onClick = { showBranchMenu = true },
+                            shape = branchShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(MaxxingDockTrayChipHeight)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    Lucide.GitBranch,
+                                    contentDescription = strings.repoBranchOrTag,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                                Text(
+                                    text = currentRef,
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(
+                                    Lucide.ChevronDown,
+                                    contentDescription = strings.repoSwitchBranchOrTag,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            }
+                        }
+                        DropdownMenu(expanded = showBranchMenu, onDismissRequest = { showBranchMenu = false }) {
+                            val branches = detail?.branches.orEmpty()
+                            val selectRef: (String) -> Unit = { selected ->
+                                showBranchMenu = false
+                                repoDeckExpanded = false
+                                currentRef = selected
+                                openedCommitSha = null
+                                loadDirectory("", selected)
+                                if (activeTab == RepoDetailTab.CODE && showCommitsView && !showCompareView) {
+                                    loadCommits(selected, forceRefresh = false)
+                                }
+                                scope.launch {
+                                    container.repository.getReadme(repo.owner, repo.name, selected)
+                                        .onSuccess { if (currentRef == selected) readme = it }
+                                }
+                            }
+                            if (branches.isEmpty() && repoTags.isEmpty()) {
+                                DropdownMenuItem(
+                                    text = { Text(currentRef, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    onClick = { showBranchMenu = false }
+                                )
+                            } else {
+                                branches.forEach { b ->
+                                    DropdownMenuItem(
+                                        leadingIcon = { Icon(Lucide.GitBranch, contentDescription = null, modifier = Modifier.size(15.dp)) },
+                                        text = { Text(b.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                        onClick = { selectRef(b.name) }
+                                    )
+                                }
+                                if (repoTags.isNotEmpty()) {
+                                    HorizontalDivider()
+                                    repoTags.take(20).forEach { tag ->
+                                        DropdownMenuItem(
+                                            leadingIcon = { Icon(Lucide.Tag, contentDescription = null, modifier = Modifier.size(15.dp)) },
+                                            text = { Text(tag.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                            onClick = { selectRef(tag.name) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (hasCompare) {
+                        MaxxingDockConnectedPillItem(
+                            index = 1,
+                            count = 2,
+                            label = strings.repoCompare,
+                            icon = Lucide.ArrowLeftRight,
+                            selected = showCompareView,
+                            onClick = {
+                                repoDeckExpanded = false
+                                openedCommitSha = null
+                                showCommitsView = true
+                                showCompareView = true
+                                activeTab = RepoDetailTab.CODE
+                                val branches = detail?.branches.orEmpty()
+                                val defaultRef = detail?.summary?.defaultBranch ?: repo.defaultBranch
+                                val otherBranch = branches.firstOrNull { it.name != defaultRef }?.name
+                                val upstreamBase = effectiveParent?.let { "${it.owner}:${it.defaultBranch}" }
+                                val base: String
+                                val head: String
+                                if (currentRef != defaultRef) {
+                                    base = defaultRef
+                                    head = currentRef
+                                } else if (otherBranch != null) {
+                                    base = defaultRef
+                                    head = otherBranch
+                                } else if (upstreamBase != null) {
+                                    base = upstreamBase
+                                    head = currentRef
+                                } else {
+                                    base = defaultRef
+                                    head = currentRef
+                                }
+                                compareBase = base
+                                compareHead = head
+                                runCompare(base, head)
+                            }
+                        )
+                    }
+                }
+
+                // Row 3 (bottom, closest to thumb): Readme / Code / Issues / Pulls / ... as MD3E Connected Pills
+                MaxxingDockConnectedPillGroup(
+                    items = visibleRepoTabs,
+                    selectedPredicate = { activeTab == it },
+                    labelProvider = { tab ->
+                        formatLocalizedRepoDetailTabLabel(tab, resolvedOpenIssuesCount, resolvedOpenPullsCount, strings)
+                    },
+                    iconProvider = { tab ->
+                        when (tab) {
+                            RepoDetailTab.README -> Lucide.BookMarked
+                            RepoDetailTab.CODE -> Lucide.Folder
+                            RepoDetailTab.ISSUES -> Lucide.CircleDot
+                            RepoDetailTab.PULLS -> Lucide.GitPullRequest
+                            RepoDetailTab.ACTIONS -> Lucide.Play
+                            RepoDetailTab.RELEASES -> Lucide.Tag
+                            RepoDetailTab.DISCUSSIONS -> Lucide.MessageSquare
+                            RepoDetailTab.SECURITY -> Lucide.ShieldCheck
+                            RepoDetailTab.INSIGHTS -> Lucide.Activity
+                        }
+                    },
+                    onSelect = { tab ->
+                        selectRepoDetailTab(tab)
+                        repoDeckExpanded = false
+                    }
+                )
+            }
+        )
         }
 
     if (showCreateReleaseDialog) {
@@ -4513,7 +5167,7 @@ private fun RepoIssuesOrPullsTabContent(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
@@ -4687,7 +5341,7 @@ private fun RepoCommitsTabContent(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(items = displayedCommits, key = { it.sha }, contentType = { "commit_summary" }) { commit ->
@@ -4865,7 +5519,7 @@ private fun RepoCommitDetailView(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(key = "commit_header") {
@@ -5037,7 +5691,7 @@ private fun RepoBranchCompareView(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item(key = "compare_summary") {
@@ -5252,7 +5906,7 @@ private fun RepoActionsTabContent(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(items = runs, key = { it.id }, contentType = { "workflow_run" }) { run ->
@@ -5406,7 +6060,7 @@ internal fun WorkflowRunDetailView(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item(key = "run_summary_header") {

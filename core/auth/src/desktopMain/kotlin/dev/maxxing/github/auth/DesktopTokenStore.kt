@@ -36,6 +36,7 @@ internal class LinuxDesktopTokenStore(
     private val themeFile: File by lazy { File(dataDir, "theme.json") }
     private val notifPrefsFile: File by lazy { File(dataDir, "notif_prefs.json") }
     private val updatePrefsFile: File by lazy { File(dataDir, "update_prefs.json") }
+    private val experimentalPrefsFile: File by lazy { File(dataDir, "experimental_prefs.json") }
     private val seenNotifsFile: File by lazy { File(dataDir, "seen_notifs.json") }
     private val pinnedReposFile: File by lazy { File(dataDir, "pinned_repos.json") }
 
@@ -152,6 +153,16 @@ internal class LinuxDesktopTokenStore(
         if (!updatePrefsFile.exists()) return@withContext UpdatePreferences()
         runCatching { json.decodeFromString<UpdatePreferences>(updatePrefsFile.readText()) }
             .getOrDefault(UpdatePreferences())
+    }
+
+    override suspend fun saveExperimentalPreferences(prefs: ExperimentalPreferences) = withContext(Dispatchers.IO) {
+        experimentalPrefsFile.writeText(json.encodeToString(prefs))
+    }
+
+    override suspend fun loadExperimentalPreferences(): ExperimentalPreferences = withContext(Dispatchers.IO) {
+        if (!experimentalPrefsFile.exists()) return@withContext ExperimentalPreferences()
+        runCatching { json.decodeFromString<ExperimentalPreferences>(experimentalPrefsFile.readText()) }
+            .getOrDefault(ExperimentalPreferences())
     }
 
     override suspend fun saveSeenNotificationMarkers(markers: Map<String, String>) = withContext(Dispatchers.IO) {

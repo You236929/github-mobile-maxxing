@@ -187,6 +187,16 @@ private class AndroidKeystoreTokenStore(
             .getOrDefault(UpdatePreferences())
     }
 
+    override suspend fun saveExperimentalPreferences(prefs: ExperimentalPreferences) {
+        this.prefs.edit().putString(KEY_EXPERIMENTAL_PREFS, json.encodeToString(prefs)).apply()
+    }
+
+    override suspend fun loadExperimentalPreferences(): ExperimentalPreferences {
+        val raw = prefs.getString(KEY_EXPERIMENTAL_PREFS, null) ?: return ExperimentalPreferences()
+        return runCatching { json.decodeFromString<ExperimentalPreferences>(raw) }
+            .getOrDefault(ExperimentalPreferences())
+    }
+
     override suspend fun saveSeenNotificationMarkers(markers: Map<String, String>) {
         prefs.edit().putString(KEY_SEEN_NOTIFS, json.encodeToString(markers)).apply()
     }
@@ -236,6 +246,7 @@ private class AndroidKeystoreTokenStore(
         private const val KEY_THEME_PREFS = "theme_prefs"
         private const val KEY_NOTIF_PREFS = "notif_prefs"
         private const val KEY_UPDATE_PREFS = "update_prefs"
+        private const val KEY_EXPERIMENTAL_PREFS = "experimental_prefs"
         private const val KEY_SEEN_NOTIFS = "seen_notifs"
         private const val KEY_PINNED_REPOS = "pinned_repos"
     }

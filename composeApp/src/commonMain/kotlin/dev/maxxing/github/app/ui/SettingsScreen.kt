@@ -76,6 +76,7 @@ import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Copy
 import com.composables.icons.lucide.Download
 import com.composables.icons.lucide.ExternalLink
+import com.composables.icons.lucide.FlaskConical
 import com.composables.icons.lucide.Info
 import com.composables.icons.lucide.Languages
 import com.composables.icons.lucide.Link2
@@ -87,6 +88,7 @@ import com.composables.icons.lucide.Settings2
 import com.composables.icons.lucide.Shield
 import com.composables.icons.lucide.SlidersHorizontal
 import com.composables.icons.lucide.Type
+import com.composables.icons.lucide.Users
 import dev.maxxing.github.app.AppContainer
 import dev.maxxing.github.app.AppUpdateCheckState
 import dev.maxxing.github.app.MaxxingBuildConfig
@@ -100,6 +102,7 @@ import dev.maxxing.github.app.resources.Res
 import dev.maxxing.github.app.resources.app_icon
 import dev.maxxing.github.app.secureStorageErrorDetail
 import dev.maxxing.github.app.update.isNightlyBuildVersion
+import dev.maxxing.github.auth.ExperimentalPreferences
 import dev.maxxing.github.auth.GitHubLinkHandlingState
 import dev.maxxing.github.auth.NotificationPreferences
 import dev.maxxing.github.auth.ThemePreferences
@@ -166,8 +169,10 @@ fun SettingsScreen(
     container: AppContainer,
     activeSection: SettingsSection? = null,
     isTabActive: Boolean = true,
+    onBack: () -> Unit = {},
     onSelectSection: (SettingsSection?) -> Unit = {},
     onOpenUser: (String) -> Unit = {},
+    onSwitchAccount: (String) -> Unit = {},
     onOpenManageAccounts: () -> Unit = {},
     onSignedOut: () -> Unit,
     onMessage: (String) -> Unit
@@ -179,6 +184,7 @@ fun SettingsScreen(
     val themePrefs by container.sessionManager.themePreferences.collectAsState()
     val notifPrefs by container.sessionManager.notificationPreferences.collectAsState()
     val updatePrefs by container.sessionManager.updatePreferences.collectAsState()
+    val experimentalPrefs by container.sessionManager.experimentalPreferences.collectAsState()
     val updateCheckState by container.updateCheckState.collectAsState()
     val savedClientId by container.sessionManager.clientId.collectAsState()
 
@@ -207,6 +213,7 @@ fun SettingsScreen(
     val categoryItems = remember(
         themePrefs,
         notifPrefs,
+        experimentalPrefs,
         osNotificationsBlocked,
         linkHandlingState,
         updateCheckState,
@@ -215,12 +222,16 @@ fun SettingsScreen(
         buildSettingsCategoryItems(
             themePrefs = themePrefs,
             notifPrefs = notifPrefs,
+            experimentalPrefs = experimentalPrefs,
             osNotificationsBlocked = osNotificationsBlocked,
             linkHandlingState = linkHandlingState,
             strings = strings,
             updateCheckState = updateCheckState
         )
     }
+
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
+    var accountSwitcherExpanded by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         val displayAccounts = remember(accounts, session, profile) {
@@ -297,6 +308,16 @@ fun SettingsScreen(
                     onMessage = onMessage
                 )
 
+                SettingsSection.EXPERIMENTAL -> ExperimentalSettingsPage(
+                    experimentalPrefs = experimentalPrefs,
+                    onBack = { onSelectSection(null) },
+                    onUpdateExperimentalPrefs = { updated ->
+                        scope.launch {
+                            container.sessionManager.updateExperimentalPreferences(updated)
+                        }
+                    }
+                )
+
                 SettingsSection.APP_INFO -> AppInfoSettingsPage(
                     rateLimit = rateLimit,
                     updatePrefs = updatePrefs,
@@ -319,6 +340,61 @@ fun SettingsScreen(
                     onMessage = onMessage
                 )
             }
+        }
+
+        if (expressiveUiEnabled) {
+            val activeLoginLabel = session?.userLogin?.let { "@$it" } ?: strings.switchAccountTitle
+            val activeAccountId = session?.resolvedAccountId()
+            MaxxingDockExpandableHost(
+                expanded = accountSwitcherExpanded,
+                onDismiss = { accountSwitcherExpanded = false },
+                visible = isTabActive,
+                topBar = { compact ->
+                    MaxxingDockThreeSlotBar(
+                        onBack = {
+                            when {
+                                accountSwitcherExpanded -> accountSwitcherExpanded = false
+                                activeSection != null -> onSelectSection(null)
+                                else -> onBack()
+                            }
+                        },
+                        compact = compact,
+                        centerContent = {
+                            MaxxingDockPillButton(
+                                label = activeLoginLabel,
+                                expandable = true,
+                                expanded = accountSwitcherExpanded,
+                                onClick = { accountSwitcherExpanded = !accountSwitcherExpanded }
+                            )
+                        },
+                        rightContent = {
+                            MaxxingDockCircleButton(
+                                icon = Lucide.Users,
+                                contentDescription = strings.manageAction,
+                                onClick = {
+                                    accountSwitcherExpanded = false
+                                    onOpenManageAccounts()
+                                }
+                            )
+                        }
+                    )
+                },
+                expandedTray = {
+                    MaxxingDockConnectedPillGroup(
+                        items = displayAccounts,
+                        selectedPredicate = { it.resolvedAccountId() == activeAccountId },
+                        labelProvider = { "@${it.userLogin ?: strings.unknownUser}" },
+                        onSelect = { acc ->
+                            val id = acc.resolvedAccountId()
+                            accountSwitcherExpanded = false
+                            if (id != activeAccountId) {
+                                onSwitchAccount(id)
+                            }
+                        },
+                        fillEqualWidth = displayAccounts.size in 1..3
+                    )
+                }
+            )
         }
     }
 
@@ -419,7 +495,7 @@ private fun SettingsHubContent(
             .fillMaxSize()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 20.dp)),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
@@ -646,7 +722,7 @@ private fun SettingsSubPageScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 20.dp)),
             contentAlignment = Alignment.TopCenter
         ) {
             Column(
@@ -1270,6 +1346,94 @@ private fun GeneralSettingsPage(
     }
 }
 
+@Composable
+private fun ExperimentalSettingsPage(
+    experimentalPrefs: ExperimentalPreferences,
+    onBack: () -> Unit,
+    onUpdateExperimentalPrefs: (ExperimentalPreferences) -> Unit
+) {
+    val strings = appStrings()
+    SettingsSubPageScaffold(
+        title = strings.settingsCategoryExperimental,
+        onBack = onBack
+    ) {
+        ElevatedCard(
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.elevatedCardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            )
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        Lucide.FlaskConical,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        strings.settingsCategoryExperimental,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                Text(
+                    text = strings.experimentalIntro,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                HorizontalDivider()
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable {
+                            onUpdateExperimentalPrefs(
+                                experimentalPrefs.copy(
+                                    expressiveUiEnabled = !experimentalPrefs.expressiveUiEnabled
+                                )
+                            )
+                        }
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f).padding(end = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = strings.experimentalExpressiveUiTitle,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            text = strings.experimentalExpressiveUiDesc,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = experimentalPrefs.expressiveUiEnabled,
+                        onCheckedChange = { enabled ->
+                            onUpdateExperimentalPrefs(
+                                experimentalPrefs.copy(expressiveUiEnabled = enabled)
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppInfoSettingsPage(
@@ -1570,7 +1734,8 @@ internal fun buildSettingsCategoryItems(
     capabilities: PlatformCapabilities = platformCapabilities,
     versionName: String = MaxxingBuildConfig.APP_VERSION_NAME,
     commitSha: String = MaxxingBuildConfig.APP_COMMIT_SHA,
-    updateCheckState: AppUpdateCheckState = AppUpdateCheckState.Idle
+    updateCheckState: AppUpdateCheckState = AppUpdateCheckState.Idle,
+    experimentalPrefs: ExperimentalPreferences = ExperimentalPreferences()
 ): List<SettingsCategoryItem> = listOf(
     SettingsCategoryItem(
         section = SettingsSection.APPEARANCE,
@@ -1607,6 +1772,12 @@ internal fun buildSettingsCategoryItems(
         title = strings.settingsCategoryGeneral,
         subtitle = formatGeneralSummary(themePrefs.language, linkHandlingState, strings),
         icon = Lucide.SlidersHorizontal
+    ),
+    SettingsCategoryItem(
+        section = SettingsSection.EXPERIMENTAL,
+        title = strings.settingsCategoryExperimental,
+        subtitle = formatExperimentalSummary(experimentalPrefs, strings),
+        icon = Lucide.FlaskConical
     ),
     SettingsCategoryItem(
         section = SettingsSection.APP_INFO,
@@ -1690,6 +1861,18 @@ internal fun formatGeneralSummary(
         strings.settingsSummaryLinksOff
     }
     return "$langLabel · $linksLabel"
+}
+
+internal fun formatExperimentalSummary(
+    experimentalPrefs: ExperimentalPreferences,
+    strings: AppStrings
+): String {
+    val enabledCount = listOf(experimentalPrefs.expressiveUiEnabled).count { it }
+    return if (enabledCount == 0) {
+        strings.settingsSummaryExperimentalOff
+    } else {
+        strings.settingsSummaryExperimentalEnabled(enabledCount)
+    }
 }
 
 internal fun formatAppBuildFooter(versionName: String, commitSha: String): String {

@@ -103,18 +103,35 @@ internal fun RepoDiscussionsTabContent(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f)
             )
+            val expressiveUiEnabled = LocalExpressiveUiEnabled.current
             if (canParticipate && categories.isNotEmpty() && !data?.repositoryId.isNullOrBlank()) {
-                OutlinedButton(
-                    onClick = onOpenCreateDiscussion,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(appStrings().newAction, maxLines = 1, softWrap = false)
+                if (expressiveUiEnabled) {
+                    MaxxingHeaderActionButton(
+                        label = appStrings().newAction,
+                        icon = Lucide.Plus,
+                        onClick = onOpenCreateDiscussion
+                    )
+                } else {
+                    OutlinedButton(
+                        onClick = onOpenCreateDiscussion,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(appStrings().newAction, maxLines = 1, softWrap = false)
+                    }
                 }
             }
-            IconButton(onClick = onRefresh) {
-                Icon(Lucide.RefreshCw, contentDescription = appStrings().refreshDiscussionsDesc)
+            if (expressiveUiEnabled) {
+                MaxxingHeaderIconButton(
+                    icon = Lucide.RefreshCw,
+                    contentDescription = appStrings().refreshDiscussionsDesc,
+                    onClick = onRefresh
+                )
+            } else {
+                IconButton(onClick = onRefresh) {
+                    Icon(Lucide.RefreshCw, contentDescription = appStrings().refreshDiscussionsDesc)
+                }
             }
         }
 
@@ -168,34 +185,16 @@ internal fun RepoDiscussionsTabContent(
                     }
                 }
                 discussions.isNullOrEmpty() -> {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            Lucide.MessageSquare,
-                            contentDescription = null,
-                            modifier = Modifier.size(44.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = if (categories.isEmpty()) appStrings().discussionsDisabledOrEmpty else appStrings().discussionsEmpty,
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = appStrings().discussionsHint,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    MaxxingCenteredEmptyState(
+                        icon = Lucide.MessageSquare,
+                        title = if (categories.isEmpty()) appStrings().discussionsDisabledOrEmpty else appStrings().discussionsEmpty,
+                        subtitle = appStrings().discussionsHint
+                    )
                 }
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(items = discussions, key = { it.id }, contentType = { "discussion" }) { discussion ->
@@ -377,7 +376,7 @@ internal fun DiscussionDetailView(
                 val summary = detail.summary
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(key = "header") {
@@ -657,7 +656,7 @@ internal fun RepoSecurityTabContent(
                     val alertsNotice = appStrings().dependabotAlertsNoticeText(overview)
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         alertsNotice?.let { notice ->

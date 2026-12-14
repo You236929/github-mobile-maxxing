@@ -334,6 +334,9 @@ errorSignInAgainSuffix	. Please sign in again.
 errorWithDetail	zqa1\nDetails: zqb2
 errorWithHttpStatus	zqa1 (HTTP 7301)
 expandDetails	Expand details
+experimentalExpressiveUiDesc	Use floating bottom docks, connected pills, and a separate README tab in repositories.
+experimentalExpressiveUiTitle	Redesigned UI (Material 3 Expressive)
+experimentalIntro	Try in-progress features before they become the default. Layouts and behavior may change.
 exploreTitle	Explore
 failedCancelRun	Failed to cancel run
 failedCreateDiscussion	Failed to create discussion
@@ -1026,9 +1029,12 @@ sendCommentDesc	Send comment
 sendTestNotification	Send Test Notification
 settingsCategoryAppInfo	App Info
 settingsCategoryAppearance	Appearance
+settingsCategoryExperimental	Experimental
 settingsCategoryGeneral	General
 settingsCategoryNotifications	Notifications
 settingsSummaryDynamicColor	Dynamic Color
+settingsSummaryExperimentalEnabled	7301 enabled
+settingsSummaryExperimentalOff	Off
 settingsSummaryLinksEnabled	github.com links on
 settingsSummaryLinksOff	github.com links off
 settingsSummaryNotificationsBlocked	Blocked by system

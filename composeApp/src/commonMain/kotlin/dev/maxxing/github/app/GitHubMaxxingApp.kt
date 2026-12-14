@@ -3,6 +3,8 @@ package dev.maxxing.github.app
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -81,6 +84,7 @@ import dev.maxxing.github.app.ui.GistsScreen
 import dev.maxxing.github.app.ui.HomeScreen
 import dev.maxxing.github.app.ui.IssuePullDetailPane
 import dev.maxxing.github.app.ui.IssuesPullsScreen
+import dev.maxxing.github.app.ui.LocalExpressiveUiEnabled
 import dev.maxxing.github.app.ui.ManageAccountsDialog
 import dev.maxxing.github.app.ui.NotificationsScreen
 import dev.maxxing.github.app.ui.RepoDetailScreen
@@ -196,6 +200,7 @@ fun GitHubMaxxingApp(
     val session by container.sessionManager.session.collectAsState()
     val themePrefs by container.sessionManager.themePreferences.collectAsState()
     val notifPrefs by container.sessionManager.notificationPreferences.collectAsState()
+    val experimentalPrefs by container.sessionManager.experimentalPreferences.collectAsState()
 
     val viewerProfile by container.viewerProfile.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -313,6 +318,9 @@ fun GitHubMaxxingApp(
             fontFamilyOverride = fontFamilyOverride,
             language = themePrefs.language
         ) {
+            CompositionLocalProvider(
+                LocalExpressiveUiEnabled provides experimentalPrefs.expressiveUiEnabled
+            ) {
             val strings = appStrings()
             when {
                 // A secure-storage failure while loading the session (e.g. iOS Keychain before
@@ -359,6 +367,7 @@ fun GitHubMaxxingApp(
                     container = container,
                     onMessage = {}
                 )
+            }
             }
         }
     }
@@ -421,7 +430,26 @@ private fun MainAuthenticatedShell(
     var manageInitialCategory by remember { mutableStateOf(ProviderType.GITHUB) }
     var lastAccountKey by remember { mutableStateOf(resolvedActiveId) }
 
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
     var exitingTab by remember { mutableStateOf<ShellDestination?>(null) }
+    var lastAnimatedDestination by remember { mutableStateOf(navState.currentDestination) }
+    val tabEnterProgress = remember { Animatable(1f) }
+    val isPendingTabEnter = expressiveUiEnabled &&
+        navState.currentDestination != ShellDestination.HOME &&
+        lastAnimatedDestination != navState.currentDestination
+    LaunchedEffect(navState.currentDestination, expressiveUiEnabled) {
+        if (expressiveUiEnabled && navState.currentDestination != ShellDestination.HOME) {
+            tabEnterProgress.snapTo(0f)
+            lastAnimatedDestination = navState.currentDestination
+            tabEnterProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.92f, stiffness = 480f)
+            )
+        } else {
+            lastAnimatedDestination = navState.currentDestination
+            tabEnterProgress.snapTo(1f)
+        }
+    }
     var exitingTabVisual by remember { mutableStateOf(PredictiveBackVisualState()) }
     var exitingTabTouchYDeltaPx by remember { mutableFloatStateOf(0f) }
     var exitingTabWasTransforming by remember { mutableStateOf(false) }
@@ -562,48 +590,7 @@ private fun MainAuthenticatedShell(
         )
     }
 
-    NavigationSuiteScaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        navigationSuiteItems = {
-            AppDestination.entries.forEach { dest ->
-                val destLabel = dest.label(strings)
-                item(
-                    icon = {
-                        if (dest == AppDestination.INBOX && unreadCount > 0) {
-                            BadgedBox(
-                                badge = {
-                                    Badge {
-                                        Text(if (unreadCount > 99) "99+" else unreadCount.toString())
-                                    }
-                                }
-                            ) {
-                                Icon(dest.icon, contentDescription = destLabel)
-                            }
-                        } else {
-                            Icon(dest.icon, contentDescription = destLabel)
-                        }
-                    },
-                    label = {
-                        Text(
-                            text = destLabel,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    selected = !navState.hasOverlay && navState.currentDestination == dest.shell,
-                    onClick = {
-                        exitingTab = null
-                        val wasSameActiveTab = !navState.hasOverlay && navState.currentDestination == dest.shell
-                        navState = navState.selectBottomDestination(dest.shell)
-                        if (wasSameActiveTab) {
-                            tabResetEpochs = tabResetEpochs + (dest.shell to ((tabResetEpochs[dest.shell] ?: 0) + 1))
-                        }
-                    }
-                )
-            }
-        }
-    ) {
+    val shellContent: @Composable () -> Unit = {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
@@ -677,18 +664,32 @@ private fun MainAuthenticatedShell(
                                 val isReturningHome = !isHomeTab && tabBackState.isTransforming
                                 when {
                                     isExitingTab -> {
-                                        applyPredictiveBackExit(
-                                            visual = exitingTabVisual,
-                                            exitProgress = tabExitAnim.value,
-                                            isTransforming = exitingTabWasTransforming,
-                                            touchYDeltaPx = exitingTabTouchYDeltaPx
-                                        )
+                                        if (!expressiveUiEnabled || exitingTabWasTransforming) {
+                                            applyPredictiveBackExit(
+                                                visual = exitingTabVisual,
+                                                exitProgress = tabExitAnim.value,
+                                                isTransforming = exitingTabWasTransforming,
+                                                touchYDeltaPx = exitingTabTouchYDeltaPx
+                                            )
+                                        } else {
+                                            val p = tabExitAnim.value
+                                            resetPredictiveBackTransform(targetAlpha = (1f - p).coerceIn(0f, 1f))
+                                            translationX = size.width * 0.32f * p
+                                            scaleX = 1f - 0.03f * p
+                                            scaleY = 1f - 0.03f * p
+                                        }
                                     }
                                     isCurrentTab && exitingTab != null -> {
-                                        applyPredictiveBackBackground(
-                                            visual = exitingTabVisual,
-                                            exitProgress = tabExitAnim.value
-                                        )
+                                        if (!expressiveUiEnabled || exitingTabWasTransforming) {
+                                            applyPredictiveBackBackground(
+                                                visual = exitingTabVisual,
+                                                exitProgress = tabExitAnim.value
+                                            )
+                                        } else {
+                                            val p = tabExitAnim.value
+                                            resetPredictiveBackTransform(targetAlpha = (0.65f + 0.35f * p).coerceIn(0f, 1f))
+                                            translationX = -size.width * 0.14f * (1f - p)
+                                        }
                                     }
                                     isCurrentTab && isReturningHome -> {
                                         applyPredictiveBackForeground(
@@ -696,6 +697,11 @@ private fun MainAuthenticatedShell(
                                             isTransforming = true,
                                             touchYDeltaPx = tabBackState.touchYDeltaPx
                                         )
+                                    }
+                                    expressiveUiEnabled && isCurrentTab && !isHomeTab && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                        val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
+                                        resetPredictiveBackTransform(targetAlpha = (0.25f + 0.75f * p).coerceIn(0f, 1f))
+                                        translationX = size.width * (1f - p) * 0.24f
                                     }
                                     isCurrentTab -> {
                                         resetPredictiveBackTransform(targetAlpha = 1f)
@@ -705,6 +711,11 @@ private fun MainAuthenticatedShell(
                                             visual = tabBackState.visual,
                                             exitProgress = 0f
                                         )
+                                    }
+                                    expressiveUiEnabled && isHomeCandidate && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                        val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
+                                        resetPredictiveBackTransform(targetAlpha = (1f - 0.35f * p).coerceIn(0f, 1f))
+                                        translationX = -size.width * p * 0.12f
                                     }
                                     else -> {
                                         resetPredictiveBackTransform(targetAlpha = 0f)
@@ -727,6 +738,16 @@ private fun MainAuthenticatedShell(
                             modifier = tabModifier
                         ) {
                             key(dest, resolvedActiveId ?: "_", tabResetEpochs[dest] ?: 0) {
+                                val navigateBackToHome: () -> Unit = {
+                                    val outgoing = navState.currentDestination
+                                    if (outgoing != ShellDestination.HOME) {
+                                        exitingTabVisual = PredictiveBackVisualState()
+                                        exitingTabTouchYDeltaPx = 0f
+                                        exitingTabWasTransforming = false
+                                        exitingTab = outgoing
+                                    }
+                                    navState = navState.popBackOrReturnHome()
+                                }
                                 when (dest) {
                                     ShellDestination.HOME -> HomeScreen(
                                         container = container,
@@ -735,6 +756,7 @@ private fun MainAuthenticatedShell(
                                         onNavigateInbox = { navState = navState.selectBottomDestination(ShellDestination.INBOX) },
                                         onNavigateIssuesPrs = { navState = navState.selectBottomDestination(ShellDestination.ISSUES_PRS) },
                                         onNavigateRepos = { navState = navState.selectBottomDestination(ShellDestination.REPOS) },
+                                        onNavigateSettings = { navState = navState.selectBottomDestination(ShellDestination.SETTINGS) },
                                         onOpenGists = { navState = navState.copy(overlayGistsUser = "") },
                                         onOpenUser = openUserProfile,
                                         onOpenBranch = openBranch,
@@ -749,6 +771,7 @@ private fun MainAuthenticatedShell(
                                             onConsumeDeepLink()
                                         },
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onOpenBranch = openBranch,
                                         accountSwitcherPill = accountSwitcherPill,
                                         onMessage = showMessage
@@ -756,6 +779,7 @@ private fun MainAuthenticatedShell(
                                     ShellDestination.ISSUES_PRS -> IssuesPullsScreen(
                                         container = container,
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onOpenBranch = openBranch,
                                         accountSwitcherPill = accountSwitcherPill,
                                         onMessage = showMessage
@@ -763,6 +787,7 @@ private fun MainAuthenticatedShell(
                                     ShellDestination.REPOS -> ReposScreen(
                                         container = container,
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onOpenUser = openUserProfile,
                                         onOpenBranch = openBranch,
                                         accountSwitcherPill = accountSwitcherPill,
@@ -772,6 +797,7 @@ private fun MainAuthenticatedShell(
                                         container = container,
                                         activeSection = navState.settingsSection,
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onSelectSection = { section ->
                                             navState = if (section != null) {
                                                 navState.openSettingsSection(section)
@@ -780,6 +806,7 @@ private fun MainAuthenticatedShell(
                                             }
                                         },
                                         onOpenUser = openUserProfile,
+                                        onSwitchAccount = onSwitchAccount,
                                         onOpenManageAccounts = onOpenManageAccounts,
                                         onSignedOut = { navState = navState.selectBottomDestination(ShellDestination.HOME) },
                                         onMessage = showMessage
@@ -906,6 +933,55 @@ private fun MainAuthenticatedShell(
                     )
                 }
             }
+        }
+    }
+
+    if (expressiveUiEnabled) {
+        shellContent()
+    } else {
+        NavigationSuiteScaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
+            navigationSuiteItems = {
+                AppDestination.entries.forEach { dest ->
+                    val destLabel = dest.label(strings)
+                    item(
+                        icon = {
+                            if (dest == AppDestination.INBOX && unreadCount > 0) {
+                                BadgedBox(
+                                    badge = {
+                                        Badge {
+                                            Text(if (unreadCount > 99) "99+" else unreadCount.toString())
+                                        }
+                                    }
+                                ) {
+                                    Icon(dest.icon, contentDescription = destLabel)
+                                }
+                            } else {
+                                Icon(dest.icon, contentDescription = destLabel)
+                            }
+                        },
+                        label = {
+                            Text(
+                                text = destLabel,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = !navState.hasOverlay && navState.currentDestination == dest.shell,
+                        onClick = {
+                            exitingTab = null
+                            val wasSameActiveTab = !navState.hasOverlay && navState.currentDestination == dest.shell
+                            navState = navState.selectBottomDestination(dest.shell)
+                            if (wasSameActiveTab) {
+                                tabResetEpochs = tabResetEpochs + (dest.shell to ((tabResetEpochs[dest.shell] ?: 0) + 1))
+                            }
+                        }
+                    )
+                }
+            }
+        ) {
+            shellContent()
         }
     }
 

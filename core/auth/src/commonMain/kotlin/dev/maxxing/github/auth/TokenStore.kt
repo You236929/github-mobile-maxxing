@@ -52,6 +52,11 @@ data class UpdatePreferences(
 }
 
 @Serializable
+data class ExperimentalPreferences(
+    val expressiveUiEnabled: Boolean = true
+)
+
+@Serializable
 data class AccountIndex(
     val accountIds: List<String> = emptyList(),
     val activeAccountId: String? = null
@@ -91,6 +96,8 @@ interface TokenStore {
     suspend fun loadNotificationPreferences(): NotificationPreferences
     suspend fun saveUpdatePreferences(prefs: UpdatePreferences) {}
     suspend fun loadUpdatePreferences(): UpdatePreferences = UpdatePreferences()
+    suspend fun saveExperimentalPreferences(prefs: ExperimentalPreferences) {}
+    suspend fun loadExperimentalPreferences(): ExperimentalPreferences = ExperimentalPreferences()
     suspend fun saveSeenNotificationMarkers(markers: Map<String, String>)
     suspend fun loadSeenNotificationMarkers(): Map<String, String>
     suspend fun saveSeenNotificationMarkersForAccount(accountId: String, markers: Map<String, String>) {
