@@ -4,6 +4,7 @@ import dev.maxxing.github.ui.i18n.appStrings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -136,25 +137,16 @@ internal fun RepoDiscussionsTabContent(
         }
 
         if (categories.isNotEmpty()) {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                item(key = "cat_all") {
-                    FilterChip(
-                        selected = selectedCategoryId == null,
-                        onClick = { onSelectCategory(null) },
-                        label = { Text(appStrings().discussionCategoryAll, maxLines = 1, softWrap = false) }
-                    )
-                }
-                items(categories, key = { it.id }) { cat ->
-                    FilterChip(
-                        selected = selectedCategoryId == cat.id,
-                        onClick = { onSelectCategory(cat.id) },
-                        label = { Text(cat.name, maxLines = 1, softWrap = false) }
-                    )
-                }
+            val allCategoryLabel = appStrings().discussionCategoryAll
+            val categoryOptions = remember(categories) { listOf<DiscussionCategory?>(null) + categories }
+            Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)) {
+                MaxxingDockConnectedPillGroup(
+                    items = categoryOptions,
+                    selectedPredicate = { cat -> cat?.id == selectedCategoryId },
+                    labelProvider = { cat -> cat?.name ?: allCategoryLabel },
+                    onSelect = { cat -> onSelectCategory(cat?.id) },
+                    unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                )
             }
         }
 
@@ -330,9 +322,11 @@ internal fun DiscussionDetailView(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Lucide.ArrowLeft, contentDescription = appStrings().backToDiscussionsDesc)
-            }
+            MaxxingHeaderIconButton(
+                icon = Lucide.ArrowLeft,
+                contentDescription = appStrings().backToDiscussionsDesc,
+                onClick = onBack
+            )
             Text(
                 text = detail?.summary?.let { "#${it.number} ${it.title}" } ?: appStrings().subjectDiscussion,
                 style = MaterialTheme.typography.titleSmall,
@@ -341,13 +335,17 @@ internal fun DiscussionDetailView(
                 modifier = Modifier.weight(1f)
             )
             detail?.summary?.htmlUrl?.takeIf { it.isNotBlank() }?.let { url ->
-                IconButton(onClick = { openUrlInBrowser(url) }) {
-                    Icon(Lucide.ExternalLink, contentDescription = appStrings().openInBrowser)
-                }
+                MaxxingHeaderIconButton(
+                    icon = Lucide.ExternalLink,
+                    contentDescription = appStrings().openInBrowser,
+                    onClick = { openUrlInBrowser(url) }
+                )
             }
-            IconButton(onClick = onRefresh) {
-                Icon(Lucide.RefreshCw, contentDescription = appStrings().refreshDiscussionDesc)
-            }
+            MaxxingHeaderIconButton(
+                icon = Lucide.RefreshCw,
+                contentDescription = appStrings().refreshDiscussionDesc,
+                onClick = onRefresh
+            )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
@@ -621,9 +619,11 @@ internal fun RepoSecurityTabContent(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f)
             )
-            IconButton(onClick = onRefresh) {
-                Icon(Lucide.RefreshCw, contentDescription = appStrings().refreshSecurityDesc)
-            }
+            MaxxingHeaderIconButton(
+                icon = Lucide.RefreshCw,
+                contentDescription = appStrings().refreshSecurityDesc,
+                onClick = onRefresh
+            )
         }
 
         PullToRefreshBox(

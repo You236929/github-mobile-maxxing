@@ -25,6 +25,7 @@ import dev.maxxing.github.model.PendingPullReview
 import dev.maxxing.github.model.PullReviewComment
 import dev.maxxing.github.model.PullReviewSyncState
 import dev.maxxing.github.model.PullReviewThread
+import dev.maxxing.github.model.PullReviewThreadResolution
 import dev.maxxing.github.model.ReactionSummary
 import dev.maxxing.github.model.RepoDetail
 import dev.maxxing.github.model.RepoPage
@@ -633,6 +634,8 @@ class GitHubGraphQlService(
                     nodes {
                       id
                       body
+                      viewerCanUpdate
+                      viewerCanDelete
                       comments(first: 100) {
                         nodes {
                           id
@@ -661,7 +664,10 @@ class GitHubGraphQlService(
                       subjectType
                       isResolved
                       isOutdated
-                      comments(first: 20) {
+                      viewerCanReply
+                      viewerCanResolve
+                      viewerCanUnresolve
+                      comments(last: 20) {
                         nodes {
                           id
                           body
@@ -785,6 +791,9 @@ class GitHubGraphQlService(
                 subjectType = subjectType,
                 isResolved = obj.bool("isResolved") ?: false,
                 isOutdated = obj.bool("isOutdated") ?: false,
+                viewerCanReply = obj.bool("viewerCanReply") ?: false,
+                viewerCanResolve = obj.bool("viewerCanResolve") ?: false,
+                viewerCanUnresolve = obj.bool("viewerCanUnresolve") ?: false,
                 comments = comments
             )
         }
@@ -807,13 +816,15 @@ class GitHubGraphQlService(
                     author = parseUser(cObj.obj("author")),
                     createdAt = cObj.str("createdAt") ?: "",
                     isPending = true,
-                    viewerCanUpdate = cObj.bool("viewerCanUpdate") ?: true,
-                    viewerCanDelete = cObj.bool("viewerCanDelete") ?: true
+                    viewerCanUpdate = cObj.bool("viewerCanUpdate") ?: false,
+                    viewerCanDelete = cObj.bool("viewerCanDelete") ?: false
                 )
             }
             PendingPullReview(
                 id = revId,
                 body = revObj.str("body") ?: "",
+                viewerCanUpdate = revObj.bool("viewerCanUpdate") ?: false,
+                viewerCanDelete = revObj.bool("viewerCanDelete") ?: false,
                 comments = revComments
             )
         }
@@ -823,6 +834,131 @@ class GitHubGraphQlService(
             pendingReview = pendingReview,
             threads = threads
         )
+    }
+
+    suspend fun addPullRequestReviewThreadReply(
+        threadId: String,
+        body: String
+    ): PullReviewComment {
+        if (threadId.isBlank()) {
+            throw GitHubApiException(422, "Thread id cannot be blank", isSyntheticStatus = true)
+        }
+        if (body.isBlank()) {
+            throw GitHubApiException(422, "Reply body cannot be blank", isSyntheticStatus = true)
+        }
+        val mutation = """
+            mutation(${"$"}threadId: ID!, ${"$"}body: String!) {
+              addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: ${"$"}threadId, body: ${"$"}body }) {
+                comment {
+                  id
+                  path
+                  line
+                  originalLine
+                  startLine
+                  subjectType
+                  body
+                  createdAt
+                  state
+                  viewerCanUpdate
+                  viewerCanDelete
+                  author { login avatarUrl url }
+                  pullRequestReview { id state }
+                }
+              }
+            }
+        """.trimIndent()
+        val data = executeMutation(mutation, mapOf("threadId" to threadId, "body" to body))
+        val commentObj = data.obj("addPullRequestReviewThreadReply")?.obj("comment")
+            ?: throw GitHubApiException(422, "Failed to reply to review thread", isSyntheticStatus = true)
+        val commentState = commentObj.str("state")?.uppercase()
+        val reviewState = commentObj.obj("pullRequestReview")?.str("state")?.uppercase()
+        return PullReviewComment(
+            id = commentObj.str("id") ?: "",
+            path = commentObj.str("path") ?: "",
+            line = commentObj.int("line"),
+            originalLine = commentObj.int("originalLine"),
+            startLine = commentObj.int("startLine"),
+            subjectType = commentObj.str("subjectType") ?: "LINE",
+            body = commentObj.str("body") ?: body,
+            author = parseUser(commentObj.obj("author")),
+            createdAt = commentObj.str("createdAt") ?: "",
+            isPending = commentState == "PENDING" || reviewState == "PENDING",
+            viewerCanUpdate = commentObj.bool("viewerCanUpdate") ?: false,
+            viewerCanDelete = commentObj.bool("viewerCanDelete") ?: false
+        )
+    }
+
+    suspend fun resolveReviewThread(threadId: String): PullReviewThreadResolution =
+        setReviewThreadResolved(threadId, resolved = true)
+
+    suspend fun unresolveReviewThread(threadId: String): PullReviewThreadResolution =
+        setReviewThreadResolved(threadId, resolved = false)
+
+    private suspend fun setReviewThreadResolved(
+        threadId: String,
+        resolved: Boolean
+    ): PullReviewThreadResolution {
+        if (threadId.isBlank()) {
+            throw GitHubApiException(422, "Thread id cannot be blank", isSyntheticStatus = true)
+        }
+        val op = if (resolved) "resolveReviewThread" else "unresolveReviewThread"
+        val mutation = """
+            mutation(${"$"}threadId: ID!) {
+              $op(input: { threadId: ${"$"}threadId }) {
+                thread { id isResolved }
+              }
+            }
+        """.trimIndent()
+        val data = executeMutation(mutation, mapOf("threadId" to threadId))
+        val threadObj = data.obj(op)?.obj("thread")
+            ?: throw GitHubApiException(422, "Failed to update review thread", isSyntheticStatus = true)
+        return PullReviewThreadResolution(
+            threadId = threadObj.str("id") ?: threadId,
+            isResolved = threadObj.bool("isResolved") ?: resolved
+        )
+    }
+
+    suspend fun updateIssueOrPullContent(
+        nodeId: String,
+        kind: IssueOrPullKind,
+        title: String,
+        body: String
+    ) {
+        if (nodeId.isBlank()) {
+            throw GitHubApiException(422, "Node id cannot be blank", isSyntheticStatus = true)
+        }
+        if (title.isBlank()) {
+            throw GitHubApiException(422, "Title cannot be blank", isSyntheticStatus = true)
+        }
+        if (kind == IssueOrPullKind.PULL_REQUEST) {
+            val mutation = """
+                mutation(${"$"}pullRequestId: ID!, ${"$"}title: String!, ${"$"}body: String) {
+                  updatePullRequest(input: { pullRequestId: ${"$"}pullRequestId, title: ${"$"}title, body: ${"$"}body }) {
+                    pullRequest { id title body updatedAt }
+                  }
+                }
+            """.trimIndent()
+            val data = executeMutation(
+                mutation,
+                mapOf("pullRequestId" to nodeId, "title" to title, "body" to body)
+            )
+            data.obj("updatePullRequest")?.obj("pullRequest")
+                ?: throw GitHubApiException(422, "Failed to update pull request", isSyntheticStatus = true)
+        } else {
+            val mutation = """
+                mutation(${"$"}id: ID!, ${"$"}title: String!, ${"$"}body: String) {
+                  updateIssue(input: { id: ${"$"}id, title: ${"$"}title, body: ${"$"}body }) {
+                    issue { id title body updatedAt }
+                  }
+                }
+            """.trimIndent()
+            val data = executeMutation(
+                mutation,
+                mapOf("id" to nodeId, "title" to title, "body" to body)
+            )
+            data.obj("updateIssue")?.obj("issue")
+                ?: throw GitHubApiException(422, "Failed to update issue", isSyntheticStatus = true)
+        }
     }
 
     suspend fun markFileAsViewed(pullRequestId: String, path: String) {
@@ -871,6 +1007,8 @@ class GitHubGraphQlService(
                   id
                   body
                   state
+                  viewerCanUpdate
+                  viewerCanDelete
                 }
               }
             }
@@ -887,7 +1025,9 @@ class GitHubGraphQlService(
             ?: throw GitHubApiException(422, "Failed to create pending review", isSyntheticStatus = true)
         return PendingPullReview(
             id = reviewObj.str("id") ?: throw GitHubApiException(422, "Missing pending review id", isSyntheticStatus = true),
-            body = reviewObj.str("body") ?: ""
+            body = reviewObj.str("body") ?: "",
+            viewerCanUpdate = reviewObj.bool("viewerCanUpdate") ?: false,
+            viewerCanDelete = reviewObj.bool("viewerCanDelete") ?: false
         )
     }
 
@@ -936,6 +1076,8 @@ class GitHubGraphQlService(
                           subjectType
                           body
                           createdAt
+                          viewerCanUpdate
+                          viewerCanDelete
                           author { login avatarUrl url }
                         }
                       }
@@ -973,6 +1115,8 @@ class GitHubGraphQlService(
                           subjectType
                           body
                           createdAt
+                          viewerCanUpdate
+                          viewerCanDelete
                           author { login avatarUrl url }
                         }
                       }
@@ -1006,6 +1150,8 @@ class GitHubGraphQlService(
                           subjectType
                           body
                           createdAt
+                          viewerCanUpdate
+                          viewerCanDelete
                           author { login avatarUrl url }
                         }
                       }
@@ -1052,8 +1198,8 @@ class GitHubGraphQlService(
             author = parseUser(commentObj.obj("author")),
             createdAt = commentObj.str("createdAt") ?: "",
             isPending = true,
-            viewerCanUpdate = true,
-            viewerCanDelete = true
+            viewerCanUpdate = commentObj.bool("viewerCanUpdate") ?: false,
+            viewerCanDelete = commentObj.bool("viewerCanDelete") ?: false
         )
     }
 
@@ -1593,7 +1739,11 @@ class GitHubGraphQlService(
             put("name", name)
             if (hasCategory) put("categoryId", categoryId!!)
         }
-        val data = execute(query, vars)
+        val data = executeJsonInternal(
+            query = query,
+            variables = buildJsonObject { vars.forEach { (k, v) -> put(k, v) } },
+            failOnAnyError = true
+        )
         val repoObj = data.obj("repository")
             ?: throw GitHubApiException(404, "Repository $owner/$name not found", isSyntheticStatus = true)
         val categories = parseDiscussionCategories(repoObj.obj("discussionCategories")?.arr("nodes"))
@@ -1619,8 +1769,9 @@ class GitHubGraphQlService(
                   nodes { id name emoji description isAnswerable }
                 }
                 discussion(number: $number) {
-                  $DISCUSSION_SUMMARY_FIELDS
+                  $DISCUSSION_BASE_FIELDS
                   comments(first: 50) {
+                    totalCount
                     nodes {
                       id
                       body
@@ -1644,7 +1795,14 @@ class GitHubGraphQlService(
               }
             }
         """.trimIndent()
-        val data = execute(query, mapOf("owner" to owner, "name" to name))
+        val data = executeJsonInternal(
+            query = query,
+            variables = buildJsonObject {
+                put("owner", owner)
+                put("name", name)
+            },
+            failOnAnyError = true
+        )
         val repoObj = data.obj("repository")
             ?: throw GitHubApiException(404, "Repository $owner/$name not found", isSyntheticStatus = true)
         val discussionObj = repoObj.obj("discussion")
@@ -1891,7 +2049,7 @@ class GitHubGraphQlService(
             pullRequests(states: OPEN) { totalCount }
         """
 
-        private const val DISCUSSION_SUMMARY_FIELDS = """
+        private const val DISCUSSION_BASE_FIELDS = """
             id
             number
             title
@@ -1905,6 +2063,10 @@ class GitHubGraphQlService(
             url
             author { login avatarUrl }
             category { id name emoji description isAnswerable }
+        """
+
+        private const val DISCUSSION_SUMMARY_FIELDS = """
+            $DISCUSSION_BASE_FIELDS
             comments { totalCount }
         """
     }

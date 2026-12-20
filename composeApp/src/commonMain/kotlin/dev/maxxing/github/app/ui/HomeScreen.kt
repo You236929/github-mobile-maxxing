@@ -343,12 +343,11 @@ private fun HomeDashboardPane(
                     }
                 }
                 if (capabilities.supportsGists) {
-                    IconButton(onClick = onOpenGists) {
-                        Icon(Lucide.FileCode, contentDescription = strings.gistsAction, modifier = Modifier.size(18.dp))
-                    }
-                }
-                IconButton(onClick = { loadHome(forceRefresh = true) }) {
-                    Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
+                    MaxxingHeaderIconButton(
+                        icon = Lucide.FileCode,
+                        contentDescription = strings.gistsAction,
+                        onClick = onOpenGists
+                    )
                 }
             }
 

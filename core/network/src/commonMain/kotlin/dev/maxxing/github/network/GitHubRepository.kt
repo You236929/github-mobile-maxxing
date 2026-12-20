@@ -37,6 +37,7 @@ import dev.maxxing.github.model.ProviderType
 import dev.maxxing.github.model.PullFileChange
 import dev.maxxing.github.model.PullReviewComment
 import dev.maxxing.github.model.PullReviewSyncState
+import dev.maxxing.github.model.PullReviewThreadResolution
 import dev.maxxing.github.model.RateLimitInfo
 import dev.maxxing.github.model.ReleaseSummary
 import dev.maxxing.github.model.RepoDetail
@@ -91,7 +92,7 @@ private data class CacheEntry<V>(
     val isStale: Boolean = false
 )
 
-private class LruMemoryCache<K, V>(
+internal class LruMemoryCache<K, V>(
     private val ttl: Duration,
     private val maxEntries: Int = 64
 ) {
@@ -99,6 +100,10 @@ private class LruMemoryCache<K, V>(
 
     @Volatile
     private var snapshot: Map<K, CacheEntry<V>> = emptyMap()
+    private var clearEpoch: Long = 0L
+    private val keyEpochs = HashMap<K, Long>()
+
+    data class Version(val clearEpoch: Long, val keyEpoch: Long)
 
     fun peek(key: K): V? = snapshot[key]?.value
 
@@ -121,20 +126,41 @@ private class LruMemoryCache<K, V>(
         return if (entry.recordedAt.elapsedNow() < ttl) entry.value else null
     }
 
-    suspend fun put(key: K, value: V, isStale: Boolean = false) {
-        mutex.withLock {
-            val next = LinkedHashMap<K, CacheEntry<V>>(snapshot.size + 1)
-            for ((k, v) in snapshot) {
-                if (k != key) next[k] = v
-            }
-            next[key] = CacheEntry(value, isStale = isStale)
-            while (next.size > maxEntries) {
-                val eldest = next.keys.firstOrNull() ?: break
-                next.remove(eldest)
-            }
-            snapshot = next
-        }
+    suspend fun version(key: K): Version = mutex.withLock {
+        Version(clearEpoch, keyEpochs[key] ?: 0L)
     }
+
+    private fun putLocked(key: K, value: V, isStale: Boolean) {
+        val next = LinkedHashMap<K, CacheEntry<V>>(snapshot.size + 1)
+        for ((k, v) in snapshot) {
+            if (k != key) next[k] = v
+        }
+        next[key] = CacheEntry(value, isStale = isStale)
+        while (next.size > maxEntries) {
+            val eldest = next.keys.firstOrNull() ?: break
+            next.remove(eldest)
+        }
+        snapshot = next
+    }
+
+    suspend fun put(key: K, value: V, isStale: Boolean = false) {
+        mutex.withLock { putLocked(key, value, isStale) }
+    }
+
+    /**
+     * Stores [value] only when no invalidation touched this key (or cleared the cache) since
+     * [expected] was captured. Prevents an older in-flight fetch from poisoning the cache after a
+     * mutation refreshed and cached newer data.
+     */
+    suspend fun putIfVersion(key: K, value: V, expected: Version, isStale: Boolean = false): Boolean =
+        mutex.withLock {
+            if (expected.clearEpoch != clearEpoch || expected.keyEpoch != (keyEpochs[key] ?: 0L)) {
+                false
+            } else {
+                putLocked(key, value, isStale)
+                true
+            }
+        }
 
     suspend fun putStaleIfAbsent(key: K, value: V) {
         mutex.withLock {
@@ -154,6 +180,7 @@ private class LruMemoryCache<K, V>(
 
     suspend fun invalidate(key: K) {
         mutex.withLock {
+            bumpKeyEpochLocked(key)
             if (key in snapshot) {
                 val next = LinkedHashMap(snapshot)
                 next.remove(key)
@@ -162,8 +189,31 @@ private class LruMemoryCache<K, V>(
         }
     }
 
+    private fun bumpKeyEpochLocked(key: K) {
+        if (key !in keyEpochs && keyEpochs.size >= maxEntries) {
+            // Bound map growth while keeping stale in-flight puts rejected via clearEpoch.
+            clearEpoch += 1L
+            keyEpochs.clear()
+        }
+        keyEpochs[key] = (keyEpochs[key] ?: 0L) + 1L
+    }
+
+    /**
+     * Atomically invalidates [key] (bumping its version so older in-flight fetches cannot write)
+     * and updates the cached value when present. Prevents a peek/invalidate/put race.
+     */
+    suspend fun invalidateAndUpdate(key: K, transform: (V) -> V): Boolean = mutex.withLock {
+        bumpKeyEpochLocked(key)
+        val existing = snapshot[key] ?: return@withLock false
+        putLocked(key, transform(existing.value), isStale = false)
+        true
+    }
+
     suspend fun invalidateWhere(predicate: (K) -> Boolean) {
         mutex.withLock {
+            // A selective invalidation cannot enumerate in-flight keys that are not cached yet;
+            // bump the clear epoch so any older fetch skips caching instead of poisoning the cache.
+            clearEpoch += 1L
             if (snapshot.keys.any(predicate)) {
                 val next = LinkedHashMap<K, CacheEntry<V>>()
                 for ((k, v) in snapshot) {
@@ -176,6 +226,8 @@ private class LruMemoryCache<K, V>(
 
     suspend fun clear() {
         mutex.withLock {
+            clearEpoch += 1L
+            keyEpochs.clear()
             snapshot = emptyMap()
         }
     }
@@ -450,9 +502,13 @@ class GitHubRepository(
         }
         val fetchBlock: suspend () -> Result<V> = {
             val generation = cacheGeneration
+            val version = cache.version(cacheKey)
             runCatchingCancellable { loader() }.onSuccess { value ->
-                if (generation == cacheGeneration && shouldCache(value)) {
-                    cache.put(cacheKey, value)
+                if (
+                    generation == cacheGeneration &&
+                    shouldCache(value) &&
+                    cache.putIfVersion(cacheKey, value, version)
+                ) {
                     onCached(value)
                 }
             }
@@ -579,6 +635,7 @@ class GitHubRepository(
     private val workflowsCache = LruMemoryCache<RepoKey, List<WorkflowSummary>>(ttl = 180.seconds, maxEntries = 32)
     private val workflowRunsCache = LruMemoryCache<WorkflowRunsKey, List<WorkflowRunSummary>>(ttl = 30.seconds, maxEntries = 48)
     private val workflowJobsCache = LruMemoryCache<WorkflowRunIdKey, List<WorkflowJobSummary>>(ttl = 30.seconds, maxEntries = 48)
+    private val jobLogsCache = LruMemoryCache<WorkflowRunIdKey, String>(ttl = 600.seconds, maxEntries = 24)
     private val checkRunsCache = LruMemoryCache<RepoPathKey, List<CheckRunSummary>>(ttl = 30.seconds, maxEntries = 48)
     private val releasesCache = LruMemoryCache<RepoKey, List<ReleaseSummary>>(ttl = 120.seconds, maxEntries = 32)
     private val discussionsCache = LruMemoryCache<DiscussionsKey, DiscussionListData>(ttl = 60.seconds, maxEntries = 32)
@@ -639,6 +696,7 @@ class GitHubRepository(
         workflowsCache.clear()
         workflowRunsCache.clear()
         workflowJobsCache.clear()
+        jobLogsCache.clear()
         checkRunsCache.clear()
         releasesCache.clear()
         discussionsCache.clear()
@@ -1021,12 +1079,13 @@ class GitHubRepository(
             graphQlService.unmarkFileAsViewed(pullRequestId, path)
         }
         val key = issuePullKey(owner, repo, number)
-        val cached = pullReviewSyncCache.peek(key)
-        if (cached != null) {
+        // Atomically bump the cache version and store the optimistic viewed state so an older
+        // in-flight sync fetch cannot overwrite it with a pre-mutation snapshot.
+        pullReviewSyncCache.invalidateAndUpdate(key) { cached ->
             val updatedStates = cached.viewedStates.toMutableMap().apply {
                 put(path, if (viewed) FileViewedState.VIEWED else FileViewedState.UNVIEWED)
             }
-            pullReviewSyncCache.put(key, cached.copy(viewedStates = updatedStates))
+            cached.copy(viewedStates = updatedStates)
         }
     }
 
@@ -1097,6 +1156,52 @@ class GitHubRepository(
     ): Result<Unit> = runMutationCancellable {
         graphQlService.deletePullRequestReview(pendingReviewId)
         pullReviewSyncCache.invalidate(issuePullKey(owner, repo, number))
+    }
+
+    suspend fun replyToPullReviewThread(
+        owner: String,
+        repo: String,
+        number: Int,
+        threadId: String,
+        body: String
+    ): Result<PullReviewComment> = runMutationCancellable {
+        val comment = when (activeProviderType()) {
+            ProviderType.GITHUB -> graphQlService.addPullRequestReviewThreadReply(threadId, body)
+            ProviderType.FORGEJO_GITEA, ProviderType.LOCAL ->
+                throw GitHubApiException(501, "Review thread replies are not supported for this provider", isSyntheticStatus = true)
+        }
+        pullReviewSyncCache.invalidate(issuePullKey(owner, repo, number))
+        comment
+    }
+
+    suspend fun resolvePullReviewThread(
+        owner: String,
+        repo: String,
+        number: Int,
+        threadId: String
+    ): Result<PullReviewThreadResolution> = runMutationCancellable {
+        val resolution = when (activeProviderType()) {
+            ProviderType.GITHUB -> graphQlService.resolveReviewThread(threadId)
+            ProviderType.FORGEJO_GITEA, ProviderType.LOCAL ->
+                throw GitHubApiException(501, "Review thread resolution is not supported for this provider", isSyntheticStatus = true)
+        }
+        pullReviewSyncCache.invalidate(issuePullKey(owner, repo, number))
+        resolution
+    }
+
+    suspend fun unresolvePullReviewThread(
+        owner: String,
+        repo: String,
+        number: Int,
+        threadId: String
+    ): Result<PullReviewThreadResolution> = runMutationCancellable {
+        val resolution = when (activeProviderType()) {
+            ProviderType.GITHUB -> graphQlService.unresolveReviewThread(threadId)
+            ProviderType.FORGEJO_GITEA, ProviderType.LOCAL ->
+                throw GitHubApiException(501, "Review thread resolution is not supported for this provider", isSyntheticStatus = true)
+        }
+        pullReviewSyncCache.invalidate(issuePullKey(owner, repo, number))
+        resolution
     }
 
     suspend fun prefetchIssueOrPull(owner: String, repo: String, number: Int) {
@@ -2087,6 +2192,26 @@ class GitHubRepository(
         }
     }
 
+    suspend fun updateIssueOrPullContent(
+        owner: String,
+        repo: String,
+        number: Int,
+        nodeId: String,
+        kind: IssueOrPullKind,
+        title: String,
+        body: String
+    ): Result<Unit> = runMutationCancellable {
+        when (activeProviderType()) {
+            ProviderType.GITHUB -> graphQlService.updateIssueOrPullContent(nodeId, kind, title, body)
+            ProviderType.FORGEJO_GITEA, ProviderType.LOCAL ->
+                throw GitHubApiException(501, "Issue and pull request content edit is not supported for this provider", isSyntheticStatus = true)
+        }
+        val key = repoKey(owner, repo)
+        issueDetailCache.invalidate(issuePullKey(owner, repo, number))
+        myIssuesCache.clear()
+        repoIssuesCache.invalidateWhere { it.owner == key.owner && it.repo == key.repo }
+    }
+
     fun peekRepoCommits(owner: String, repo: String, ref: String? = null, path: String = ""): List<CommitSummary>? =
         commitsCache.peek(repoPathKey(owner, repo, path, ref))
 
@@ -2236,8 +2361,41 @@ class GitHubRepository(
         restService.fetchWorkflowRunJobs(owner, repo, runId)
     }
 
-    suspend fun getJobLogs(owner: String, repo: String, jobId: Long): Result<String> = runCatchingCancellable {
+    fun peekJobLogs(owner: String, repo: String, jobId: Long): String? =
+        jobLogsCache.peek(workflowRunIdKey(owner, repo, jobId))
+
+    suspend fun getJobLogs(
+        owner: String,
+        repo: String,
+        jobId: Long,
+        forceRefresh: Boolean = false
+    ): Result<String> = cachedFetch(
+        cache = jobLogsCache,
+        cacheKey = workflowRunIdKey(owner, repo, jobId),
+        flightNamespace = "jobLogs",
+        forceRefresh = forceRefresh
+    ) {
         restService.fetchJobLogs(owner, repo, jobId)
+    }
+
+    suspend fun preloadJobLogs(
+        owner: String,
+        repo: String,
+        jobs: List<WorkflowJobSummary>,
+        maxJobs: Int = 6
+    ) {
+        val candidates = jobs
+            .filter { it.status == "completed" && peekJobLogs(owner, repo, it.id) == null }
+            .sortedBy { if (it.conclusion == "failure" || it.conclusion == "timed_out") 0 else 1 }
+            .take(maxJobs)
+        if (candidates.isEmpty()) return
+        coroutineScope {
+            candidates.forEach { job ->
+                launch {
+                    runCatchingCancellable { getJobLogs(owner, repo, job.id, forceRefresh = false) }
+                }
+            }
+        }
     }
 
     suspend fun rerunWorkflow(

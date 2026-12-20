@@ -8,6 +8,8 @@ import dev.maxxing.github.model.FileViewedState
 import dev.maxxing.github.model.PullFileChange
 import dev.maxxing.github.model.PullReviewComment
 import dev.maxxing.github.model.PullReviewSyncState
+import dev.maxxing.github.model.PullReviewThread
+import dev.maxxing.github.model.ReviewEvent
 
 enum class ReviewFileCategory {
     PRIMARY,
@@ -225,6 +227,227 @@ fun buildSuggestedChangeComment(note: String, suggestedCode: String): String {
         "$cleanNote\n\n$suggestionBlock"
     }
 }
+
+/**
+ * A review thread is actionable only once it is published (has a non-blank node id and at least
+ * one non-pending comment). Threads belonging only to the viewer's pending review are drafts and
+ * must keep draft edit/delete behavior without thread actions.
+ */
+fun isPublishedActionableThread(thread: PullReviewThread): Boolean =
+    thread.id.isNotBlank() && thread.comments.any { !it.isPending }
+
+fun actionablePublishedThreads(threads: List<PullReviewThread>): List<PullReviewThread> =
+    threads.filter(::isPublishedActionableThread)
+
+enum class ReviewThreadResolutionAction {
+    RESOLVE,
+    UNRESOLVE
+}
+
+data class ReviewThreadActionPermissions(
+    val canReply: Boolean = false,
+    val resolutionAction: ReviewThreadResolutionAction? = null
+) {
+    val hasAnyAction: Boolean get() = canReply || resolutionAction != null
+}
+
+/**
+ * Combines GitHub's per-thread permissions with provider capability gating. Pending-only threads
+ * never expose thread actions, and an already-resolved thread only allows Unresolve (and vice versa).
+ */
+fun reviewThreadActionPermissions(
+    thread: PullReviewThread,
+    githubActionsEnabled: Boolean
+): ReviewThreadActionPermissions {
+    if (!githubActionsEnabled || !isPublishedActionableThread(thread)) {
+        return ReviewThreadActionPermissions()
+    }
+    val resolutionAction = when {
+        !thread.isResolved && thread.viewerCanResolve -> ReviewThreadResolutionAction.RESOLVE
+        thread.isResolved && thread.viewerCanUnresolve -> ReviewThreadResolutionAction.UNRESOLVE
+        else -> null
+    }
+    return ReviewThreadActionPermissions(
+        canReply = thread.viewerCanReply,
+        resolutionAction = resolutionAction
+    )
+}
+
+/**
+ * Normalizes a reply returned by `addPullRequestReviewThreadReply` into the same thread context
+ * (path, line, side). The pending flag is preserved: when the viewer has a pending review GitHub
+ * attaches the reply to it, so local state must keep the Pending badge and draft actions.
+ */
+fun normalizeThreadReplyComment(
+    thread: PullReviewThread,
+    comment: PullReviewComment
+): PullReviewComment = comment.copy(
+    path = comment.path.ifBlank { thread.path },
+    line = comment.line ?: thread.line,
+    originalLine = comment.originalLine ?: thread.originalLine,
+    startLine = comment.startLine ?: thread.startLine,
+    diffSide = comment.diffSide?.takeIf { it.isNotBlank() } ?: thread.diffSide,
+    subjectType = comment.subjectType.ifBlank { thread.subjectType }
+)
+
+private fun mirrorPendingReply(
+    state: PullReviewSyncState,
+    comment: PullReviewComment
+): PullReviewSyncState {
+    if (!comment.isPending) return state
+    val pending = state.pendingReview ?: return state
+    if (comment.id.isNotBlank() && pending.comments.any { it.id == comment.id }) return state
+    return state.copy(pendingReview = pending.copy(comments = pending.comments + comment))
+}
+
+fun appendThreadReplyComment(
+    state: PullReviewSyncState,
+    threadId: String,
+    comment: PullReviewComment
+): PullReviewSyncState {
+    val updatedThreads = state.threads.map { existing ->
+        if (existing.id != threadId) {
+            existing
+        } else if (comment.id.isNotBlank() && existing.comments.any { it.id == comment.id }) {
+            existing
+        } else {
+            existing.copy(comments = existing.comments + comment)
+        }
+    }
+    return mirrorPendingReply(state.copy(threads = updatedThreads), comment)
+}
+
+/**
+ * Whether the submit-review action can run for the selected event. Pending drafts, including
+ * inline replies attached to the pending review, satisfy COMMENT event requirements.
+ */
+fun canSubmitPullReview(
+    event: ReviewEvent,
+    summaryBody: String,
+    pendingComments: List<PullReviewComment>
+): Boolean = event == ReviewEvent.APPROVE ||
+    summaryBody.isNotBlank() ||
+    pendingComments.isNotEmpty()
+
+fun applyThreadResolution(
+    state: PullReviewSyncState,
+    threadId: String,
+    isResolved: Boolean
+): PullReviewSyncState = state.copy(
+    threads = state.threads.map { existing ->
+        if (existing.id == threadId) existing.copy(isResolved = isResolved) else existing
+    }
+)
+
+/**
+ * Drops locally retained replies that belonged to a pending review once that review is submitted
+ * or discarded. Already-published local replies stay retained until a server snapshot confirms them.
+ */
+fun dropPendingLocalReplies(
+    pendingLocalReplies: Map<String, List<PullReviewComment>>
+): Map<String, List<PullReviewComment>> {
+    if (pendingLocalReplies.isEmpty()) return pendingLocalReplies
+    return pendingLocalReplies.mapNotNull { (threadId, replies) ->
+        val remaining = replies.filterNot { it.isPending }
+        if (remaining.isEmpty()) null else threadId to remaining
+    }.toMap()
+}
+
+/**
+ * Applies an edited pending comment body to locally retained replies so a later truncated server
+ * snapshot cannot re-attach the stale body.
+ */
+fun updatePendingLocalReplyBody(
+    pendingLocalReplies: Map<String, List<PullReviewComment>>,
+    commentId: String,
+    body: String
+): Map<String, List<PullReviewComment>> {
+    if (pendingLocalReplies.isEmpty() || commentId.isBlank()) return pendingLocalReplies
+    var changed = false
+    val updated = pendingLocalReplies.mapValues { (_, replies) ->
+        replies.map { reply ->
+            if (reply.id == commentId && reply.body != body) {
+                changed = true
+                reply.copy(body = body)
+            } else {
+                reply
+            }
+        }
+    }
+    return if (changed) updated else pendingLocalReplies
+}
+
+/**
+ * Drops a deleted/discarded pending comment from local reply retention so a later server snapshot
+ * cannot re-attach it as a "missing" just-posted reply.
+ */
+fun removePendingLocalReply(
+    pendingLocalReplies: Map<String, List<PullReviewComment>>,
+    commentId: String
+): Map<String, List<PullReviewComment>> {
+    if (pendingLocalReplies.isEmpty()) return pendingLocalReplies
+    return pendingLocalReplies.mapNotNull { (threadId, replies) ->
+        val remaining = replies.filterNot { it.id == commentId }
+        if (remaining.isEmpty()) null else threadId to remaining
+    }.toMap()
+}
+
+data class ReviewSyncMergeResult(
+    val state: PullReviewSyncState,
+    val pendingLocalReplies: Map<String, List<PullReviewComment>>
+)
+
+/**
+ * Applies a fresh sync snapshot while re-attaching locally appended replies that the server
+ * snapshot does not yet contain (for example a reply beyond a truncated newest-comments page).
+ * Replies present in the snapshot are dropped from [pendingLocalReplies].
+ */
+fun mergeReviewSyncRefreshWithLocalReplies(
+    refreshed: PullReviewSyncState,
+    pendingLocalReplies: Map<String, List<PullReviewComment>>
+): ReviewSyncMergeResult {
+    if (pendingLocalReplies.isEmpty()) {
+        return ReviewSyncMergeResult(state = refreshed, pendingLocalReplies = emptyMap())
+    }
+    val remaining = linkedMapOf<String, List<PullReviewComment>>()
+    var merged = refreshed
+    pendingLocalReplies.forEach { (threadId, replies) ->
+        val validReplies = replies.filter { it.id.isNotBlank() }
+        if (validReplies.isEmpty()) return@forEach
+        val thread = merged.threads.firstOrNull { it.id == threadId }
+        if (thread == null) {
+            remaining[threadId] = validReplies
+            return@forEach
+        }
+        val existingIds = thread.comments.mapTo(HashSet()) { it.id }
+        val missing = validReplies.filter { it.id !in existingIds }
+        if (missing.isNotEmpty()) {
+            merged = merged.copy(
+                threads = merged.threads.map { existing ->
+                    if (existing.id == threadId) {
+                        existing.copy(comments = existing.comments + missing)
+                    } else {
+                        existing
+                    }
+                }
+            )
+            missing.forEach { reply -> merged = mirrorPendingReply(merged, reply) }
+            remaining[threadId] = missing
+        }
+    }
+    return ReviewSyncMergeResult(state = merged, pendingLocalReplies = remaining)
+}
+
+/**
+ * Filters published actionable threads for [filename] and groups them by target line
+ * (`null` for file-level threads). Pending-only draft threads are excluded.
+ */
+fun actionableThreadsByLine(
+    syncState: PullReviewSyncState,
+    filename: String
+): Map<Int?, List<PullReviewThread>> =
+    actionablePublishedThreads(syncState.threads.filter { it.path == filename })
+        .groupBy { if (it.subjectType == "FILE") null else (it.line ?: it.originalLine) }
 
 /**
  * Indexes all pending + submitted comments for a given [filename] by target line number (`null` for file-level).

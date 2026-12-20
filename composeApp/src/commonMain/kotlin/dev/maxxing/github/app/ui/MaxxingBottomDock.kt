@@ -53,20 +53,31 @@ import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,10 +90,15 @@ import com.composables.icons.lucide.GitPullRequest
 import com.composables.icons.lucide.Inbox
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Settings
+import dev.maxxing.github.ui.components.MaxxingFloatingDockTransition
 import dev.maxxing.github.ui.i18n.appStrings
 
 /** Controls whether the experimental Material 3 Expressive UI redesign is active. Defaults to true (opt-out). */
 val LocalExpressiveUiEnabled = compositionLocalOf { true }
+
+/** App-wide navigation callbacks so any screen (e.g. Issue/PR detail header) can open user profiles or repo roots. */
+val LocalNavigateToUser = compositionLocalOf<((String) -> Unit)?> { null }
+val LocalNavigateToRepo = compositionLocalOf<((owner: String, repoName: String) -> Unit)?> { null }
 
 // Unified Material 3 Expressive design tokens
 internal val MaxxingDockPrimarySize = 56.dp
@@ -154,12 +170,15 @@ fun MaxxingRepoOwnerConnectedPill(
     owner: String,
     repoName: String,
     onOwnerClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRepoClick: (() -> Unit)? = null
 ) {
     val ownerInteraction = remember { MutableInteractionSource() }
     val ownerPressed by ownerInteraction.collectIsPressedAsState()
+    val repoInteraction = remember { MutableInteractionSource() }
+    val repoPressed by repoInteraction.collectIsPressedAsState()
     val ownerShape = rememberConnectedPillShape(index = 0, count = 2, pressed = ownerPressed, outerRadius = 20.dp, innerRadius = 5.dp)
-    val repoShape = rememberConnectedPillShape(index = 1, count = 2, pressed = false, outerRadius = 20.dp, innerRadius = 5.dp)
+    val repoShape = rememberConnectedPillShape(index = 1, count = 2, pressed = repoPressed, outerRadius = 20.dp, innerRadius = 5.dp)
 
     Row(
         modifier = modifier,
@@ -189,25 +208,52 @@ fun MaxxingRepoOwnerConnectedPill(
                 )
             }
         }
-        Surface(
-            shape = repoShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .height(MaxxingHeaderControlHeight)
-        ) {
-            Box(
-                modifier = Modifier.padding(horizontal = 14.dp),
-                contentAlignment = Alignment.CenterStart
+        if (onRepoClick != null) {
+            Surface(
+                onClick = onRepoClick,
+                enabled = repoName.isNotBlank(),
+                interactionSource = repoInteraction,
+                shape = repoShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .height(MaxxingHeaderControlHeight)
             ) {
-                Text(
-                    text = repoName,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Box(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        text = repoName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        } else {
+            Surface(
+                shape = repoShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .height(MaxxingHeaderControlHeight)
+            ) {
+                Box(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        text = repoName,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
@@ -440,35 +486,32 @@ fun <T> MaxxingExpressiveTabContent(
 }
 
 @Composable
-fun MaxxingDockVerticalTransition(
-    visible: Boolean,
+fun MaxxingDockAppearTransition(
+    visible: Boolean = true,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    AnimatedVisibility(
+    MaxxingFloatingDockTransition(
         visible = visible,
         modifier = modifier,
-        enter = slideInVertically(
-            animationSpec = expressiveSpatialSpring(),
-            initialOffsetY = { it + 100 }
-        ) + fadeIn(
-            animationSpec = spring(stiffness = Spring.StiffnessMedium)
-        ) + scaleIn(
-            initialScale = 0.90f,
-            animationSpec = expressiveSpatialSpring()
-        ),
-        exit = slideOutVertically(
-            animationSpec = spring(dampingRatio = 0.88f, stiffness = 520f),
-            targetOffsetY = { it + 100 }
-        ) + fadeOut(
-            animationSpec = spring(stiffness = Spring.StiffnessMedium)
-        ) + scaleOut(
-            targetScale = 0.92f,
-            animationSpec = spring(stiffness = 520f)
-        )
-    ) {
-        content()
-    }
+        animateInitialAppear = true,
+        content = content
+    )
+}
+
+@Composable
+fun MaxxingDockVerticalTransition(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    animateInitialAppear: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    MaxxingFloatingDockTransition(
+        visible = visible,
+        modifier = modifier,
+        animateInitialAppear = animateInitialAppear,
+        content = content
+    )
 }
 
 /**
@@ -789,7 +832,8 @@ fun MaxxingDockExpandableHost(
 }
 
 /**
- * Real MD3E Connected Pill Group using Material3 Expressive `ToggleButton` + `ButtonGroupDefaults.connected*ButtonShapes()`.
+ * Real MD3E Connected Pill Group using Material3 Expressive `ToggleButton` with consistent
+ * connected pill shapes and optional auto-centering of the selected item when scrollable.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -800,61 +844,95 @@ fun <T> MaxxingDockConnectedPillGroup(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     iconProvider: ((T) -> ImageVector?)? = null,
-    fillEqualWidth: Boolean = false
+    fillEqualWidth: Boolean = false,
+    unselectedContainerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    centerSelected: Boolean = !fillEqualWidth
 ) {
+    val scrollState = rememberScrollState()
+    var viewportWidthPx by remember { mutableIntStateOf(0) }
+    val itemBounds = remember { mutableStateMapOf<Int, Pair<Int, Int>>() }
+    val selectedIndex = items.indexOfFirst(selectedPredicate)
+
+    LaunchedEffect(selectedIndex, viewportWidthPx, itemBounds[selectedIndex], centerSelected, fillEqualWidth) {
+        if (!fillEqualWidth && centerSelected && selectedIndex >= 0 && viewportWidthPx > 0) {
+            val bounds = itemBounds[selectedIndex] ?: return@LaunchedEffect
+            val itemCenter = bounds.first + bounds.second / 2
+            val target = (itemCenter - viewportWidthPx / 2).coerceIn(0, scrollState.maxValue)
+            scrollState.scrollTo(target)
+        }
+    }
+
     val rowModifier = if (fillEqualWidth) {
         modifier.fillMaxWidth()
     } else {
         modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .onSizeChanged { viewportWidthPx = it.width }
+            .horizontalScroll(scrollState)
     }
-    Row(
-        modifier = rowModifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
-    ) {
-        items.forEachIndexed { index, item ->
-            val selected = selectedPredicate(item)
-            val shapes = when {
-                items.size == 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                index == items.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-            }
-            ToggleButton(
-                checked = selected,
-                onCheckedChange = { onSelect(item) },
-                shapes = shapes,
-                colors = FilledTonalToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ),
-                contentPadding = PaddingValues(horizontal = if (fillEqualWidth) 8.dp else 14.dp, vertical = 0.dp),
-                modifier = if (fillEqualWidth) {
-                    Modifier.weight(1f).height(MaxxingDockTrayChipHeight)
-                } else {
-                    Modifier.height(MaxxingDockTrayChipHeight)
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Row(
+            modifier = rowModifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            items.forEachIndexed { index, item ->
+                val selected = selectedPredicate(item)
+                val restShape = when {
+                    items.size <= 1 -> RoundedCornerShape(20.dp)
+                    index == 0 -> RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+                    index == items.lastIndex -> RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp)
+                    else -> RoundedCornerShape(6.dp)
                 }
-            ) {
-                val icon = iconProvider?.invoke(item)
-                if (icon != null) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
+                val pressedShape = when {
+                    items.size <= 1 -> RoundedCornerShape(14.dp)
+                    index == 0 -> RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 12.dp, bottomEnd = 12.dp)
+                    index == items.lastIndex -> RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp, topEnd = 20.dp, bottomEnd = 20.dp)
+                    else -> RoundedCornerShape(12.dp)
                 }
-                Text(
-                    text = labelProvider(item),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    maxLines = 1,
-                    softWrap = false
+                val shapes = ToggleButtonShapes(
+                    shape = restShape,
+                    pressedShape = pressedShape,
+                    checkedShape = restShape
                 )
+                ToggleButton(
+                    checked = selected,
+                    onCheckedChange = { onSelect(item) },
+                    shapes = shapes,
+                    colors = FilledTonalToggleButtonDefaults.colors(
+                        containerColor = unselectedContainerColor,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    contentPadding = PaddingValues(horizontal = if (fillEqualWidth) 8.dp else 14.dp, vertical = 0.dp),
+                    modifier = (if (fillEqualWidth) {
+                        Modifier.weight(1f).height(MaxxingDockTrayChipHeight)
+                    } else {
+                        Modifier
+                            .height(MaxxingDockTrayChipHeight)
+                            .onGloballyPositioned { coords ->
+                                itemBounds[index] = coords.positionInParent().x.toInt() to coords.size.width
+                            }
+                    })
+                ) {
+                    val icon = iconProvider?.invoke(item)
+                    if (icon != null) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(
+                        text = labelProvider(item),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
             }
         }
     }
@@ -977,6 +1055,7 @@ fun MaxxingHomeBottomDock(
 
     MaxxingDockVerticalTransition(
         visible = visible,
+        animateInitialAppear = false,
         modifier = modifier
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 14.dp)

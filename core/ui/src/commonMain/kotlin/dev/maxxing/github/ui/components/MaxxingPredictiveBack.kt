@@ -1,22 +1,32 @@
 package dev.maxxing.github.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -35,7 +45,9 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.navigationevent.NavigationEvent
@@ -47,6 +59,73 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
+
+/**
+ * Provides the current non-gesture horizontal slide translation (in px) applied by an ancestor
+ * screen/tab container so floating bottom docks can counter-translate and stay strictly vertical
+ * without getting dragged sideways during page transitions.
+ */
+val LocalDockContainerSlideX = compositionLocalOf<() -> Float> { { 0f } }
+
+/**
+ * False while an ancestor overlay or tab is exiting or covered by another top overlay,
+ * allowing floating docks inside it to immediately slide straight down off-screen.
+ */
+val LocalDockContainerActive = compositionLocalOf { true }
+
+/**
+ * Unified Material 3 Expressive vertical dock transition used by every floating toolbar across
+ * the app (identical spring physics and immediate 0ms timing to `main`'s Home <-> Inbox dock):
+ * - Outgoing docks exit immediately straight down off-screen.
+ * - Incoming docks enter immediately straight up from off-screen with zero horizontal drag from
+ *   parent page transitions.
+ * - Uses [MutableTransitionState] so first-ever composition animates reliably without extra delay.
+ */
+@Composable
+fun MaxxingFloatingDockTransition(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+    animateInitialAppear: Boolean = true,
+    content: @Composable () -> Unit
+) {
+    val containerActive = LocalDockContainerActive.current
+    val containerSlideX = LocalDockContainerSlideX.current
+    val requestedVisible = visible && containerActive
+    val transitionState = remember {
+        MutableTransitionState(if (animateInitialAppear) false else requestedVisible)
+    }
+    transitionState.targetState = requestedVisible
+
+    val spatialOffsetSpring = spring<IntOffset>(dampingRatio = 0.68f, stiffness = 420f)
+    val spatialFloatSpring = spring<Float>(dampingRatio = 0.68f, stiffness = 420f)
+
+    AnimatedVisibility(
+        visibleState = transitionState,
+        modifier = modifier.graphicsLayer {
+            translationX = -containerSlideX()
+        },
+        enter = slideInVertically(
+            animationSpec = spatialOffsetSpring,
+            initialOffsetY = { it + 100 }
+        ) + fadeIn(
+            animationSpec = spring(stiffness = Spring.StiffnessMedium)
+        ) + scaleIn(
+            initialScale = 0.90f,
+            animationSpec = spatialFloatSpring
+        ),
+        exit = slideOutVertically(
+            animationSpec = spring(dampingRatio = 0.88f, stiffness = 520f),
+            targetOffsetY = { it + 100 }
+        ) + fadeOut(
+            animationSpec = spring(stiffness = Spring.StiffnessMedium)
+        ) + scaleOut(
+            targetScale = 0.92f,
+            animationSpec = spring(stiffness = 520f)
+        )
+    ) {
+        content()
+    }
+}
 
 private val PredictiveBackStandardDecelerate = CubicBezierEasing(0f, 0f, 0f, 1f)
 
@@ -681,6 +760,24 @@ fun <T> MaxxingPredictiveStackHost(
                     )
 
                     val isInteractive = isTopActive && !entry.isExiting
+                    var surfaceWidthPx by remember { mutableFloatStateOf(0f) }
+                    val dockSlideXProvider: () -> Float = {
+                        when {
+                            entry.isExiting && !backState.isTransforming -> {
+                                surfaceWidthPx * 0.24f * exitAnim.value.coerceIn(0f, 1f)
+                            }
+                            isTopActive && !entry.isExiting && !backState.isTransforming -> {
+                                val exitingBack = if (hasExiting) topHolder.exitingBackState else null
+                                val exitingAnim = if (hasExiting) topHolder.exitingAnim else null
+                                if (exitingBack != null && exitingBack.isTransforming && exitingAnim != null) {
+                                    0f
+                                } else {
+                                    (1f - enterAnim.value) * (surfaceWidthPx / 6f)
+                                }
+                            }
+                            else -> 0f
+                        }
+                    }
 
                     Surface(
                         color = containerColor,
@@ -688,6 +785,7 @@ fun <T> MaxxingPredictiveStackHost(
                         shadowElevation = 0.dp,
                         modifier = Modifier
                             .fillMaxSize()
+                            .onSizeChanged { surfaceWidthPx = it.width.toFloat() }
                             .then(
                                 if (isInteractive) {
                                     Modifier
@@ -743,7 +841,12 @@ fun <T> MaxxingPredictiveStackHost(
                                 }
                             }
                     ) {
-                        content(entry.item, isTopActive)
+                        CompositionLocalProvider(
+                            LocalDockContainerSlideX provides dockSlideXProvider,
+                            LocalDockContainerActive provides isInteractive
+                        ) {
+                            content(entry.item, isTopActive)
+                        }
                     }
                 }
             }

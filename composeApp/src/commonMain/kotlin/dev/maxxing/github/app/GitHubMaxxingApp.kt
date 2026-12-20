@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,6 +86,8 @@ import dev.maxxing.github.app.ui.HomeScreen
 import dev.maxxing.github.app.ui.IssuePullDetailPane
 import dev.maxxing.github.app.ui.IssuesPullsScreen
 import dev.maxxing.github.app.ui.LocalExpressiveUiEnabled
+import dev.maxxing.github.app.ui.LocalNavigateToRepo
+import dev.maxxing.github.app.ui.LocalNavigateToUser
 import dev.maxxing.github.app.ui.ManageAccountsDialog
 import dev.maxxing.github.app.ui.NotificationsScreen
 import dev.maxxing.github.app.ui.RepoDetailScreen
@@ -99,6 +102,8 @@ import dev.maxxing.github.model.AuthSession
 import dev.maxxing.github.model.ProviderType
 import dev.maxxing.github.model.RepoSummary
 import dev.maxxing.github.network.createProviderImageHttpClient
+import dev.maxxing.github.ui.components.LocalDockContainerActive
+import dev.maxxing.github.ui.components.LocalDockContainerSlideX
 import dev.maxxing.github.ui.components.MaxxingLoadingState
 import dev.maxxing.github.ui.components.MaxxingPredictiveBackState
 import dev.maxxing.github.ui.components.MaxxingPredictiveOverlayHost
@@ -500,6 +505,22 @@ private fun MainAuthenticatedShell(
     val openUserProfile: (String) -> Unit = { targetLogin ->
         navState = navState.openUserProfile(targetLogin)
     }
+    val openRepoRoot: (owner: String, repoName: String) -> Unit = { targetOwner, targetRepo ->
+        val cleanOwner = targetOwner.trim()
+        val cleanRepo = targetRepo.trim()
+        if (cleanOwner.isNotEmpty() && cleanRepo.isNotEmpty()) {
+            val summary = RepoSummary(
+                id = "repo_${cleanOwner}_$cleanRepo",
+                name = cleanRepo,
+                owner = cleanOwner,
+                fullName = "$cleanOwner/$cleanRepo",
+                defaultBranch = "main"
+            )
+            navState = navState
+                .copy(overlayIssue = null, overlayGistsUser = null)
+                .openRepo(summary, initialBranch = null)
+        }
+    }
     val openBranch: (owner: String, repoName: String, branch: String) -> Unit = { targetOwner, targetRepo, branch ->
         val cleanOwner = targetOwner.trim()
         val cleanRepo = targetRepo.trim()
@@ -731,12 +752,39 @@ private fun MainAuthenticatedShell(
                                         .clearAndSetSemantics {}
                                 }
                             )
+                        var tabWidthPx by remember(dest) { mutableFloatStateOf(0f) }
+                        val tabDockSlideX: () -> Float = {
+                            val isReturningHome = !isHomeTab && tabBackState.isTransforming
+                            when {
+                                isExitingTab && expressiveUiEnabled && !exitingTabWasTransforming -> {
+                                    tabWidthPx * 0.32f * tabExitAnim.value
+                                }
+                                isCurrentTab && exitingTab != null && expressiveUiEnabled && !exitingTabWasTransforming -> {
+                                    -tabWidthPx * 0.14f * (1f - tabExitAnim.value)
+                                }
+                                isCurrentTab && isReturningHome -> 0f
+                                expressiveUiEnabled && isCurrentTab && !isHomeTab && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                    val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
+                                    tabWidthPx * (1f - p) * 0.24f
+                                }
+                                expressiveUiEnabled && isHomeCandidate && !isReturningHome && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                    val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
+                                    -tabWidthPx * p * 0.12f
+                                }
+                                else -> 0f
+                            }
+                        }
+
                         Surface(
                             color = MaterialTheme.colorScheme.surface,
                             shape = RectangleShape,
                             shadowElevation = 0.dp,
-                            modifier = tabModifier
+                            modifier = tabModifier.onSizeChanged { tabWidthPx = it.width.toFloat() }
                         ) {
+                            CompositionLocalProvider(
+                                LocalDockContainerSlideX provides tabDockSlideX,
+                                LocalDockContainerActive provides isTabActive
+                            ) {
                             key(dest, resolvedActiveId ?: "_", tabResetEpochs[dest] ?: 0) {
                                 val navigateBackToHome: () -> Unit = {
                                     val outgoing = navState.currentDestination
@@ -812,6 +860,7 @@ private fun MainAuthenticatedShell(
                                         onMessage = showMessage
                                     )
                                 }
+                            }
                             }
                         }
                     }
@@ -936,10 +985,14 @@ private fun MainAuthenticatedShell(
         }
     }
 
-    if (expressiveUiEnabled) {
-        shellContent()
-    } else {
-        NavigationSuiteScaffold(
+    CompositionLocalProvider(
+        LocalNavigateToUser provides openUserProfile,
+        LocalNavigateToRepo provides openRepoRoot
+    ) {
+        if (expressiveUiEnabled) {
+            shellContent()
+        } else {
+            NavigationSuiteScaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             navigationSuiteItems = {
                 AppDestination.entries.forEach { dest ->
@@ -983,6 +1036,7 @@ private fun MainAuthenticatedShell(
         ) {
             shellContent()
         }
+    }
     }
 
     if (showManageAccounts) {

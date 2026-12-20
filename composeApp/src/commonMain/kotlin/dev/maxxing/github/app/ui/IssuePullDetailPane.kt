@@ -1,6 +1,7 @@
 package dev.maxxing.github.app.ui
 
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ScrollState
@@ -38,6 +39,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
@@ -53,6 +55,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +86,7 @@ import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.CircleCheck
 import com.composables.icons.lucide.CircleDot
 import com.composables.icons.lucide.ExternalLink
+import com.composables.icons.lucide.FileCode
 import com.composables.icons.lucide.FileDiff
 import com.composables.icons.lucide.Flag
 import com.composables.icons.lucide.GitBranch
@@ -137,6 +141,7 @@ import dev.maxxing.github.ui.components.MaxxingFullScreenEditorScaffold
 import dev.maxxing.github.ui.components.MaxxingLoadingState
 import dev.maxxing.github.ui.components.MaxxingPredictiveOverlayHost
 import dev.maxxing.github.ui.components.MaxxingSplitActionButton
+import dev.maxxing.github.ui.components.MaxxingSwipeableTabPager
 import dev.maxxing.github.ui.components.MaxxingWavyProgress
 import dev.maxxing.github.ui.components.RepoLabelsPickerDialog
 import dev.maxxing.github.ui.components.SplitActionOption
@@ -328,7 +333,7 @@ fun IssuePullDetailPane(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun IssuePullDetailPaneContent(
     target: IssuePullTarget,
@@ -348,10 +353,13 @@ private fun IssuePullDetailPaneContent(
     var reviewSyncState by remember(targetKey) {
         mutableStateOf(container.repository.peekPullReviewSyncState(target.owner, target.repo, target.number))
     }
+    // Shared request generation for parent detail refreshes and Review Mode refreshes.
+    val reviewSyncSession = remember(targetKey) { ReviewSyncSession() }
     var showReviewMode by remember(targetKey) { mutableStateOf(false) }
     var reviewModeInitialFilename by remember(targetKey) { mutableStateOf<String?>(null) }
     var pendingMergeConfirmMethod by remember(targetKey) { mutableStateOf<MergeMethod?>(null) }
     var isLoading by remember(targetKey) { mutableStateOf(detail == null) }
+    var isRefreshing by remember(targetKey) { mutableStateOf(false) }
     var filesLoading by remember(targetKey) { mutableStateOf(false) }
     var checkRuns by remember(targetKey) { mutableStateOf<List<CheckRunSummary>?>(null) }
     var checksLoading by remember(targetKey) { mutableStateOf(false) }
@@ -369,6 +377,8 @@ private fun IssuePullDetailPaneContent(
     // switching to another issue/PR drops drafts, while hintTitle updates keep them intact.
     var showCommentDialog by remember(targetKey) { mutableStateOf(false) }
     var commentDraft by remember(targetKey) { mutableStateOf("") }
+    var showEditContentDialog by remember(targetKey) { mutableStateOf(false) }
+    var editContentState by remember(targetKey) { mutableStateOf(IssuePullContentEditState()) }
     var showReviewDialog by remember(targetKey) { mutableStateOf(false) }
     var reviewBody by remember(targetKey) { mutableStateOf("") }
     var reviewEvent by remember(targetKey) { mutableStateOf(ReviewEvent.APPROVE) }
@@ -458,6 +468,9 @@ private fun IssuePullDetailPaneContent(
 
                 jobsJob.await().onSuccess { jobs ->
                     openedWorkflowJobs = jobs
+                    scope.launch {
+                        container.repository.preloadJobLogs(actionsTarget.owner, actionsTarget.repo, jobs)
+                    }
                 }.onFailure { err ->
                     if (workflowRunError == null) {
                         workflowRunError = strings.errorMessage(err, strings.failedLoadJobs)
@@ -470,13 +483,19 @@ private fun IssuePullDetailPaneContent(
 
     fun openWorkflowJobLogs(actionsTarget: ActionsRunTarget, job: WorkflowJobSummary) {
         openedLogJob = job
+        val preloaded = container.repository.peekJobLogs(actionsTarget.owner, actionsTarget.repo, job.id)
+        if (preloaded != null) {
+            jobLogsText = preloaded
+            jobLogsLoading = false
+            return
+        }
         jobLogsText = null
         jobLogsLoading = true
         scope.launch {
             container.repository.getJobLogs(actionsTarget.owner, actionsTarget.repo, job.id)
-                .onSuccess { jobLogsText = it }
-                .onFailure { jobLogsText = strings.errorMessage(it, strings.failedLoadLogs) }
-            jobLogsLoading = false
+                .onSuccess { if (openedLogJob?.id == job.id) jobLogsText = it }
+                .onFailure { if (openedLogJob?.id == job.id) jobLogsText = strings.errorMessage(it, strings.failedLoadLogs) }
+            if (openedLogJob?.id == job.id) jobLogsLoading = false
         }
     }
 
@@ -513,13 +532,15 @@ private fun IssuePullDetailPaneContent(
         }
     }
 
-    fun loadDetail(forceRefresh: Boolean = false) {
+    fun loadDetail(forceRefresh: Boolean = false, refreshReviewSync: Boolean = true) {
         scope.launch {
-            val cached = container.repository.peekIssueOrPullDetail(target.owner, target.repo, target.number)
+            val cached = if (forceRefresh) null else container.repository.peekIssueOrPullDetail(target.owner, target.repo, target.number)
             if (cached != null) {
                 detail = cached
-            } else {
+            } else if (detail == null) {
                 isLoading = true
+            } else if (forceRefresh) {
+                isRefreshing = true
             }
             errorMsg = null
             val expectPull = (detail?.kind ?: cached?.kind ?: target.kindHint) == IssueOrPullKind.PULL_REQUEST
@@ -536,7 +557,12 @@ private fun IssuePullDetailPaneContent(
                         container.repository.getPullFiles(target.owner, target.repo, target.number, forceRefresh = forceRefresh)
                     }
                 } else null
-                val parallelReviewSyncJob = if (expectPull && (reviewSyncState == null || forceRefresh)) {
+                val shouldRefreshReviewSync = expectPull && refreshReviewSync &&
+                    (reviewSyncState == null || forceRefresh)
+                val parallelReviewSyncToken = if (shouldRefreshReviewSync) {
+                    reviewSyncSession.beginRefresh()
+                } else null
+                val parallelReviewSyncJob = if (parallelReviewSyncToken != null) {
                     async {
                         container.repository.getPullReviewSyncState(target.owner, target.repo, target.number, forceRefresh = forceRefresh)
                     }
@@ -546,6 +572,7 @@ private fun IssuePullDetailPaneContent(
                     .onSuccess { loaded ->
                         detail = loaded
                         isLoading = false
+                        isRefreshing = false
                         if (loaded.kind == IssueOrPullKind.PULL_REQUEST) {
                             if (parallelFilesJob != null) {
                                 parallelFilesJob.await().onSuccess { files = it }
@@ -556,11 +583,25 @@ private fun IssuePullDetailPaneContent(
                                     .onSuccess { files = it }
                                 filesLoading = false
                             }
-                            if (parallelReviewSyncJob != null) {
-                                parallelReviewSyncJob.await().onSuccess { reviewSyncState = it }
-                            } else if (reviewSyncState == null || forceRefresh) {
-                                container.repository.getPullReviewSyncState(target.owner, target.repo, target.number, forceRefresh = forceRefresh)
-                                    .onSuccess { reviewSyncState = it }
+                            if (parallelReviewSyncJob != null && parallelReviewSyncToken != null) {
+                                val syncResult = parallelReviewSyncJob.await()
+                                reviewSyncState = applyGuardedReviewSyncRefresh(
+                                    session = reviewSyncSession,
+                                    token = parallelReviewSyncToken,
+                                    currentState = reviewSyncState,
+                                    refreshed = syncResult
+                                )
+                            } else if (refreshReviewSync && (reviewSyncState == null || forceRefresh)) {
+                                val token = reviewSyncSession.beginRefresh()
+                                val syncResult = container.repository.getPullReviewSyncState(
+                                    target.owner, target.repo, target.number, forceRefresh = forceRefresh
+                                )
+                                reviewSyncState = applyGuardedReviewSyncRefresh(
+                                    session = reviewSyncSession,
+                                    token = token,
+                                    currentState = reviewSyncState,
+                                    refreshed = syncResult
+                                )
                             }
                         } else {
                             parallelFilesJob?.cancel()
@@ -581,6 +622,7 @@ private fun IssuePullDetailPaneContent(
                         filesLoading = false
                         errorMsg = strings.errorMessage(it, strings.failedLoadDetails)
                         isLoading = false
+                        isRefreshing = false
                     }
             }
         }
@@ -604,31 +646,81 @@ private fun IssuePullDetailPaneContent(
         }
     }
 
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
+    val openUser = LocalNavigateToUser.current
+    val openRepo = LocalNavigateToRepo.current
+
     Box(modifier = Modifier.fillMaxSize()) {
         when {
             isLoading && detail == null -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(bottom = if (expressiveUiEnabled) MaxxingDockBottomInset else 0.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     MaxxingLoadingState(message = strings.issueLoadingNumber(target.number))
+                }
+                if (expressiveUiEnabled && showBackButton) {
+                    MaxxingDockAppearTransition(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        MaxxingDockThreeSlotBar(
+                            onBack = onBack,
+                            centerContent = {
+                                MaxxingDockPillButton(
+                                    label = "#${target.number}",
+                                    onClick = {},
+                                    enabled = false
+                                )
+                            },
+                            rightContent = {}
+                        )
+                    }
                 }
             }
 
             errorMsg != null && detail == null -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = errorMsg ?: strings.unknownError,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        if (showBackButton) {
-                            OutlinedButton(onClick = onBack) { Text(strings.back) }
+                MaxxingCenteredEmptyState(
+                    icon = Lucide.ShieldAlert,
+                    title = errorMsg ?: strings.unknownError,
+                    actionLabel = strings.retry,
+                    onAction = { loadDetail(forceRefresh = true) },
+                    iconTint = MaterialTheme.colorScheme.error
+                )
+                if (expressiveUiEnabled && showBackButton) {
+                    MaxxingDockAppearTransition(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 14.dp)
+                    ) {
+                        MaxxingDockThreeSlotBar(
+                            onBack = onBack,
+                            centerContent = {
+                                MaxxingDockPillButton(
+                                    label = strings.retry,
+                                    onClick = { loadDetail(forceRefresh = true) }
+                                )
+                            },
+                            rightContent = {}
+                        )
+                    }
+                } else if (!expressiveUiEnabled && showBackButton) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .statusBarsPadding()
+                            .padding(12.dp)
+                    ) {
+                        IconButton(onClick = onBack) {
+                            Icon(Lucide.ArrowLeft, contentDescription = strings.back)
                         }
-                        Button(onClick = { loadDetail(forceRefresh = true) }) { Text(strings.retry) }
                     }
                 }
             }
@@ -656,6 +748,37 @@ private fun IssuePullDetailPaneContent(
                     }
                 }
 
+                val availableDetailTabs = if (capabilities.supportsActions) {
+                    DetailTab.entries
+                } else {
+                    listOf(DetailTab.CONVERSATION, DetailTab.FILES)
+                }
+                val checksRef = if (isPr) resolveChecksRef(item.headRefOid, item.headRefName) else null
+                if (isPr) {
+                    LaunchedEffect(checksRef, selectedTab) {
+                        if (checksRef != null && selectedTab == DetailTab.CHECKS && checksLoadedRef != checksRef) {
+                            loadChecks(checksRef, forceRefresh = false)
+                        }
+                    }
+                    val checksPending = hasPendingCheckRuns(checkRuns)
+                    val lifecycle = LocalLifecycleOwner.current.lifecycle
+                    LaunchedEffect(checksRef, selectedTab, checksPending, lifecycle) {
+                        if (checksRef == null || selectedTab != DetailTab.CHECKS || !checksPending) return@LaunchedEffect
+                        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                            while (checksPollsUsed < CHECKS_POLL_MAX_COUNT) {
+                                delay(CHECKS_POLL_INTERVAL_MS)
+                                checksPollsUsed += 1
+                                if (!checksLoading) loadChecks(checksRef, forceRefresh = true, silent = true)
+                            }
+                        }
+                    }
+                    LaunchedEffect(capabilities.supportsActions) {
+                        if (!capabilities.supportsActions && selectedTab == DetailTab.CHECKS) {
+                            selectedTab = DetailTab.CONVERSATION
+                        }
+                    }
+                }
+
                 Column(modifier = Modifier.fillMaxSize().nestedScroll(headerNestedScroll)) {
                     // Top Bar
                     Surface(
@@ -669,52 +792,68 @@ private fun IssuePullDetailPaneContent(
                                 .padding(horizontal = 16.dp, vertical = headerVerticalPadding)
                         ) {
                             MaxxingCollapsibleSection(visible = !headerTracker.isCollapsed || !isPr) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    if (showBackButton) {
-                                        IconButton(onClick = onBack) {
-                                            Icon(Lucide.ArrowLeft, contentDescription = strings.back)
-                                        }
-                                    }
-                                    Text(
-                                        text = "${item.repoFullName} #${item.number}",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    if (isPr && files.isNotEmpty()) {
-                                        FilledTonalButton(
-                                            onClick = {
-                                                reviewModeInitialFilename = null
-                                                showReviewMode = true
-                                            },
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                            modifier = Modifier.height(34.dp)
+                                if (expressiveUiEnabled) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        MaxxingRepoOwnerConnectedPill(
+                                            owner = item.repoOwner,
+                                            repoName = item.repoName,
+                                            onOwnerClick = { openUser?.invoke(item.repoOwner) },
+                                            onRepoClick = { openRepo?.invoke(item.repoOwner, item.repoName) },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(18.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.height(MaxxingHeaderControlHeight)
                                         ) {
-                                            Icon(
-                                                Lucide.ListChecks,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                            Spacer(Modifier.width(5.dp))
-                                            Text(
-                                                text = strings.reviewModeTitle,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                maxLines = 1,
-                                                softWrap = false
+                                            Box(
+                                                modifier = Modifier.padding(horizontal = 10.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "#${item.number}",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
+                                        }
+                                        if (item.htmlUrl.isNotBlank()) {
+                                            MaxxingHeaderIconButton(
+                                                icon = Lucide.ExternalLink,
+                                                contentDescription = strings.openInBrowser,
+                                                onClick = { openUrlInBrowser(item.htmlUrl) }
                                             )
                                         }
                                     }
-                                    IconButton(onClick = { loadDetail(forceRefresh = true) }) {
-                                        Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
-                                    }
-                                    if (item.htmlUrl.isNotBlank()) {
-                                        IconButton(onClick = { openUrlInBrowser(item.htmlUrl) }) {
-                                            Icon(Lucide.ExternalLink, contentDescription = strings.openInBrowser, modifier = Modifier.size(18.dp))
+                                } else {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (showBackButton) {
+                                            IconButton(onClick = onBack) {
+                                                Icon(Lucide.ArrowLeft, contentDescription = strings.back)
+                                            }
+                                        }
+                                        Text(
+                                            text = "${item.repoFullName} #${item.number}",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        if (item.htmlUrl.isNotBlank()) {
+                                            IconButton(onClick = { openUrlInBrowser(item.htmlUrl) }) {
+                                                Icon(Lucide.ExternalLink, contentDescription = strings.openInBrowser, modifier = Modifier.size(18.dp))
+                                            }
                                         }
                                     }
                                 }
@@ -726,74 +865,73 @@ private fun IssuePullDetailPaneContent(
 
                             if (isPr) {
                                 if (!headerTracker.isCollapsed) {
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(8.dp))
                                 }
-                                val checksRef = resolveChecksRef(item.headRefOid, item.headRefName)
-                                LaunchedEffect(checksRef, selectedTab) {
-                                    if (checksRef != null && selectedTab == DetailTab.CHECKS && checksLoadedRef != checksRef) {
-                                        loadChecks(checksRef, forceRefresh = false)
-                                    }
-                                }
-                                val checksPending = hasPendingCheckRuns(checkRuns)
-                                val lifecycle = LocalLifecycleOwner.current.lifecycle
-                                LaunchedEffect(checksRef, selectedTab, checksPending, lifecycle) {
-                                    if (checksRef == null || selectedTab != DetailTab.CHECKS || !checksPending) return@LaunchedEffect
-                                    // Poll while CI is still running and the Checks tab is visible,
-                                    // pausing while the app is in the background or minimized.
-                                    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                                        while (checksPollsUsed < CHECKS_POLL_MAX_COUNT) {
-                                            delay(CHECKS_POLL_INTERVAL_MS)
-                                            checksPollsUsed += 1
-                                            if (!checksLoading) loadChecks(checksRef, forceRefresh = true, silent = true)
-                                        }
-                                    }
-                                }
-                                val availableDetailTabs = if (capabilities.supportsActions) {
-                                    DetailTab.entries
-                                } else {
-                                    listOf(DetailTab.CONVERSATION, DetailTab.FILES)
-                                }
-                                LaunchedEffect(capabilities.supportsActions) {
-                                    if (!capabilities.supportsActions && selectedTab == DetailTab.CHECKS) {
-                                        selectedTab = DetailTab.CONVERSATION
-                                    }
-                                }
-                                PrimaryScrollableTabRow(
-                                    selectedTabIndex = availableDetailTabs.indexOf(selectedTab).coerceAtLeast(0),
-                                    containerColor = Color.Transparent,
-                                    edgePadding = 0.dp
-                                ) {
-                                    availableDetailTabs.forEach { tab ->
-                                        val label = when (tab) {
-                                            DetailTab.FILES -> "${strings.issueDetailTabFiles} (${item.changedFilesCount})"
-                                            DetailTab.CHECKS -> checkRuns?.let { "${strings.issueDetailTabChecks} (${it.size})" } ?: strings.issueDetailTabChecks
-                                            DetailTab.CONVERSATION -> strings.issueDetailTabChat
-                                        }
-                                        val icon = when (tab) {
-                                            DetailTab.CONVERSATION -> Lucide.MessageSquare
-                                            DetailTab.CHECKS -> Lucide.CircleCheck
-                                            DetailTab.FILES -> Lucide.FileDiff
-                                        }
-                                        Tab(
-                                            selected = selectedTab == tab,
-                                            onClick = { selectedTab = tab },
-                                            text = {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    Icon(icon, contentDescription = null, modifier = Modifier.size(15.dp))
-                                                    Text(label, maxLines = 1, softWrap = false)
-                                                }
+                                if (expressiveUiEnabled) {
+                                    MaxxingDockConnectedPillGroup(
+                                        items = availableDetailTabs,
+                                        selectedPredicate = { selectedTab == it },
+                                        labelProvider = { tab ->
+                                            when (tab) {
+                                                DetailTab.FILES -> "${strings.issueDetailTabFiles} (${item.changedFilesCount})"
+                                                DetailTab.CHECKS -> checkRuns?.let { "${strings.issueDetailTabChecks} (${it.size})" } ?: strings.issueDetailTabChecks
+                                                DetailTab.CONVERSATION -> strings.issueDetailTabChat
                                             }
-                                        )
+                                        },
+                                        iconProvider = { tab ->
+                                            when (tab) {
+                                                DetailTab.CONVERSATION -> Lucide.MessageSquare
+                                                DetailTab.CHECKS -> Lucide.CircleCheck
+                                                DetailTab.FILES -> Lucide.FileDiff
+                                            }
+                                        },
+                                        onSelect = { selectedTab = it },
+                                        fillEqualWidth = true,
+                                        unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                    )
+                                } else {
+                                    PrimaryScrollableTabRow(
+                                        selectedTabIndex = availableDetailTabs.indexOf(selectedTab).coerceAtLeast(0),
+                                        containerColor = Color.Transparent,
+                                        edgePadding = 0.dp
+                                    ) {
+                                        availableDetailTabs.forEach { tab ->
+                                            val label = when (tab) {
+                                                DetailTab.FILES -> "${strings.issueDetailTabFiles} (${item.changedFilesCount})"
+                                                DetailTab.CHECKS -> checkRuns?.let { "${strings.issueDetailTabChecks} (${it.size})" } ?: strings.issueDetailTabChecks
+                                                DetailTab.CONVERSATION -> strings.issueDetailTabChat
+                                            }
+                                            val icon = when (tab) {
+                                                DetailTab.CONVERSATION -> Lucide.MessageSquare
+                                                DetailTab.CHECKS -> Lucide.CircleCheck
+                                                DetailTab.FILES -> Lucide.FileDiff
+                                            }
+                                            Tab(
+                                                selected = selectedTab == tab,
+                                                onClick = { selectedTab = tab },
+                                                text = {
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                    ) {
+                                                        Icon(icon, contentDescription = null, modifier = Modifier.size(15.dp))
+                                                        Text(label, maxLines = 1, softWrap = false)
+                                                    }
+                                                }
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (selectedTab == DetailTab.CONVERSATION || !isPr) {
+                    val renderConversationTab: @Composable () -> Unit = {
+                        PullToRefreshBox(
+                            isRefreshing = isRefreshing,
+                            onRefresh = { loadDetail(forceRefresh = true) },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(
@@ -860,7 +998,13 @@ private fun IssuePullDetailPaneContent(
                                         }
                                     },
                                     onToggleDraft = toggleDraft,
-                                    supportsDraftToggle = capabilities.supportsDraftToggle
+                                    supportsDraftToggle = capabilities.supportsDraftToggle,
+                                    onEditContent = if (canEditIssueOrPullContent(item.viewerCanUpdate, capabilities.supportsGraphQl)) {
+                                        {
+                                            editContentState = editContentState.start(item.title, item.body)
+                                            showEditContentDialog = true
+                                        }
+                                    } else null
                                 )
                             }
 
@@ -952,59 +1096,48 @@ private fun IssuePullDetailPaneContent(
                                 )
                             }
                         }
-                    } else if (selectedTab == DetailTab.CHECKS) {
+                        }
+                    }
+
+                    val renderChecksTab: @Composable () -> Unit = {
                         val runs = checkRuns
-                        val checksRef = resolveChecksRef(item.headRefOid, item.headRefName)
+                        PullToRefreshBox(
+                            isRefreshing = checksLoading && !runs.isNullOrEmpty(),
+                            onRefresh = {
+                                checksRef?.let { loadChecks(it, forceRefresh = true) } ?: loadDetail(forceRefresh = true)
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
                         when (checksViewState(checksLoading, checksError, runs)) {
                             ChecksViewState.LOADING -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Box(
+                                    Modifier.fillMaxSize().padding(bottom = if (expressiveUiEnabled) MaxxingDockBottomInset else 0.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     MaxxingLoadingState(message = strings.issueLoadingChecks)
                                 }
                             }
                             ChecksViewState.ERROR -> {
-                                Column(
-                                    modifier = Modifier.fillMaxSize().padding(32.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    val errorText = checksError.orEmpty()
-                                    // Translated messages already start with the heading; do not show it twice.
-                                    if (!errorText.startsWith(strings.failedLoadCiChecks)) {
-                                        Text(strings.failedLoadCiChecks, style = MaterialTheme.typography.titleMedium)
-                                        Spacer(Modifier.height(6.dp))
-                                    }
-                                    Text(
-                                        text = errorText,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.error
+                                val errorText = checksError.orEmpty()
+                                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                    MaxxingCenteredEmptyState(
+                                        icon = Lucide.ShieldAlert,
+                                        title = if (!errorText.startsWith(strings.failedLoadCiChecks)) strings.failedLoadCiChecks else errorText,
+                                        subtitle = if (!errorText.startsWith(strings.failedLoadCiChecks)) errorText else null,
+                                        actionLabel = if (checksRef != null) strings.retry else null,
+                                        onAction = checksRef?.let { ref -> { loadChecks(ref, forceRefresh = true) } },
+                                        iconTint = MaterialTheme.colorScheme.error
                                     )
-                                    if (checksRef != null) {
-                                        Spacer(Modifier.height(12.dp))
-                                        Button(onClick = { loadChecks(checksRef, forceRefresh = true) }) { Text(strings.retry) }
-                                    }
                                 }
                             }
                             ChecksViewState.EMPTY -> {
-                                Column(
-                                    modifier = Modifier.fillMaxSize().padding(32.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center
-                                ) {
-                                    Icon(
-                                        Lucide.CircleCheck,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(44.dp),
-                                        tint = MaterialTheme.colorScheme.primary
+                                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                                    MaxxingCenteredEmptyState(
+                                        icon = Lucide.CircleCheck,
+                                        title = strings.issueNoChecks,
+                                        actionLabel = if (checksRef != null) strings.issueRefreshChecks else null,
+                                        onAction = checksRef?.let { ref -> { loadChecks(ref, forceRefresh = true) } }
                                     )
-                                    Spacer(Modifier.height(10.dp))
-                                    Text(strings.issueNoChecks, style = MaterialTheme.typography.titleMedium)
-                                    if (checksRef != null) {
-                                        Spacer(Modifier.height(10.dp))
-                                        FilledTonalButton(
-                                            enabled = !checksLoading,
-                                            onClick = { loadChecks(checksRef, forceRefresh = true) }
-                                        ) { Text(strings.issueRefreshChecks) }
-                                    }
                                 }
                             }
                             ChecksViewState.LIST -> {
@@ -1033,14 +1166,6 @@ private fun IssuePullDetailPaneContent(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.weight(1f)
                                             )
-                                            if (checksRef != null) {
-                                                IconButton(
-                                                    enabled = !checksLoading,
-                                                    onClick = { loadChecks(checksRef, forceRefresh = true) }
-                                                ) {
-                                                    Icon(Lucide.RefreshCw, contentDescription = strings.issueRefreshChecksDesc, modifier = Modifier.size(16.dp))
-                                                }
-                                            }
                                         }
                                     }
                                     items(items = shownRuns, key = { it.id }, contentType = { "check_run" }) { cr ->
@@ -1129,13 +1254,10 @@ private fun IssuePullDetailPaneContent(
                                 }
                             }
                         }
-                    } else {
-                        val expandedFiles = remember(targetKey, files) {
-                            mutableStateMapOf<String, Boolean>().apply {
-                                val defaultOpen = files.size <= PULL_FILES_COMPACT_MAX_COUNT
-                                files.forEach { put(it.filename, defaultOpen) }
-                            }
                         }
+                    }
+
+                    val renderFilesTab: @Composable () -> Unit = {
                         var fileFilterQuery by remember(targetKey) { mutableStateOf("") }
                         val showFileFilter = files.size > PULL_FILES_COMPACT_MAX_COUNT
                         // If a refresh shrinks the PR below the threshold the field disappears, so drop its query too.
@@ -1144,6 +1266,11 @@ private fun IssuePullDetailPaneContent(
                             filterPullFiles(files, activeFileFilter)
                         }
                         val focusManager = LocalFocusManager.current
+                        PullToRefreshBox(
+                            isRefreshing = isRefreshing || (filesLoading && files.isNotEmpty()),
+                            onRefresh = { loadDetail(forceRefresh = true) },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(
@@ -1155,47 +1282,51 @@ private fun IssuePullDetailPaneContent(
                                     legacyBottom = 96.dp
                                 )
                             ),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (files.isNotEmpty()) {
                                 item(key = "files_review_mode_banner", contentType = "review_mode_banner") {
                                     val viewedStates = reviewSyncState?.viewedStates.orEmpty()
                                     val viewedFilesCount = files.count { viewedStates[it.filename] == FileViewedState.VIEWED }
                                     val pendingDraftCount = reviewSyncState?.pendingReview?.comments?.size ?: 0
-                                    ElevatedCard(
+                                    Surface(
                                         onClick = {
                                             reviewModeInitialFilename = null
                                             showReviewMode = true
                                         },
-                                        shape = MaterialTheme.shapes.large,
-                                        colors = CardDefaults.elevatedCardColors(
-                                            containerColor = GraphiteContrast.reviewStartCardContainer(
-                                                MaterialTheme.colorScheme,
-                                                graphitePalette
-                                            )
-                                        ),
+                                        shape = RoundedCornerShape(24.dp),
+                                        color = if (graphitePalette) {
+                                            MaterialTheme.colorScheme.surfaceContainerHigh
+                                        } else {
+                                            MaterialTheme.colorScheme.secondaryContainer
+                                        },
+                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(bottom = 10.dp)
+                                            .padding(bottom = 4.dp)
                                     ) {
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                                .padding(horizontal = 16.dp, vertical = 14.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
                                             Icon(
                                                 Lucide.ListChecks,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(20.dp)
+                                                modifier = Modifier.size(22.dp)
                                             )
-                                            Column(modifier = Modifier.weight(1f)) {
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                                            ) {
                                                 Text(
                                                     text = strings.reviewModeTitle,
                                                     style = MaterialTheme.typography.titleSmall,
-                                                    fontWeight = FontWeight.SemiBold
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MaterialTheme.colorScheme.onSurface
                                                 )
                                                 Text(
                                                     text = strings.reviewModeBannerSubtitle,
@@ -1295,22 +1426,103 @@ private fun IssuePullDetailPaneContent(
                                     )
                                 }
                             }
-                            visibleFiles.forEach { file ->
-                                val isExpanded = expandedFiles[file.filename] ?: true
-                                diffFileLazyItems(
-                                    file = file,
-                                    expanded = isExpanded,
-                                    onToggleExpand = { expandedFiles[file.filename] = !isExpanded },
-                                    onOpenFullScreen = { fullScreenDiffFile = file },
-                                    onCommentFile = if (!item.headRefOid.isNullOrBlank()) {
-                                        {
-                                            diffCommentBody = ""
-                                            diffCommentError = null
-                                            pendingDiffCommentTarget = Triple(file.filename, null, "RIGHT")
+                            items(
+                                items = visibleFiles,
+                                key = { "file_row_${it.filename}" },
+                                contentType = { "pull_file_row" }
+                            ) { file ->
+                                val statusColor = when (file.status) {
+                                    dev.maxxing.github.model.FileChangeStatus.ADDED -> Color(0xFF16A34A)
+                                    dev.maxxing.github.model.FileChangeStatus.REMOVED -> MaterialTheme.colorScheme.error
+                                    dev.maxxing.github.model.FileChangeStatus.RENAMED -> MaterialTheme.colorScheme.tertiary
+                                    else -> MaterialTheme.colorScheme.primary
+                                }
+                                val fileName = file.filename.substringAfterLast('/')
+                                val dirPath = file.filename.substringBeforeLast('/', "")
+                                Surface(
+                                    onClick = { fullScreenDiffFile = file },
+                                    shape = RoundedCornerShape(18.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Lucide.FileCode,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                        ) {
+                                            Text(
+                                                text = fileName,
+                                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            if (dirPath.isNotEmpty()) {
+                                                Text(
+                                                    text = dirPath,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
                                         }
-                                    } else null
-                                )
+                                        ExpressiveStatusPill(
+                                            label = strings.fileStatusBadge(file.status),
+                                            containerColor = statusColor.copy(alpha = 0.2f),
+                                            contentColor = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Text(
+                                            text = "+${file.additions}",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                            color = Color(0xFF16A34A),
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                        Text(
+                                            text = "-${file.deletions}",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                            color = MaterialTheme.colorScheme.error,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false
+                                        )
+                                    }
+                                }
                             }
+                        }
+                        }
+                    }
+
+                    if (isPr) {
+                        MaxxingSwipeableTabPager(
+                            tabs = availableDetailTabs,
+                            selectedTab = selectedTab,
+                            onSelectTab = { selectedTab = it },
+                            modifier = Modifier.weight(1f).fillMaxWidth()
+                        ) { tab ->
+                            when (tab) {
+                                DetailTab.CONVERSATION -> renderConversationTab()
+                                DetailTab.CHECKS -> renderChecksTab()
+                                DetailTab.FILES -> renderFilesTab()
+                            }
+                        }
+                    } else {
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            renderConversationTab()
                         }
                     }
                 }
@@ -1327,13 +1539,24 @@ private fun IssuePullDetailPaneContent(
                 )
 
                 if (LocalExpressiveUiEnabled.current) {
+                    val hasActiveChildOverlay = showReviewMode ||
+                        fullScreenDiffFile != null ||
+                        showCommentDialog ||
+                        showReviewDialog ||
+                        editingComment != null ||
+                        pendingDiffCommentTarget != null ||
+                        openedActionsTarget != null
                     // Contextual 3-slot bottom dock: [←] [Comment] [Close/Reopen] (+ compact PR bar when open PR)
-                    Column(
+                    MaxxingDockAppearTransition(
+                        visible = !hasActiveChildOverlay,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
                             .navigationBarsPadding()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -1445,6 +1668,7 @@ private fun IssuePullDetailPaneContent(
                             }
                         )
                     }
+                    }
                 } else {
                     // Legacy MD3E Floating Action Toolbar at bottom
                     IssuePullFloatingToolbar(
@@ -1539,7 +1763,10 @@ private fun IssuePullDetailPaneContent(
             allowedMergeMethods = allowedMergeMethods,
             onSelectMergeMethod = { selectedMergeMethod = it },
             onSyncStateUpdated = { reviewSyncState = it },
-            onReloadDetail = { loadDetail(forceRefresh = true) },
+            onReloadDetail = { refreshReviewSync ->
+                loadDetail(forceRefresh = true, refreshReviewSync = refreshReviewSync)
+            },
+            reviewSyncSession = reviewSyncSession,
             onMergeClick = { method -> pendingMergeConfirmMethod = method },
             onMessage = onMessage,
             onDismiss = { showReviewMode = false },
@@ -1552,6 +1779,7 @@ private fun IssuePullDetailPaneContent(
         val canInlineComment = !detail?.headRefOid.isNullOrBlank()
         val hasDialogAbove = showCommentDialog ||
             showReviewDialog ||
+            showEditContentDialog ||
             pendingDiffCommentTarget != null ||
             editingComment != null ||
             deletingComment != null ||
@@ -1702,6 +1930,91 @@ private fun IssuePullDetailPaneContent(
         )
     }
 
+    val editContentItem = detail
+    if (showEditContentDialog && editContentItem != null) {
+        val isPrKind = editContentItem.kind == IssueOrPullKind.PULL_REQUEST
+        MaxxingFullScreenEditorScaffold(
+            title = if (isPrKind) strings.issueEditPullTitle else strings.issueEditIssueTitle,
+            subtitle = "${editContentItem.repoFullName} #${editContentItem.number}",
+            saveLabel = strings.save,
+            canSave = editContentState.canSave && !attachmentController.isUploading,
+            isSubmitting = editContentState.isSubmitting,
+            errorMsg = editContentState.errorMessage,
+            bodyValue = editContentState.body,
+            onBodyChange = { editContentState = editContentState.updateBody(it) },
+            bodyLabel = strings.issueEditBodyLabel,
+            supportsMarkdownPreview = true,
+            onAttachMedia = {
+                attachmentController.attach { snippet ->
+                    editContentState = editContentState.updateBody(
+                        appendAttachmentMarkdown(editContentState.body, snippet)
+                    )
+                }
+            },
+            isAttachingMedia = attachmentController.isUploading,
+            onDismiss = {
+                if (!editContentState.isSubmitting) {
+                    showEditContentDialog = false
+                    editContentState = IssuePullContentEditState()
+                }
+            },
+            onSave = {
+                if (editContentState.isSubmitting || attachmentController.isUploading) {
+                    return@MaxxingFullScreenEditorScaffold
+                }
+                if (!editContentItem.viewerCanUpdate ||
+                    !container.repository.activeCapabilities().supportsGraphQl
+                ) {
+                    return@MaxxingFullScreenEditorScaffold
+                }
+                val nextState = editContentState.beginSubmit()
+                    ?: return@MaxxingFullScreenEditorScaffold
+                editContentState = nextState
+                val title = nextState.title.trim()
+                val body = nextState.body
+                scope.launch {
+                    executeIssuePullContentEditSave(
+                        currentState = { editContentState },
+                        applyState = { editContentState = it },
+                        update = {
+                            container.repository.updateIssueOrPullContent(
+                                owner = target.owner,
+                                repo = target.repo,
+                                number = target.number,
+                                nodeId = editContentItem.id,
+                                kind = editContentItem.kind,
+                                title = title,
+                                body = body
+                            )
+                        },
+                        failedMessage = if (isPrKind) strings.failedUpdatePullRequest else strings.failedUpdateIssue,
+                        errorMessage = { err, fallback -> strings.errorMessage(err, fallback) },
+                        onMessage = onMessage,
+                        onUpdated = {
+                            showEditContentDialog = false
+                            detail = detail?.copy(title = title, body = body)
+                            onMessage(
+                                if (isPrKind) strings.pullRequestUpdatedMessage
+                                else strings.issueUpdatedMessage
+                            )
+                            loadDetail(forceRefresh = true)
+                        }
+                    )
+                }
+            },
+            headerContent = {
+                OutlinedTextField(
+                    value = editContentState.title,
+                    onValueChange = { editContentState = editContentState.updateTitle(it) },
+                    enabled = !editContentState.isSubmitting,
+                    label = { Text(strings.repoIssueTitleLabel) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        )
+    }
+
     if (showLabelsDialog) {
         RepoLabelsPickerDialog(
             title = strings.issueManageLabelsTitle,
@@ -1735,35 +2048,7 @@ private fun IssuePullDetailPaneContent(
                 }
             },
             isBusy = actionBusy,
-            newLabelName = newLabelName,
-            onNewLabelNameChange = { newLabelName = it },
-            onCreateLabel = { name ->
-                scope.launch {
-                    actionBusy = true
-                    container.repository.createRepoLabel(target.owner, target.repo, name, newLabelColor)
-                        .onSuccess { created ->
-                            availableLabels = (availableLabels + created).distinctBy { it.name }
-                            selectedLabelNames = selectedLabelNames + created.name
-                            newLabelName = ""
-                            onMessage(strings.createdLabelMessage(created.name))
-                        }
-                        .onFailure { onMessage(strings.errorMessage(it, strings.failedCreateLabel)) }
-                    actionBusy = false
-                }
-            },
-            onDeleteLabel = { label ->
-                scope.launch {
-                    actionBusy = true
-                    container.repository.deleteRepoLabel(target.owner, target.repo, label.name)
-                        .onSuccess {
-                            availableLabels = availableLabels.filterNot { it.name == label.name }
-                            selectedLabelNames = selectedLabelNames - label.name
-                            onMessage(strings.labelDeletedMessage(label.name))
-                        }
-                        .onFailure { onMessage(strings.errorMessage(it, strings.failedDeleteLabel)) }
-                    actionBusy = false
-                }
-            }
+            canCreateLabel = false
         )
     }
 
@@ -2681,7 +2966,8 @@ internal fun DetailHeaderCard(
     onEditMilestone: () -> Unit,
     onRequestReviewers: () -> Unit,
     onToggleDraft: () -> Unit,
-    supportsDraftToggle: Boolean = true
+    supportsDraftToggle: Boolean = true,
+    onEditContent: (() -> Unit)? = null
 ) {
     val strings = appStrings()
     val graphitePalette = LocalGraphitePalette.current
@@ -2789,11 +3075,7 @@ internal fun DetailHeaderCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = when {
-                            viewedFilesCount > 0 -> strings.reviewModeHeaderResumeCta(viewedFilesCount, filesCount)
-                            filesCount == 1 -> strings.reviewModeHeaderCtaOne(filesCount)
-                            else -> strings.reviewModeHeaderCtaOther(filesCount)
-                        },
+                        text = strings.reviewModeTitle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -2839,11 +3121,18 @@ internal fun DetailHeaderCard(
             val canAccessPrMeta = item.kind == IssueOrPullKind.PULL_REQUEST &&
                 item.state == IssueOrPullState.OPEN &&
                 (item.viewerCanEditMetadata || item.viewerCanUpdate)
-            if (item.viewerCanEditMetadata || canAccessPrMeta) {
+            if (item.viewerCanEditMetadata || canAccessPrMeta || onEditContent != null) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    if (onEditContent != null) {
+                        AssistChip(
+                            onClick = onEditContent,
+                            leadingIcon = { Icon(Lucide.Pencil, contentDescription = null, modifier = Modifier.size(14.dp)) },
+                            label = { Text(strings.issueEditContentAction) }
+                        )
+                    }
                     if (item.viewerCanEditMetadata) {
                         AssistChip(
                             onClick = onEditLabels,

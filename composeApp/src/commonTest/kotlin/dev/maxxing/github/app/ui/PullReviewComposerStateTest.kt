@@ -142,7 +142,10 @@ class PullReviewComposerStateTest {
         assertEquals(submitting, submitting.open(draft.copy(commentBody = "Replacement draft")))
 
         val failed = submitting.failSubmit("Network error")
-        assertEquals("Changed body", failed.updateDraft { it.copy(commentBody = "Changed body") }.draft?.commentBody)
+        assertEquals("Submitted body", failed.draft?.commentBody)
+        val edited = failed.updateDraft { it.copy(commentBody = "Changed body") }
+        assertEquals("Changed body", edited.draft?.commentBody)
+        assertNull(edited.errorMessage)
     }
 
     @Test
@@ -158,5 +161,131 @@ class PullReviewComposerStateTest {
         assertNull(edited.errorMessage)
         assertEquals("First attempt, revised", edited.draft?.commentBody)
         assertEquals(draft.target, edited.draft?.target)
+    }
+
+    @Test
+    fun threadReplyComposerRetainsBodyAcrossFailureAndClearsOnSuccess() {
+        val opened = ReviewThreadReplyState().open("PRRT_1")
+        assertEquals("PRRT_1", opened.threadId)
+        assertFalse(opened.canSubmit)
+        val submitting = opened.updateBody("  Fixed typo  ").beginSubmit()
+        assertTrue(submitting.isSubmitting)
+        assertFalse(submitting.canSubmit)
+        assertEquals(submitting, submitting.updateBody("Changed"))
+        assertEquals(submitting, submitting.cancel())
+        assertEquals(submitting, submitting.open("PRRT_2"))
+        val failed = submitting.failSubmit("Network error")
+        assertFalse(failed.isSubmitting)
+        assertEquals("  Fixed typo  ", failed.body)
+        assertEquals("Network error", failed.errorMessage)
+        val edited = failed.updateBody("  Fixed typo, retry  ")
+        assertNull(edited.errorMessage)
+        assertEquals("PRRT_1", edited.threadId)
+        assertEquals(ReviewThreadReplyState(), edited.beginSubmit().succeedSubmit())
+    }
+
+    @Test
+    fun threadReplyComposerSwitchesThreadsAndDisallowsBlankSubmit() {
+        val opened = ReviewThreadReplyState().open("PRRT_1").updateBody("First thread reply")
+        val switched = opened.open("PRRT_2")
+        assertEquals("PRRT_2", switched.threadId)
+        assertEquals("", switched.body)
+        assertEquals(opened, opened.open("PRRT_1"))
+        val blank = ReviewThreadReplyState().open("PRRT_1").updateBody("   ")
+        assertFalse(blank.canSubmit)
+        assertEquals(blank, blank.beginSubmit())
+        assertEquals(ReviewThreadReplyState(), opened.cancel())
+    }
+
+    @Test
+    fun threadReplyComposerRejectsBlankThreadIds() {
+        val initial = ReviewThreadReplyState()
+        assertEquals(initial, initial.open(""))
+        assertEquals(initial, initial.open("   "))
+        assertFalse(ReviewThreadReplyState(threadId = "  ").canSubmit)
+        assertFalse(ReviewThreadReplyState(threadId = "PRRT_1").updateBody("   ").canSubmit)
+        val blankState = ReviewThreadReplyState(threadId = "  ").updateBody("ignored")
+        assertEquals("  ", blankState.threadId)
+        assertEquals("", blankState.body)
+    }
+
+    @Test
+    fun reviewModeBackCancelsVisibleReplyAndIgnoresHiddenSubmittingOrOverlay() {
+        assertEquals(
+            ReviewModeBackDecision(enabled = true, action = ReviewModeBackAction.DISMISS),
+            reviewModeBackDecision(
+                hasBlockingOverlay = false,
+                replyState = ReviewThreadReplyState(),
+                replyComposerVisible = false
+            )
+        )
+        assertEquals(
+            ReviewModeBackDecision(enabled = false, action = ReviewModeBackAction.NONE),
+            reviewModeBackDecision(
+                hasBlockingOverlay = true,
+                replyState = ReviewThreadReplyState(),
+                replyComposerVisible = false
+            )
+        )
+        val open = ReviewThreadReplyState().open("PRRT_1").updateBody("Draft reply")
+        assertEquals(
+            ReviewModeBackDecision(enabled = true, action = ReviewModeBackAction.CANCEL_REPLY),
+            reviewModeBackDecision(
+                hasBlockingOverlay = false,
+                replyState = open,
+                replyComposerVisible = true
+            )
+        )
+        // Hidden composer on another file must not swallow system back.
+        assertEquals(
+            ReviewModeBackDecision(enabled = true, action = ReviewModeBackAction.DISMISS),
+            reviewModeBackDecision(
+                hasBlockingOverlay = false,
+                replyState = open,
+                replyComposerVisible = false
+            )
+        )
+        val submitting = open.beginSubmit()
+        assertEquals(
+            ReviewModeBackDecision(enabled = true, action = ReviewModeBackAction.NONE),
+            reviewModeBackDecision(
+                hasBlockingOverlay = false,
+                replyState = submitting,
+                replyComposerVisible = true
+            )
+        )
+        assertEquals(open.body, submitting.body)
+        assertTrue(submitting.cancel().isSubmitting)
+        assertEquals(submitting, submitting.cancel())
+
+        // While a mutation is in flight, back cannot dismiss Review Mode. A visible
+        // non-submitting composer still cancels itself first; a hidden one is consumed.
+        assertEquals(
+            ReviewModeBackDecision(enabled = true, action = ReviewModeBackAction.NONE),
+            reviewModeBackDecision(
+                hasBlockingOverlay = false,
+                replyState = ReviewThreadReplyState(),
+                replyComposerVisible = false,
+                dismissBlocked = true
+            )
+        )
+        assertEquals(
+            ReviewModeBackDecision(enabled = true, action = ReviewModeBackAction.CANCEL_REPLY),
+            reviewModeBackDecision(
+                hasBlockingOverlay = false,
+                replyState = open,
+                replyComposerVisible = true,
+                dismissBlocked = true
+            )
+        )
+        assertEquals(
+            ReviewModeBackDecision(enabled = true, action = ReviewModeBackAction.NONE),
+            reviewModeBackDecision(
+                hasBlockingOverlay = false,
+                replyState = open,
+                replyComposerVisible = false,
+                dismissBlocked = true
+            )
+        )
     }
 }

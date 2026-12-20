@@ -99,18 +99,17 @@ internal fun RepoReleasesTabContent(
                 modifier = Modifier.weight(1f)
             )
             if (canCreateRelease) {
-                OutlinedButton(
-                    onClick = onOpenCreateRelease,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(strings.releasesNew, maxLines = 1, softWrap = false)
-                }
+                MaxxingHeaderActionButton(
+                    label = strings.releasesNew,
+                    icon = Lucide.Plus,
+                    onClick = onOpenCreateRelease
+                )
             }
-            IconButton(onClick = onRefresh) {
-                Icon(Lucide.RefreshCw, contentDescription = strings.refreshReleasesDesc)
-            }
+            MaxxingHeaderIconButton(
+                icon = Lucide.RefreshCw,
+                contentDescription = strings.refreshReleasesDesc,
+                onClick = onRefresh
+            )
         }
 
         if (tags.isNotEmpty()) {
@@ -272,9 +271,11 @@ private fun ReleaseCard(
                     }
                 }
                 if (release.htmlUrl.isNotBlank()) {
-                    IconButton(onClick = { openUrlInBrowser(release.htmlUrl) }) {
-                        Icon(Lucide.ExternalLink, contentDescription = strings.openReleaseInBrowserDesc)
-                    }
+                    MaxxingHeaderIconButton(
+                        icon = Lucide.ExternalLink,
+                        contentDescription = strings.openReleaseInBrowserDesc,
+                        onClick = { openUrlInBrowser(release.htmlUrl) }
+                    )
                 }
             }
 

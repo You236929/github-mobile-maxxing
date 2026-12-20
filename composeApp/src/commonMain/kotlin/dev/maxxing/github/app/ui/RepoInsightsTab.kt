@@ -99,14 +99,11 @@ internal fun RepoInsightsTabContent(
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        FilledTonalButton(
-                            onClick = onRefresh,
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(Lucide.RefreshCw, contentDescription = null, modifier = Modifier.size(15.dp))
-                            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                            Text(strings.refresh, maxLines = 1, softWrap = false)
-                        }
+                        MaxxingHeaderIconButton(
+                            icon = Lucide.RefreshCw,
+                            contentDescription = strings.refresh,
+                            onClick = onRefresh
+                        )
                     }
                 }
 

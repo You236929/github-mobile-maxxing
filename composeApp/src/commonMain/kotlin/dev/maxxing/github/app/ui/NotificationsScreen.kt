@@ -608,19 +608,24 @@ fun NotificationsScreen(
                                 }
                                 when {
                                     isLoading && threads.isEmpty() -> {
-                                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                        Box(
+                                            Modifier
+                                                .fillMaxSize()
+                                                .padding(bottom = if (expressiveUiEnabled) MaxxingDockBottomInset else 0.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
                                             MaxxingLoadingState(message = strings.syncingNotifications)
                                         }
                                     }
 
                                     errorMsg != null && threads.isEmpty() -> {
-                                        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                                            Text(
-                                                text = errorMsg!!,
-                                                color = MaterialTheme.colorScheme.error,
-                                                style = MaterialTheme.typography.bodyLarge
-                                            )
-                                        }
+                                        MaxxingCenteredEmptyState(
+                                            icon = Lucide.Inbox,
+                                            title = errorMsg!!,
+                                            actionLabel = strings.retry,
+                                            onAction = { loadNotifications(forceRefresh = true) },
+                                            iconTint = MaterialTheme.colorScheme.error
+                                        )
                                     }
 
                                     pageThreads.isEmpty() -> {

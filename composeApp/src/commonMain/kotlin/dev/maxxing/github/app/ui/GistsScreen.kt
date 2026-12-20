@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -47,6 +48,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -64,6 +67,7 @@ import com.composables.icons.lucide.MessageSquare
 import com.composables.icons.lucide.Pencil
 import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.RefreshCw
+import com.composables.icons.lucide.ShieldAlert
 import com.composables.icons.lucide.Star
 import com.composables.icons.lucide.Trash2
 import dev.maxxing.github.app.AppContainer
@@ -188,6 +192,9 @@ fun GistsScreen(
         loadGists(forceRefresh = false)
     }
 
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
+    var gistsDeckExpanded by remember(targetUser) { mutableStateOf(false) }
+
     Box(modifier = Modifier.fillMaxSize()) {
         val headerTracker = remember { RepoHeaderCollapseTracker() }
         val headerNestedScroll = remember(headerTracker) { headerTracker.toNestedScrollConnection() }
@@ -203,11 +210,16 @@ fun GistsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 12.dp, vertical = headerVerticalPadding)
+                        .padding(horizontal = 16.dp, vertical = headerVerticalPadding)
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onBack) {
-                            Icon(Lucide.ArrowLeft, contentDescription = strings.back)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (!expressiveUiEnabled) {
+                            IconButton(onClick = onBack) {
+                                Icon(Lucide.ArrowLeft, contentDescription = strings.back)
+                            }
                         }
                         Text(
                             text = if (targetUser != null) strings.userGistsTitle(targetUser) else strings.gistsTitle,
@@ -216,26 +228,25 @@ fun GistsScreen(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f)
                         )
-                        if (targetUser == null) {
-                            FilledTonalButton(
+                        if (!expressiveUiEnabled && targetUser == null) {
+                            MaxxingHeaderActionButton(
+                                label = strings.newAction,
+                                icon = Lucide.Plus,
                                 onClick = {
                                     editingDetail = null
                                     mutationError = null
                                     showEditorDialog = true
                                 }
-                            ) {
-                                Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(strings.newAction)
-                            }
-                            Spacer(Modifier.width(4.dp))
+                            )
                         }
-                        IconButton(onClick = { loadGists(forceRefresh = true) }) {
-                            Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
-                        }
+                        MaxxingHeaderIconButton(
+                            icon = Lucide.RefreshCw,
+                            contentDescription = strings.refresh,
+                            onClick = { loadGists(forceRefresh = true) }
+                        )
                     }
 
-                    if (targetUser == null) {
+                    if (!expressiveUiEnabled && targetUser == null) {
                         MaxxingCollapsibleSection(visible = !headerTracker.isCollapsed) {
                             Column {
                                 Spacer(Modifier.height(6.dp))
@@ -295,33 +306,43 @@ fun GistsScreen(
                 val list = gists
                 when {
                     isLoading && list == null -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .padding(bottom = if (expressiveUiEnabled) MaxxingDockBottomInset else 0.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             MaxxingLoadingState(message = strings.loadingGists)
                         }
                     }
                     errorMsg != null && list.isNullOrEmpty() -> {
-                        Column(
-                            modifier = Modifier.fillMaxSize().padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(errorMsg!!, color = MaterialTheme.colorScheme.error)
-                            Spacer(Modifier.height(10.dp))
-                            FilledTonalButton(onClick = { loadGists(forceRefresh = true) }) { Text(strings.retry) }
+                        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            MaxxingCenteredEmptyState(
+                                icon = Lucide.ShieldAlert,
+                                title = errorMsg!!,
+                                actionLabel = strings.retry,
+                                onAction = { loadGists(forceRefresh = true) },
+                                iconTint = MaterialTheme.colorScheme.error
+                            )
                         }
                     }
                     list.isNullOrEmpty() -> {
-                        Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Icon(Lucide.FileCode, contentDescription = null, modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(strings.noGistsFound, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                            MaxxingCenteredEmptyState(
+                                icon = Lucide.FileCode,
+                                title = strings.noGistsFound
+                            )
                         }
                     }
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                top = 12.dp,
+                                end = 16.dp,
+                                bottom = rememberMaxxingDockBottomPadding()
+                            ),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(items = list, key = { it.id }) { summary ->
@@ -335,6 +356,85 @@ fun GistsScreen(
                     }
                 }
             }
+        }
+
+        if (expressiveUiEnabled) {
+            MaxxingDockExpandableHost(
+                expanded = gistsDeckExpanded,
+                onDismiss = { gistsDeckExpanded = false },
+                visible = selectedDetail == null && !showEditorDialog,
+                topBar = { compact ->
+                    MaxxingDockThreeSlotBar(
+                        onBack = {
+                            if (gistsDeckExpanded) {
+                                gistsDeckExpanded = false
+                            } else {
+                                onBack()
+                            }
+                        },
+                        compact = compact,
+                        centerContent = {
+                            if (targetUser == null) {
+                                MaxxingDockPillButton(
+                                    label = activeTab.localizedLabel(strings),
+                                    leadingIcon = if (activeTab == GistsTab.STARRED) MaxxingFilledIcons.Star else Lucide.FileCode,
+                                    expandable = true,
+                                    expanded = gistsDeckExpanded,
+                                    onClick = { gistsDeckExpanded = !gistsDeckExpanded }
+                                )
+                            } else {
+                                MaxxingDockPillButton(
+                                    label = strings.userGistsTitle(targetUser),
+                                    leadingIcon = Lucide.FileCode,
+                                    onClick = { loadGists(forceRefresh = true) }
+                                )
+                            }
+                        },
+                        rightContent = {
+                            if (targetUser == null) {
+                                MaxxingDockCircleButton(
+                                    icon = Lucide.Plus,
+                                    contentDescription = strings.newAction,
+                                    onClick = {
+                                        gistsDeckExpanded = false
+                                        editingDetail = null
+                                        mutationError = null
+                                        showEditorDialog = true
+                                    },
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            } else {
+                                MaxxingDockCircleButton(
+                                    icon = Lucide.RefreshCw,
+                                    contentDescription = strings.refresh,
+                                    onClick = { loadGists(forceRefresh = true) }
+                                )
+                            }
+                        }
+                    )
+                },
+                expandedTray = {
+                    if (targetUser == null) {
+                        MaxxingDockConnectedPillGroup(
+                            items = GistsTab.entries,
+                            selectedPredicate = { activeTab == it },
+                            labelProvider = { it.localizedLabel(strings) },
+                            iconProvider = { tab ->
+                                when (tab) {
+                                    GistsTab.MINE -> Lucide.FileCode
+                                    GistsTab.STARRED -> if (activeTab == GistsTab.STARRED) MaxxingFilledIcons.Star else Lucide.Star
+                                }
+                            },
+                            onSelect = { tab ->
+                                activeTab = tab
+                                gistsDeckExpanded = false
+                            },
+                            fillEqualWidth = true
+                        )
+                    }
+                }
+            )
         }
 
         MaxxingPredictiveOverlayHost(
@@ -617,98 +717,167 @@ private fun GistDetailView(
     onCopyLink: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onBack) {
-                        Icon(Lucide.ArrowLeft, contentDescription = appStrings().back)
-                    }
-                    Text(
-                        text = detail.files.firstOrNull()?.filename ?: detail.summary.id,
-                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
-                    StarActionButton(isStarred = detail.viewerHasStarred, onClick = onToggleStar)
-                    if (isOwner) {
-                        IconButton(onClick = onEdit) {
-                            Icon(Lucide.Pencil, contentDescription = appStrings().gistEditAction, modifier = Modifier.size(18.dp))
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
+    val strings = appStrings()
+    val gistUrl = resolveGistUrl(detail.summary)
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (!expressiveUiEnabled) {
+                            IconButton(onClick = onBack) {
+                                Icon(Lucide.ArrowLeft, contentDescription = strings.back)
+                            }
                         }
-                        IconButton(onClick = onDelete) {
-                            Icon(
-                                Lucide.Trash2,
-                                contentDescription = appStrings().gistDeleteAction,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(18.dp)
+                        Text(
+                            text = detail.files.firstOrNull()?.filename ?: detail.summary.id,
+                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (!expressiveUiEnabled) {
+                            StarActionButton(isStarred = detail.viewerHasStarred, onClick = onToggleStar)
+                        }
+                        if (isOwner) {
+                            MaxxingHeaderIconButton(
+                                icon = Lucide.Pencil,
+                                contentDescription = strings.gistEditAction,
+                                onClick = onEdit
+                            )
+                            MaxxingHeaderIconButton(
+                                icon = Lucide.Trash2,
+                                contentDescription = strings.gistDeleteAction,
+                                onClick = onDelete,
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                            )
+                        }
+                        if (gistUrl != null) {
+                            MaxxingHeaderIconButton(
+                                icon = Lucide.Copy,
+                                contentDescription = strings.copyGistLinkDesc,
+                                onClick = onCopyLink
+                            )
+                            MaxxingHeaderIconButton(
+                                icon = Lucide.ExternalLink,
+                                contentDescription = strings.openInBrowser,
+                                onClick = { openUrlInBrowser(gistUrl) }
                             )
                         }
                     }
-                    val gistUrl = resolveGistUrl(detail.summary)
-                    if (gistUrl != null) {
-                        IconButton(onClick = onCopyLink) {
-                            Icon(Lucide.Copy, contentDescription = appStrings().copyGistLinkDesc, modifier = Modifier.size(18.dp))
-                        }
-                        IconButton(onClick = { openUrlInBrowser(gistUrl) }) {
-                            Icon(Lucide.ExternalLink, contentDescription = appStrings().openInBrowser, modifier = Modifier.size(18.dp))
-                        }
+                    if (detail.summary.description.isNotBlank()) {
+                        Text(
+                            text = detail.summary.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
-                if (detail.summary.description.isNotBlank()) {
-                    Text(
-                        text = detail.summary.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 12.dp)
-                    )
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = 12.dp,
+                    end = 16.dp,
+                    bottom = rememberMaxxingDockBottomPadding()
+                ),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(items = detail.files, key = { it.filename }) { file ->
+                    ElevatedCard(
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = file.filename,
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                file.language?.takeIf { it.isNotBlank() }?.let { lang ->
+                                    Text(
+                                        text = lang,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (file.filename.endsWith(".md", ignoreCase = true)) {
+                                GitHubMarkdown(file.content)
+                            } else {
+                                CodeViewer(
+                                    code = file.content,
+                                    filename = file.filename,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 420.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
 
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(items = detail.files, key = { it.filename }) { file ->
-                ElevatedCard(
-                    shape = MaterialTheme.shapes.large,
-                    colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = file.filename,
-                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                                modifier = Modifier.weight(1f)
+        if (expressiveUiEnabled) {
+            val isLightTheme = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+            val starCheckedBg = if (isLightTheme) Color(0xFFFEF3C7) else Color(0xFF453208)
+            val starIconTint = if (isLightTheme) Color(0xFFD97706) else Color(0xFFFBBF24)
+            MaxxingDockAppearTransition(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                MaxxingDockThreeSlotBar(
+                    onBack = onBack,
+                    centerContent = {
+                        if (isOwner) {
+                            MaxxingDockPillButton(
+                                label = strings.gistEditAction,
+                                leadingIcon = Lucide.Pencil,
+                                onClick = onEdit
                             )
-                            file.language?.takeIf { it.isNotBlank() }?.let { lang ->
-                                Text(
-                                    text = lang,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                        if (file.filename.endsWith(".md", ignoreCase = true)) {
-                            GitHubMarkdown(file.content)
+                        } else if (gistUrl != null) {
+                            MaxxingDockPillButton(
+                                label = strings.openInBrowser,
+                                leadingIcon = Lucide.ExternalLink,
+                                onClick = { openUrlInBrowser(gistUrl) }
+                            )
                         } else {
-                            CodeViewer(
-                                code = file.content,
-                                filename = file.filename,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 420.dp)
+                            MaxxingDockPillButton(
+                                label = detail.files.firstOrNull()?.filename ?: detail.summary.id,
+                                leadingIcon = Lucide.FileCode,
+                                onClick = {},
+                                enabled = false
                             )
                         }
+                    },
+                    rightContent = {
+                        MaxxingDockCircleButton(
+                            icon = if (detail.viewerHasStarred) MaxxingFilledIcons.Star else Lucide.Star,
+                            contentDescription = if (detail.viewerHasStarred) strings.starred else strings.star,
+                            containerColor = if (detail.viewerHasStarred) starCheckedBg else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = if (detail.viewerHasStarred) starIconTint else MaterialTheme.colorScheme.onSurface,
+                            onClick = onToggleStar
+                        )
                     }
-                }
+                )
             }
         }
     }

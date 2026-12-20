@@ -1,9 +1,12 @@
 package dev.maxxing.github.ui.components
 
+import androidx.compose.ui.unit.dp
 import dev.maxxing.github.ui.i18n.EnglishStrings
 import dev.maxxing.github.ui.i18n.JapaneseStrings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class MaxxingFullScreenEditorTest {
     @Test
@@ -34,5 +37,23 @@ class MaxxingFullScreenEditorTest {
         assertEquals("Repro steps\n\n$image", appendAttachmentMarkdown("Repro steps\n\n", image))
         assertEquals("Repro\n\n$image\n\n$video", appendAttachmentMarkdown("Repro\n\n$image", video))
         assertEquals("Repro steps", appendAttachmentMarkdown("Repro steps", " \n "))
+    }
+
+    @Test
+    fun editorHeaderUsesCompactPreviewOnlyOnNarrowPhonesWithMarkdownPreview() {
+        assertTrue(editorHeaderUsesCompactPreview(360.dp, supportsMarkdownPreview = true))
+        assertTrue(editorHeaderUsesCompactPreview(399.dp, supportsMarkdownPreview = true))
+        assertTrue(editorHeaderUsesCompactPreview(411.dp, supportsMarkdownPreview = true))
+        assertTrue(editorHeaderUsesCompactPreview(430.dp, supportsMarkdownPreview = true))
+        assertFalse(editorHeaderUsesCompactPreview(440.dp, supportsMarkdownPreview = true))
+        assertFalse(editorHeaderUsesCompactPreview(480.dp, supportsMarkdownPreview = true))
+    }
+
+    @Test
+    fun editorHeaderNeverUsesCompactPreviewWithoutMarkdownPreview() {
+        assertFalse(editorHeaderUsesCompactPreview(360.dp, supportsMarkdownPreview = false))
+        assertFalse(editorHeaderUsesCompactPreview(411.dp, supportsMarkdownPreview = false))
+        assertFalse(editorHeaderUsesCompactPreview(430.dp, supportsMarkdownPreview = false))
+        assertFalse(editorHeaderUsesCompactPreview(480.dp, supportsMarkdownPreview = false))
     }
 }

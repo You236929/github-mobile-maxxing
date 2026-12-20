@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -61,6 +63,8 @@ import com.composables.icons.lucide.CircleDot
 import com.composables.icons.lucide.Flag
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Pencil
+import com.composables.icons.lucide.Plus
+import com.composables.icons.lucide.ShieldAlert
 import com.composables.icons.lucide.Tag
 import com.composables.icons.lucide.Trash2
 import com.composables.icons.lucide.X
@@ -154,16 +158,43 @@ internal fun RepoIssuesSectionDropdownButton(
     val strings = appStrings()
     var expanded by remember { mutableStateOf(false) }
 
+    val (currentLabel, currentIcon) = when (currentSection) {
+        RepoIssuesSection.ISSUES -> strings.repoIssuesSectionIssues to Lucide.CircleDot
+        RepoIssuesSection.LABELS -> strings.repoIssuesSectionLabels to Lucide.Tag
+        RepoIssuesSection.MILESTONES -> strings.repoIssuesSectionMilestones to Lucide.Flag
+    }
+
     Box(modifier = modifier) {
-        OutlinedIconButton(
+        Surface(
             onClick = { expanded = true },
-            modifier = Modifier.size(36.dp)
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.height(MaxxingDockTrayChipHeight)
         ) {
-            Icon(
-                Lucide.ChevronDown,
-                contentDescription = strings.repoIssuesSectionSwitchDesc,
-                modifier = Modifier.size(16.dp)
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    imageVector = currentIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = currentLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Icon(
+                    imageVector = Lucide.ChevronDown,
+                    contentDescription = strings.repoIssuesSectionSwitchDesc,
+                    modifier = Modifier.size(14.dp)
+                )
+            }
         }
         DropdownMenu(
             expanded = expanded,
@@ -206,9 +237,11 @@ internal fun RepoLabelsManagementContent(
     canManage: Boolean,
     onRefresh: () -> Unit,
     onEditLabel: (LabelTag) -> Unit,
-    onDeleteLabel: (LabelTag) -> Unit
+    onDeleteLabel: (LabelTag) -> Unit,
+    onCreateNew: (() -> Unit)? = null
 ) {
     val strings = appStrings()
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
 
     if (isLoading && !labels.isNullOrEmpty()) {
         MaxxingWavyProgress(modifier = Modifier.padding(horizontal = 16.dp))
@@ -221,47 +254,34 @@ internal fun RepoLabelsManagementContent(
     ) {
         when {
             isLoading && labels == null -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.fillMaxSize().padding(bottom = if (expressiveUiEnabled) MaxxingDockBottomInset else 0.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     MaxxingLoadingState(message = strings.loadingLabels)
                 }
             }
 
             errorMsg != null && labels.isNullOrEmpty() -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(errorMsg, color = MaterialTheme.colorScheme.error)
-                    Spacer(Modifier.height(10.dp))
-                    FilledTonalButton(onClick = onRefresh) {
-                        Text(strings.retry)
-                    }
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    MaxxingCenteredEmptyState(
+                        icon = Lucide.ShieldAlert,
+                        title = errorMsg,
+                        actionLabel = strings.retry,
+                        onAction = onRefresh,
+                        iconTint = MaterialTheme.colorScheme.error
+                    )
                 }
             }
 
             labels.isNullOrEmpty() -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        Lucide.Tag,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = strings.repoIssuesSectionLabels,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = strings.issueNoLabels,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    MaxxingCenteredEmptyState(
+                        icon = Lucide.Tag,
+                        title = strings.repoIssuesSectionLabels,
+                        subtitle = strings.issueNoLabels,
+                        actionLabel = if (canManage && onCreateNew != null) strings.newAction else null,
+                        onAction = if (canManage) onCreateNew else null
                     )
                 }
             }
@@ -269,9 +289,29 @@ internal fun RepoLabelsManagementContent(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        top = 8.dp,
+                        end = 16.dp,
+                        bottom = rememberMaxxingDockBottomPadding()
+                    ),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    if (canManage && onCreateNew != null) {
+                        item(key = "labels_create_header") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                MaxxingHeaderActionButton(
+                                    label = strings.newAction,
+                                    icon = Lucide.Plus,
+                                    onClick = onCreateNew
+                                )
+                            }
+                        }
+                    }
                     items(labels, key = { it.name }) { label ->
                         ElevatedCard(
                             shape = MaterialTheme.shapes.large,
@@ -352,9 +392,11 @@ internal fun RepoMilestonesManagementContent(
     onRefresh: () -> Unit,
     onEditMilestone: (MilestoneSummary) -> Unit,
     onToggleState: (MilestoneSummary) -> Unit,
-    onDeleteMilestone: (MilestoneSummary) -> Unit
+    onDeleteMilestone: (MilestoneSummary) -> Unit,
+    onCreateNew: (() -> Unit)? = null
 ) {
     val strings = appStrings()
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
     val sorted = remember(milestones) {
         milestones?.let { sortMilestonesForManagement(it) }
     }
@@ -370,47 +412,34 @@ internal fun RepoMilestonesManagementContent(
     ) {
         when {
             isLoading && sorted == null -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.fillMaxSize().padding(bottom = if (expressiveUiEnabled) MaxxingDockBottomInset else 0.dp),
+                    contentAlignment = Alignment.Center
+                ) {
                     MaxxingLoadingState(message = strings.loading)
                 }
             }
 
             errorMsg != null && sorted.isNullOrEmpty() -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(errorMsg, color = MaterialTheme.colorScheme.error)
-                    Spacer(Modifier.height(10.dp))
-                    FilledTonalButton(onClick = onRefresh) {
-                        Text(strings.retry)
-                    }
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    MaxxingCenteredEmptyState(
+                        icon = Lucide.ShieldAlert,
+                        title = errorMsg,
+                        actionLabel = strings.retry,
+                        onAction = onRefresh,
+                        iconTint = MaterialTheme.colorScheme.error
+                    )
                 }
             }
 
             sorted.isNullOrEmpty() -> {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(32.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        Lucide.Flag,
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = strings.repoIssuesSectionMilestones,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = strings.repoNoMilestones,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    MaxxingCenteredEmptyState(
+                        icon = Lucide.Flag,
+                        title = strings.repoIssuesSectionMilestones,
+                        subtitle = strings.repoNoMilestones,
+                        actionLabel = if (canManage && onCreateNew != null) strings.newAction else null,
+                        onAction = if (canManage) onCreateNew else null
                     )
                 }
             }
@@ -418,9 +447,29 @@ internal fun RepoMilestonesManagementContent(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        top = 8.dp,
+                        end = 16.dp,
+                        bottom = rememberMaxxingDockBottomPadding()
+                    ),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    if (canManage && onCreateNew != null) {
+                        item(key = "milestones_create_header") {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                MaxxingHeaderActionButton(
+                                    label = strings.newAction,
+                                    icon = Lucide.Plus,
+                                    onClick = onCreateNew
+                                )
+                            }
+                        }
+                    }
                     items(sorted, key = { it.number }) { ms ->
                         val isOpen = ms.state.equals("open", ignoreCase = true)
                         val (percent, totalIssues) = computeMilestoneProgress(ms)

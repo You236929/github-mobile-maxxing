@@ -1,10 +1,14 @@
 package dev.maxxing.github.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -20,9 +24,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -34,8 +40,11 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -43,6 +52,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,6 +65,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -64,16 +76,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -82,6 +98,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ArrowRight
@@ -103,6 +121,7 @@ import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Send
 import com.composables.icons.lucide.Sparkles
 import com.composables.icons.lucide.Trash2
+import com.composables.icons.lucide.Undo2
 import com.composables.icons.lucide.X
 import dev.maxxing.github.app.AppContainer
 import dev.maxxing.github.app.IssuePullTarget
@@ -119,6 +138,7 @@ import dev.maxxing.github.model.MergeMethod
 import dev.maxxing.github.model.PullFileChange
 import dev.maxxing.github.model.PullReviewComment
 import dev.maxxing.github.model.PullReviewSyncState
+import dev.maxxing.github.model.PullReviewThread
 import dev.maxxing.github.model.ReviewEvent
 import dev.maxxing.github.ui.components.DiffLineRow
 import dev.maxxing.github.ui.components.ExpressiveStatusPill
@@ -140,6 +160,20 @@ import dev.maxxing.github.ui.theme.GraphiteContrast
 import dev.maxxing.github.ui.theme.LocalGraphitePalette
 import kotlinx.coroutines.launch
 
+@Composable
+internal fun ReviewModeCloseButton(
+    enabled: Boolean,
+    onDismiss: () -> Unit
+) {
+    val strings = appStrings()
+    IconButton(
+        onClick = { if (enabled) onDismiss() },
+        enabled = enabled
+    ) {
+        Icon(Lucide.X, contentDescription = strings.reviewModeCloseDesc)
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun PullReviewModeScreen(
@@ -153,7 +187,8 @@ internal fun PullReviewModeScreen(
     selectedMergeMethod: MergeMethod,
     onSelectMergeMethod: (MergeMethod) -> Unit,
     onSyncStateUpdated: (PullReviewSyncState) -> Unit,
-    onReloadDetail: () -> Unit,
+    onReloadDetail: (refreshReviewSync: Boolean) -> Unit,
+    reviewSyncSession: ReviewSyncSession,
     onMergeClick: (MergeMethod) -> Unit,
     onMessage: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -177,13 +212,16 @@ internal fun PullReviewModeScreen(
         pageCount = { entries.size.coerceAtLeast(1) }
     )
 
-    var localSyncState by remember(syncState) { mutableStateOf(syncState ?: PullReviewSyncState()) }
-    LaunchedEffect(syncState) {
-        if (syncState != null) localSyncState = syncState
+    val localSyncStateHolder = rememberReviewModeLocalSyncState(syncState, onSyncStateUpdated)
+    var localSyncState by localSyncStateHolder.localSyncStateState
+    var pendingLocalReplies by localSyncStateHolder.pendingLocalRepliesState
+
+    fun publishLocalSyncState(state: PullReviewSyncState) {
+        localSyncStateHolder.publishLocalSyncState(state)
     }
 
     var wrapLines by remember { mutableStateOf(true) }
-    var syncBusy by remember { mutableStateOf(false) }
+    var activeSyncRequests by remember { mutableStateOf(0) }
     var actionBusy by remember { mutableStateOf(false) }
     val manuallyExpandedCollapsed = remember(target) { mutableStateMapOf<String, Boolean>() }
 
@@ -193,6 +231,21 @@ internal fun PullReviewModeScreen(
     var completionBannerDismissed by remember { mutableStateOf(false) }
 
     var composerState by remember { mutableStateOf(ReviewCommentComposerState()) }
+    var replyUi by remember { mutableStateOf(ThreadReplyUiState()) }
+    var resolvingThreadId by remember { mutableStateOf<String?>(null) }
+    val actionsSource = remember(container, target.owner, target.repo, target.number) {
+        RepositoryPullReviewActionsSource(container.repository, target)
+    }
+    val canManageThreads = container.repository.activeCapabilities().supportsGraphQl
+    val syncCoordinator = remember(actionsSource, reviewSyncSession) {
+        ReviewSyncRefreshCoordinator(reviewSyncSession, actionsSource) { activeSyncRequests = it }
+    }
+    // Remembered so the single-owner busy gate survives recompositions; every mutation flow
+    // claims the same gate and releases only its own claim in finally.
+    val mutationGate = remember { ReviewMutationGate { busy -> actionBusy = busy } }
+    val threadReplyState = replyUi.replyState
+    val threadActionBusyId = replyUi.busyThreadId ?: resolvingThreadId
+    val syncBusy = activeSyncRequests > 0
 
     var reviewEvent by remember { mutableStateOf(ReviewEvent.APPROVE) }
     var reviewSummaryBody by remember { mutableStateOf("") }
@@ -207,26 +260,72 @@ internal fun PullReviewModeScreen(
         }
     }
 
-    fun refreshSyncState(forceRefresh: Boolean = true) {
-        scope.launch {
-            syncBusy = true
-            container.repository.getPullReviewSyncState(target.owner, target.repo, target.number, forceRefresh)
-                .onSuccess { fresh ->
-                    localSyncState = fresh
-                    onSyncStateUpdated(fresh)
-                }
-                .onFailure { err ->
-                    onMessage(strings.errorMessage(err, strings.reviewModeSyncError))
-                }
-            syncBusy = false
+    val applySyncOutcome: (ReviewSyncRefreshOutcome) -> Unit = { outcome ->
+        val error = outcome.error
+        if (error != null) {
+            // A failed refresh must not roll live state back to a stale pre-refresh snapshot.
+            onMessage(strings.errorMessage(error, strings.reviewModeSyncError))
+        } else {
+            localSyncState = outcome.state
+            pendingLocalReplies = outcome.pendingLocalReplies
+            publishLocalSyncState(outcome.state)
+        }
+    }
+    val latestApplySyncOutcome = rememberUpdatedState(applySyncOutcome)
+
+    suspend fun refreshSyncStateNow(forceRefresh: Boolean) {
+        val outcome = syncCoordinator.run(
+            currentState = { localSyncState },
+            pendingLocalReplies = { pendingLocalReplies },
+            forceRefresh = forceRefresh
+        )
+        if (outcome.wasLatest) applySyncOutcome(outcome)
+    }
+
+    val mutationActions = remember(syncCoordinator, mutationGate) {
+        ReviewMutationRefreshController(
+            coordinator = syncCoordinator,
+            gate = mutationGate,
+            currentState = { localSyncState },
+            pendingLocalReplies = { pendingLocalReplies },
+            applyOutcome = { outcome -> latestApplySyncOutcome.value(outcome) },
+            applyPendingLocalReplies = { pendingLocalReplies = it }
+        )
+    }
+
+    val editingPendingId = composerState.draft?.target?.editingPendingComment?.id
+    LaunchedEffect(localSyncState, editingPendingId, composerState.isSubmitting) {
+        if (
+            editingPendingId != null &&
+            !composerState.isSubmitting &&
+            checkPendingCommentAction(localSyncState, editingPendingId, PendingCommentAction.EDIT) !is PendingCommentActionCheck.Allowed
+        ) {
+            composerState = composerState.cancel()
         }
     }
 
     LaunchedEffect(target.owner, target.repo, target.number) {
-        refreshSyncState(forceRefresh = syncState == null)
+        scope.launch { refreshSyncStateNow(forceRefresh = syncState == null) }
     }
 
     val currentEntry = entries.getOrNull(pagerState.currentPage)
+    val currentFilename = currentEntry?.file?.filename
+    LaunchedEffect(
+        replyUi.replyState.threadId,
+        replyUi.isSubmitting,
+        replyUi.busyThreadId,
+        currentFilename,
+        localSyncState.threads,
+        canManageThreads
+    ) {
+        // Switching files (or losing reply permission) discards a non-submitting draft so an
+        // invisible composer can never swallow system back or be silently replaced later.
+        replyUi = replyUi.reconcile(
+            syncState = localSyncState,
+            canManageThreads = canManageThreads,
+            currentFilename = currentFilename
+        )
+    }
     val viewedCount = remember(entries, localSyncState.viewedStates) {
         countViewedFiles(entries, localSyncState.viewedStates)
     }
@@ -247,41 +346,61 @@ internal fun PullReviewModeScreen(
 
     val toggleCurrentFileViewed: () -> Unit = {
         val entry = currentEntry
-        if (entry != null && !actionBusy) {
-            val path = entry.file.filename
-            val currentlyViewed = localSyncState.viewedStates[path] == FileViewedState.VIEWED
-            val nextViewed = !currentlyViewed
-            val previousStates = localSyncState.viewedStates
-            val optimisticStates = previousStates.toMutableMap().apply {
-                put(path, if (nextViewed) FileViewedState.VIEWED else FileViewedState.UNVIEWED)
-            }
-            localSyncState = localSyncState.copy(viewedStates = optimisticStates)
-            onSyncStateUpdated(localSyncState)
-
-            if (nextViewed) {
-                val nextUnviewed = findNextUnviewedFileIndex(entries, optimisticStates, pagerState.currentPage)
-                if (nextUnviewed != null && nextUnviewed != pagerState.currentPage) {
-                    scope.launch {
-                        pagerState.animateScrollToPage(nextUnviewed)
-                    }
-                } else if (countViewedFiles(entries, optimisticStates) == entries.size) {
-                    completionBannerDismissed = false
-                }
-            }
-
-            scope.launch {
-                container.repository.setPullFileViewed(
-                    owner = target.owner,
-                    repo = target.repo,
-                    number = target.number,
-                    pullRequestId = detail.id,
+        if (entry != null && mutationGate.tryClaim()) {
+            try {
+                val path = entry.file.filename
+                val nextViewed = localSyncState.viewedStates[path] != FileViewedState.VIEWED
+                val change = beginFileViewedMutation(
+                    currentState = localSyncState,
                     path = path,
-                    viewed = nextViewed
-                ).onFailure { err ->
-                    localSyncState = localSyncState.copy(viewedStates = previousStates)
-                    onSyncStateUpdated(localSyncState)
-                    onMessage(strings.errorMessage(err, strings.reviewModeViewedError))
+                    nextViewed = nextViewed,
+                    session = reviewSyncSession
+                )
+                localSyncState = change.optimisticState
+                publishLocalSyncState(localSyncState)
+
+                if (nextViewed) {
+                    val nextUnviewed = findNextUnviewedFileIndex(
+                        entries,
+                        change.optimisticState.viewedStates,
+                        pagerState.currentPage
+                    )
+                    if (nextUnviewed != null && nextUnviewed != pagerState.currentPage) {
+                        scope.launch {
+                            pagerState.animateScrollToPage(nextUnviewed)
+                        }
+                    } else if (countViewedFiles(entries, change.optimisticState.viewedStates) == entries.size) {
+                        completionBannerDismissed = false
+                    }
                 }
+
+                scope.launch {
+                    try {
+                        executeFileViewedMutation(
+                            pullRequestId = detail.id,
+                            change = change,
+                            currentState = { localSyncState },
+                            pendingLocalReplies = { pendingLocalReplies },
+                            applyState = { localSyncState = it },
+                            publishState = { publishLocalSyncState(it) },
+                            source = actionsSource,
+                            session = reviewSyncSession,
+                            coordinator = syncCoordinator,
+                            onViewedError = { err ->
+                                onMessage(strings.errorMessage(err, strings.reviewModeViewedError))
+                            },
+                            onSyncError = { err ->
+                                onMessage(strings.errorMessage(err, strings.reviewModeSyncError))
+                            },
+                            applyPendingLocalReplies = { pendingLocalReplies = it }
+                        )
+                    } finally {
+                        mutationGate.release()
+                    }
+                }
+            } catch (err: Throwable) {
+                mutationGate.release()
+                throw err
             }
         }
     }
@@ -311,52 +430,239 @@ internal fun PullReviewModeScreen(
     }
 
     fun openEditPendingComposer(comment: PullReviewComment) {
+        if (mutationGate.isBusy) return
+        val check = checkPendingCommentAction(localSyncState, comment.id, PendingCommentAction.EDIT)
+        if (check !is PendingCommentActionCheck.Allowed) {
+            if (check != PendingCommentActionCheck.Busy) {
+                onMessage(strings.reviewModePendingSaveError)
+            }
+            return
+        }
+        val live = check.comment
         composerState = composerState.open(
             ReviewCommentDraft(
                 target = ReviewComposerTarget(
-                    filePath = comment.path,
-                    lineNumber = comment.line ?: comment.originalLine,
-                    side = comment.diffSide ?: "RIGHT",
-                    editingPendingComment = comment
+                    filePath = live.path,
+                    lineNumber = live.line ?: live.originalLine,
+                    side = live.diffSide ?: "RIGHT",
+                    editingPendingComment = live
                 ),
-                commentBody = comment.body
+                commentBody = live.body
             )
         )
     }
 
+    fun deletePendingComment(commentId: String) {
+        launchPendingCommentAction(
+            scope = scope,
+            controller = mutationActions,
+            state = { localSyncState },
+            commentId = commentId,
+            action = PendingCommentAction.DELETE,
+            onRejected = { check ->
+                if (check != PendingCommentActionCheck.Busy) {
+                    onMessage(strings.reviewModePendingDeleteError)
+                }
+            },
+            mutation = { live ->
+                container.repository.deletePendingReviewComment(
+                    target.owner, target.repo, target.number, live.id
+                )
+            },
+            onSuccess = {
+                pendingLocalReplies = removePendingLocalReply(pendingLocalReplies, commentId)
+                onMessage(strings.reviewModePendingDeleted)
+            },
+            onFailure = { err ->
+                onMessage(strings.errorMessage(err, strings.reviewModePendingDeleteError))
+            }
+        )
+    }
+
+    fun discardPendingReview(pendingId: String) {
+        if (mutationGate.isBusy) return
+        val pending = localSyncState.pendingReview
+        if (
+            pending == null ||
+            pending.id.isBlank() ||
+            pending.id != pendingId ||
+            !pending.viewerCanDelete
+        ) {
+            onMessage(strings.reviewModePendingDiscardError)
+            return
+        }
+        mutationActions.launch(
+            scope = scope,
+            mutation = {
+                container.repository.discardPendingPullReview(
+                    target.owner, target.repo, target.number, pending.id
+                )
+            },
+            onSuccess = {
+                pendingLocalReplies = dropPendingLocalReplies(pendingLocalReplies)
+                showSubmitSheet = false
+                onMessage(strings.reviewModePendingDiscarded)
+            },
+            onFailure = { err ->
+                onMessage(strings.errorMessage(err, strings.reviewModePendingDiscardError))
+            }
+        )
+    }
+
     fun submitReviewNow(event: ReviewEvent, summaryBody: String) {
-        scope.launch {
-            actionBusy = true
-            container.repository.submitPullReview(
-                owner = target.owner,
-                repo = target.repo,
-                number = target.number,
-                event = event,
-                body = summaryBody,
-                pendingReviewId = localSyncState.pendingReview?.id
-            ).onSuccess {
+        val pendingReviewId = localSyncState.pendingReview?.id
+        mutationActions.launch(
+            scope = scope,
+            mutation = {
+                container.repository.submitPullReview(
+                    owner = target.owner,
+                    repo = target.repo,
+                    number = target.number,
+                    event = event,
+                    body = summaryBody,
+                    pendingReviewId = pendingReviewId
+                )
+            },
+            onSuccess = {
+                pendingLocalReplies = dropPendingLocalReplies(pendingLocalReplies)
                 reviewSummaryBody = ""
                 showSubmitSheet = false
                 onMessage(strings.issueReviewSubmitted(strings.reviewEventLabel(event)))
-                refreshSyncState(forceRefresh = true)
-                onReloadDetail()
-            }.onFailure { err ->
+            },
+            onFailure = { err ->
                 onMessage(strings.errorMessage(err, strings.issueReviewFailed))
+            },
+            onAfterRefresh = {
+                // Detail refresh must not fetch review sync too: Review Mode owns the guarded
+                // refresh so a delayed parent response cannot overwrite optimistic thread state.
+                onReloadDetail(false)
             }
-            actionBusy = false
-        }
+        )
     }
 
+    val resolutionSubmitter = ThreadResolutionSubmissionController(
+        source = actionsSource,
+        session = reviewSyncSession,
+        gate = mutationGate,
+        canManageThreads = { canManageThreads },
+        currentState = { localSyncState },
+        pendingLocalReplies = { pendingLocalReplies },
+        setResolvingThreadId = { resolvingThreadId = it },
+        onOutcome = { outcome ->
+            val error = outcome.error
+            if (error != null) {
+                onMessage(strings.errorMessage(error, strings.reviewModeThreadUpdateFailed))
+            } else {
+                localSyncState = outcome.resolveState(localSyncState)
+                pendingLocalReplies = outcome.pendingLocalReplies
+                publishLocalSyncState(localSyncState)
+                onMessage(
+                    if (outcome.isResolved == true) strings.reviewModeThreadResolved
+                    else strings.reviewModeThreadUnresolved
+                )
+                outcome.refreshError?.let {
+                    onMessage(strings.errorMessage(it, strings.reviewModeSyncError))
+                }
+            }
+        },
+        onError = { err ->
+            onMessage(strings.errorMessage(err, strings.reviewModeThreadUpdateFailed))
+        }
+    )
+
+    fun toggleThreadResolved(thread: PullReviewThread) {
+        if (threadActionBusyId != null || actionBusy || replyUi.isSubmitting) return
+        if (!resolutionSubmitter.claim(thread)) return
+        scope.launch { resolutionSubmitter.execute(thread) }
+    }
+
+    val replySubmitter = ThreadReplySubmissionController(
+        source = actionsSource,
+        session = reviewSyncSession,
+        gate = mutationGate,
+        canManageThreads = { canManageThreads },
+        currentState = { localSyncState },
+        pendingLocalReplies = { pendingLocalReplies },
+        getReplyUi = { replyUi },
+        setReplyUi = { replyUi = it },
+        errorMessage = { strings.errorMessage(it, strings.reviewModeReplyFailed) },
+        syncErrorMessage = { strings.errorMessage(it, strings.reviewModeSyncError) },
+        interruptedMessage = strings.reviewModeReplyFailed,
+        onPosted = { outcome ->
+            val nextState = outcome.resolveState(localSyncState)
+            localSyncState = nextState
+            pendingLocalReplies = outcome.pendingLocalReplies
+            publishLocalSyncState(nextState)
+        },
+        onPostedMessage = { onMessage(strings.reviewModeReplyPosted) },
+        onReplyError = { onMessage(it) },
+        onSyncError = { onMessage(it) }
+    )
+
+    fun submitThreadReply(thread: PullReviewThread) {
+        if (threadActionBusyId != null) return
+        val claim = replySubmitter.claim(thread) ?: return
+        scope.launch { replySubmitter.execute(thread, claim) }
+    }
+
+    val threadActions = ReviewThreadActions(
+        enabled = canManageThreads,
+        busyThreadId = threadActionBusyId,
+        resolvingThreadId = resolvingThreadId,
+        globalBusy = actionBusy,
+        pendingReviewCanUpdate = localSyncState.pendingReview?.viewerCanUpdate == true,
+        pendingReviewCanDelete = localSyncState.pendingReview?.viewerCanDelete == true,
+        replyState = threadReplyState,
+        onReplyClick = { thread ->
+            if (threadActionBusyId == null && !actionBusy &&
+                reviewThreadActionPermissions(thread, canManageThreads).canReply
+            ) {
+                replyUi = replyUi.open(thread.id)
+            }
+        },
+        onReplyBodyChange = { body ->
+            replyUi = replyUi.updateBody(body)
+        },
+        onCancelReply = {
+            replyUi = replyUi.cancel()
+        },
+        onSubmitReply = { thread -> submitThreadReply(thread) },
+        onToggleResolved = { thread -> toggleThreadResolved(thread) }
+    )
+
     val hasAnyOverlay = composerState.draft != null || showFilesSheet || showSubmitSheet || showDiscardPendingConfirm
+    val replyComposerVisible = isReplyComposerVisible(
+        replyState = threadReplyState,
+        syncState = localSyncState,
+        canManageThreads = canManageThreads,
+        currentFilename = currentFilename
+    )
+    val canDismiss = !mutationGate.isBusy && reviewModeCanDismiss(
+        actionBusy = actionBusy,
+        resolvingThreadId = resolvingThreadId,
+        replyUi = replyUi
+    )
+    val backDecision = reviewModeBackDecision(
+        hasBlockingOverlay = hasAnyOverlay,
+        replyState = threadReplyState,
+        replyComposerVisible = replyComposerVisible,
+        dismissBlocked = !canDismiss
+    )
 
     MaxxingPredictiveBackContainer(
-        enabled = !hasAnyOverlay,
-        onBack = onDismiss,
+        enabled = backDecision.enabled,
+        onBack = {
+            when (backDecision.action) {
+                ReviewModeBackAction.CANCEL_REPLY -> replyUi = replyUi.cancel()
+                ReviewModeBackAction.DISMISS -> if (canDismiss && !mutationGate.isBusy) onDismiss()
+                ReviewModeBackAction.NONE -> Unit
+            }
+        },
         modifier = Modifier.fillMaxSize()
     ) {
         Surface(
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().imePadding()
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -369,9 +675,10 @@ internal fun PullReviewModeScreen(
                                     .padding(horizontal = 8.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                IconButton(onClick = onDismiss) {
-                                    Icon(Lucide.X, contentDescription = strings.reviewModeCloseDesc)
-                                }
+                                ReviewModeCloseButton(
+                                    enabled = canDismiss,
+                                    onDismiss = { if (!mutationGate.isBusy) onDismiss() }
+                                )
                                 Column(
                                     modifier = Modifier
                                         .weight(1f)
@@ -429,11 +736,6 @@ internal fun PullReviewModeScreen(
                                         }
                                     )
                                 }
-                            }
-                            if (syncBusy || actionBusy) {
-                                MaxxingWavyProgress()
-                            } else if (totalCount > 0) {
-                                MaxxingWavyProgress(progress = animatedProgress)
                             }
                         }
                     }
@@ -505,10 +807,8 @@ internal fun PullReviewModeScreen(
                             val commentsByLine = remember(localSyncState, filename) {
                                 collectReviewCommentsForFile(localSyncState, filename)
                             }
-                            val threadsByLine = remember(localSyncState.threads, filename) {
-                                localSyncState.threads
-                                    .filter { it.path == filename }
-                                    .groupBy { if (it.subjectType == "FILE") null else (it.line ?: it.originalLine) }
+                            val threadsByLine = remember(localSyncState, filename) {
+                                actionableThreadsByLine(localSyncState, filename)
                             }
                             val isCollapsed = entry.autoCollapsed && manuallyExpandedCollapsed[filename] != true
 
@@ -520,6 +820,7 @@ internal fun PullReviewModeScreen(
                                 canComment = canComment,
                                 commentsByLine = commentsByLine,
                                 threadsByLine = threadsByLine,
+                                threadActions = threadActions,
                                 onToggleExpandCollapsed = {
                                     manuallyExpandedCollapsed[filename] = isCollapsed
                                 },
@@ -532,20 +833,7 @@ internal fun PullReviewModeScreen(
                                     }
                                 } else null,
                                 onEditPendingComment = { openEditPendingComposer(it) },
-                                onDeletePendingComment = { comment ->
-                                    scope.launch {
-                                        actionBusy = true
-                                        container.repository.deletePendingReviewComment(
-                                            target.owner, target.repo, target.number, comment.id
-                                        ).onSuccess {
-                                            onMessage(strings.reviewModePendingDeleted)
-                                            refreshSyncState(forceRefresh = true)
-                                        }.onFailure { err ->
-                                            onMessage(strings.errorMessage(err, strings.reviewModePendingDeleteError))
-                                        }
-                                        actionBusy = false
-                                    }
-                                }
+                                onDeletePendingComment = { comment -> deletePendingComment(comment.id) }
                             )
                         }
                     }
@@ -553,13 +841,13 @@ internal fun PullReviewModeScreen(
 
                 // Bottom MD3E Floating Toolbar for one-handed review
                 if (entries.isNotEmpty()) {
-                    val currentFilename = currentEntry?.file?.filename
                     val isCurrentViewed = currentFilename != null &&
                         localSyncState.viewedStates[currentFilename] == FileViewedState.VIEWED
                     val hasPrev = pagerState.currentPage > 0
                     val hasNext = pagerState.currentPage < entries.lastIndex
 
                     ReviewModeFloatingToolbar(
+                        visible = composerState.draft == null && !showFilesSheet && !showSubmitSheet,
                         hasPrev = hasPrev,
                         hasNext = hasNext,
                         isCurrentViewed = isCurrentViewed,
@@ -758,9 +1046,14 @@ internal fun PullReviewModeScreen(
             if (isOwnPr) listOf(ReviewEvent.COMMENT) else ReviewEvent.entries
         }
         val effectiveEvent = if (reviewEvent in availableEvents) reviewEvent else ReviewEvent.COMMENT
-        val canSubmitReview = effectiveEvent == ReviewEvent.APPROVE ||
-            reviewSummaryBody.isNotBlank() ||
-            pendingComments.isNotEmpty()
+        val pendingReview = localSyncState.pendingReview
+        val pendingReviewEditable = pendingReview == null ||
+            (pendingReview.id.isNotBlank() && pendingReview.viewerCanUpdate)
+        val canSubmitReview = pendingReviewEditable && canSubmitPullReview(
+            event = effectiveEvent,
+            summaryBody = reviewSummaryBody,
+            pendingComments = pendingComments
+        )
 
         ModalBottomSheet(
             onDismissRequest = { if (!actionBusy) showSubmitSheet = false },
@@ -785,10 +1078,14 @@ internal fun PullReviewModeScreen(
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.weight(1f)
                     )
-                    if (pendingComments.isNotEmpty() && localSyncState.pendingReview != null) {
+                    if (pendingComments.isNotEmpty() && pendingReview != null) {
                         TextButton(
-                            enabled = !actionBusy,
-                            onClick = { showDiscardPendingConfirm = true }
+                            enabled = !actionBusy && pendingReview.viewerCanDelete,
+                            onClick = {
+                                if (!actionBusy && pendingReview.viewerCanDelete) {
+                                    showDiscardPendingConfirm = true
+                                }
+                            }
                         ) {
                             Text(strings.reviewModeDiscardAction, color = MaterialTheme.colorScheme.error)
                         }
@@ -827,45 +1124,41 @@ internal fun PullReviewModeScreen(
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
-                                        IconButton(
+                                        ReviewPendingCommentActions(
+                                            canEdit = checkPendingCommentAction(
+                                                localSyncState,
+                                                pending.id,
+                                                PendingCommentAction.EDIT
+                                            ) is PendingCommentActionCheck.Allowed,
+                                            canDelete = checkPendingCommentAction(
+                                                localSyncState,
+                                                pending.id,
+                                                PendingCommentAction.DELETE
+                                            ) is PendingCommentActionCheck.Allowed,
                                             enabled = !actionBusy,
-                                            onClick = {
-                                                showSubmitSheet = false
-                                                openEditPendingComposer(pending)
-                                            },
-                                            modifier = Modifier.size(28.dp)
-                                        ) {
-                                            Icon(
-                                                Lucide.Pencil,
-                                                contentDescription = strings.reviewModeEditCommentDesc,
-                                                modifier = Modifier.size(14.dp)
-                                            )
-                                        }
-                                        IconButton(
-                                            enabled = !actionBusy,
-                                            onClick = {
-                                                scope.launch {
-                                                    actionBusy = true
-                                                    container.repository.deletePendingReviewComment(
-                                                        target.owner, target.repo, target.number, pending.id
-                                                    ).onSuccess {
-                                                        onMessage(strings.reviewModePendingDeleted)
-                                                        refreshSyncState(forceRefresh = true)
-                                                    }.onFailure { err ->
-                                                        onMessage(strings.errorMessage(err, strings.reviewModePendingDeleteError))
+                                            iconSize = 28.dp,
+                                            onEdit = {
+                                                if (!mutationGate.isBusy) {
+                                                    val check = checkPendingCommentAction(
+                                                        localSyncState,
+                                                        pending.id,
+                                                        PendingCommentAction.EDIT
+                                                    )
+                                                    when (check) {
+                                                        is PendingCommentActionCheck.Allowed -> {
+                                                            showSubmitSheet = false
+                                                            openEditPendingComposer(check.comment)
+                                                        }
+                                                        PendingCommentActionCheck.NotFound,
+                                                        PendingCommentActionCheck.Revoked -> onMessage(
+                                                            strings.reviewModePendingSaveError
+                                                        )
+                                                        PendingCommentActionCheck.Busy -> Unit
                                                     }
-                                                    actionBusy = false
                                                 }
                                             },
-                                            modifier = Modifier.size(28.dp)
-                                        ) {
-                                            Icon(
-                                                Lucide.Trash2,
-                                                contentDescription = strings.reviewModeDeleteCommentDesc,
-                                                tint = MaterialTheme.colorScheme.error,
-                                                modifier = Modifier.size(14.dp)
-                                            )
-                                        }
+                                            onDelete = { deletePendingComment(pending.id) }
+                                        )
                                     }
                                     Text(
                                         text = pending.body,
@@ -929,14 +1222,17 @@ internal fun PullReviewModeScreen(
     }
 
     if (showDiscardPendingConfirm) {
-        val pendingId = localSyncState.pendingReview?.id
+        val pendingReview = localSyncState.pendingReview
+        val pendingId = pendingReview?.id
         AlertDialog(
             onDismissRequest = { showDiscardPendingConfirm = false },
             title = { Text(strings.reviewModeDiscardPendingTitle) },
             text = { Text(strings.reviewModeDiscardPendingConfirm(pendingComments.size)) },
             confirmButton = {
                 Button(
-                    enabled = !actionBusy && pendingId != null,
+                    enabled = !actionBusy &&
+                        pendingId != null &&
+                        pendingReview.viewerCanDelete,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
@@ -944,19 +1240,7 @@ internal fun PullReviewModeScreen(
                     onClick = {
                         showDiscardPendingConfirm = false
                         val revId = pendingId ?: return@Button
-                        scope.launch {
-                            actionBusy = true
-                            container.repository.discardPendingPullReview(
-                                target.owner, target.repo, target.number, revId
-                            ).onSuccess {
-                                showSubmitSheet = false
-                                onMessage(strings.reviewModePendingDiscarded)
-                                refreshSyncState(forceRefresh = true)
-                            }.onFailure { err ->
-                                onMessage(strings.errorMessage(err, strings.reviewModePendingDiscardError))
-                            }
-                            actionBusy = false
-                        }
+                        discardPendingReview(revId)
                     }
                 ) { Text(strings.reviewModeDiscardAction) }
             },
@@ -1063,66 +1347,100 @@ internal fun PullReviewModeScreen(
 
                 // Keep the composer (and the typed draft) open until the request succeeds so a
                 // failure can be retried with the same contents. Only an explicit cancel or a
-                // successful submit clears it.
-                composerState = composerState.beginSubmit()
-                scope.launch {
-                    actionBusy = true
-                    if (editing != null) {
-                        container.repository.updatePendingReviewComment(
-                            target.owner, target.repo, target.number, editing.id, finalBody
-                        ).onSuccess {
+                // successful submit clears it. The shared gate is claimed synchronously; the
+                // composer only enters submitting state after that claim succeeds.
+                val pendingReviewIdAtSave = localSyncState.pendingReview?.id
+                if (editing != null) {
+                    launchPendingCommentAction(
+                        scope = scope,
+                        controller = mutationActions,
+                        state = { localSyncState },
+                        commentId = editing.id,
+                        action = PendingCommentAction.EDIT,
+                        onRejected = { check ->
+                            if (check != PendingCommentActionCheck.Busy) {
+                                val message = strings.reviewModePendingSaveError
+                                composerState = composerState.cancel()
+                                onMessage(message)
+                            }
+                        },
+                        onClaim = { composerState = composerState.beginSubmit() },
+                        mutation = { live ->
+                            container.repository.updatePendingReviewComment(
+                                target.owner, target.repo, target.number, live.id, finalBody
+                            )
+                        },
+                        onSuccess = {
+                            pendingLocalReplies = updatePendingLocalReplyBody(
+                                pendingLocalReplies,
+                                editing.id,
+                                finalBody
+                            )
                             onMessage(strings.reviewModePendingUpdated)
                             composerState = composerState.succeedSubmit()
-                            refreshSyncState(forceRefresh = true)
-                        }.onFailure { err ->
+                        },
+                        onFailure = { err ->
                             val message = strings.errorMessage(err, strings.reviewModePendingSaveError)
                             composerState = composerState.failSubmit(message)
                             onMessage(message)
                         }
-                    } else if (activeDraft.saveAsPending) {
-                        container.repository.addPendingReviewComment(
-                            owner = target.owner,
-                            repo = target.repo,
-                            number = target.number,
-                            pullRequestId = detail.id,
-                            commitOid = detail.headRefOid,
-                            existingPendingReviewId = localSyncState.pendingReview?.id,
-                            path = activeTarget.filePath,
-                            body = finalBody,
-                            line = activeTarget.lineNumber,
-                            side = activeTarget.side,
-                            startLine = startLineForMulti,
-                            startSide = if (startLineForMulti != null) activeTarget.side else null
-                        ).onSuccess {
+                    )
+                } else if (activeDraft.saveAsPending) {
+                    mutationActions.launch(
+                        scope = scope,
+                        onClaim = { composerState = composerState.beginSubmit() },
+                        mutation = {
+                            container.repository.addPendingReviewComment(
+                                owner = target.owner,
+                                repo = target.repo,
+                                number = target.number,
+                                pullRequestId = detail.id,
+                                commitOid = detail.headRefOid,
+                                existingPendingReviewId = pendingReviewIdAtSave,
+                                path = activeTarget.filePath,
+                                body = finalBody,
+                                line = activeTarget.lineNumber,
+                                side = activeTarget.side,
+                                startLine = startLineForMulti,
+                                startSide = if (startLineForMulti != null) activeTarget.side else null
+                            )
+                        },
+                        onSuccess = {
                             onMessage(strings.reviewModePendingAdded)
                             composerState = composerState.succeedSubmit()
-                            refreshSyncState(forceRefresh = true)
-                        }.onFailure { err ->
+                        },
+                        onFailure = { err ->
                             val message = strings.errorMessage(err, strings.reviewModePendingSaveError)
                             composerState = composerState.failSubmit(message)
                             onMessage(message)
                         }
-                    } else {
-                        container.repository.createPullDiffComment(
-                            owner = target.owner,
-                            repo = target.repo,
-                            number = target.number,
-                            commitId = sha.orEmpty(),
-                            path = activeTarget.filePath,
-                            body = finalBody,
-                            line = activeTarget.lineNumber,
-                            side = activeTarget.side
-                        ).onSuccess {
+                    )
+                } else {
+                    mutationActions.launch(
+                        scope = scope,
+                        onClaim = { composerState = composerState.beginSubmit() },
+                        mutation = {
+                            container.repository.createPullDiffComment(
+                                owner = target.owner,
+                                repo = target.repo,
+                                number = target.number,
+                                commitId = sha.orEmpty(),
+                                path = activeTarget.filePath,
+                                body = finalBody,
+                                line = activeTarget.lineNumber,
+                                side = activeTarget.side
+                            )
+                        },
+                        onSuccess = {
                             onMessage(strings.addedInlineDiffComment)
                             composerState = composerState.succeedSubmit()
-                            refreshSyncState(forceRefresh = true)
-                        }.onFailure { err ->
+                        },
+                        onFailure = { err ->
                             val message = strings.errorMessage(err, strings.failedPostDiffComment)
                             composerState = composerState.failSubmit(message)
                             onMessage(message)
                         }
-                    }
-                    actionBusy = false
+                    )
                 }
             }
         )
@@ -1131,7 +1449,8 @@ internal fun PullReviewModeScreen(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun ReviewModeFloatingToolbar(
+internal fun ReviewModeFloatingToolbar(
+    visible: Boolean = true,
     hasPrev: Boolean,
     hasNext: Boolean,
     isCurrentViewed: Boolean,
@@ -1147,95 +1466,141 @@ private fun ReviewModeFloatingToolbar(
     modifier: Modifier = Modifier
 ) {
     val strings = appStrings()
-    val buttonColors = MaxxingFloatingToolbarDefaults.vibrantButtonColors()
-    val pillPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+    val smoothSpring = spring<androidx.compose.ui.unit.IntSize>(dampingRatio = 0.88f, stiffness = 480f)
+    val viewedLeadShape = if (canComment) {
+        RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+    } else {
+        CircleShape
+    }
+    val commentTrailShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp)
 
-    MaxxingFloatingToolbar(
-        expanded = true,
-        vibrant = true,
-        contentPadding = PaddingValues(horizontal = 8.dp),
-        modifier = modifier
-    ) {
-        FilledTonalIconButton(
-            onClick = onPrev,
-            enabled = hasPrev && !actionBusy
+    MaxxingDockAppearTransition(visible = visible, modifier = modifier) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            tonalElevation = 3.dp,
+            shadowElevation = 3.dp
         ) {
-            Icon(Lucide.ArrowLeft, contentDescription = strings.reviewModePrevFileDesc)
-        }
-
-        Spacer(Modifier.width(4.dp))
-
-        if (isCurrentViewed) {
-            FilledTonalButton(
-                onClick = onToggleViewedAndNext,
-                enabled = !actionBusy,
-                contentPadding = pillPadding
-            ) {
-                Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(strings.reviewModeViewedBadge, maxLines = 1, softWrap = false)
-            }
-        } else {
-            Button(
-                onClick = onToggleViewedAndNext,
-                enabled = !actionBusy,
-                colors = buttonColors,
-                contentPadding = pillPadding
-            ) {
-                Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(strings.reviewModeMarkViewedAndNext, maxLines = 1, softWrap = false)
-            }
-        }
-
-        Spacer(Modifier.width(4.dp))
-
-        FilledTonalIconButton(
-            onClick = onNext,
-            enabled = hasNext && !actionBusy
-        ) {
-            Icon(Lucide.ArrowRight, contentDescription = strings.reviewModeNextFileDesc)
-        }
-
-        if (canComment) {
-            FilledTonalIconButton(
-                onClick = onFileComment,
-                enabled = !actionBusy
-            ) {
-                Icon(Lucide.MessageSquarePlus, contentDescription = strings.commentOnFile)
-            }
-        }
-
-        Spacer(Modifier.width(4.dp))
-
-        if (allFilesViewed || pendingCount > 0) {
-            Button(
-                onClick = onOpenSubmitReview,
-                enabled = !actionBusy,
-                colors = buttonColors,
-                contentPadding = pillPadding
-            ) {
-                BadgedBox(
-                    badge = {
-                        if (pendingCount > 0) {
-                            Badge { Text(pendingCount.toString()) }
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                Row(
+                    modifier = Modifier
+                        .animateContentSize(animationSpec = smoothSpring)
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AnimatedVisibility(
+                        visible = hasPrev,
+                        enter = expandHorizontally(animationSpec = smoothSpring) + fadeIn(spring(stiffness = 500f)),
+                        exit = shrinkHorizontally(animationSpec = smoothSpring) + fadeOut(spring(stiffness = 500f))
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                onClick = onPrev,
+                                enabled = hasPrev && !actionBusy,
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Lucide.ArrowLeft,
+                                        contentDescription = strings.reviewModePrevFileDesc,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(6.dp))
                         }
                     }
-                ) {
-                    Icon(Lucide.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+
+                    // Connected Pill pair: [Viewed] + [Comment] with tight 2.dp gap
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Surface(
+                            onClick = onToggleViewedAndNext,
+                            enabled = !actionBusy,
+                            shape = viewedLeadShape,
+                            color = if (isCurrentViewed) {
+                                MaterialTheme.colorScheme.secondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            contentColor = if (isCurrentViewed) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onPrimary
+                            },
+                            modifier = Modifier.height(40.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Text(
+                                    text = if (isCurrentViewed) strings.reviewModeViewedBadge else strings.reviewModeMarkViewedAndNext,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+
+                        if (canComment) {
+                            Surface(
+                                onClick = onFileComment,
+                                enabled = !actionBusy,
+                                shape = commentTrailShape,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.height(40.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Lucide.MessageSquarePlus,
+                                        contentDescription = strings.commentOnFile,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = hasNext,
+                        enter = expandHorizontally(animationSpec = smoothSpring) + fadeIn(spring(stiffness = 500f)),
+                        exit = shrinkHorizontally(animationSpec = smoothSpring) + fadeOut(spring(stiffness = 500f))
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(Modifier.width(6.dp))
+                            Surface(
+                                onClick = onNext,
+                                enabled = hasNext && !actionBusy,
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Lucide.ArrowRight,
+                                        contentDescription = strings.reviewModeNextFileDesc,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
-                Spacer(Modifier.width(6.dp))
-                Text(strings.reviewModeSubmitReviewButton, maxLines = 1, softWrap = false)
-            }
-        } else {
-            FilledTonalButton(
-                onClick = onOpenSubmitReview,
-                enabled = !actionBusy,
-                contentPadding = pillPadding
-            ) {
-                Icon(Lucide.Send, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(strings.reviewModeSubmitReviewButton, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -1386,7 +1751,8 @@ private fun PullReviewFilePage(
     isCollapsed: Boolean,
     canComment: Boolean,
     commentsByLine: Map<Int?, List<PullReviewComment>>,
-    threadsByLine: Map<Int?, List<dev.maxxing.github.model.PullReviewThread>>,
+    threadsByLine: Map<Int?, List<PullReviewThread>>,
+    threadActions: ReviewThreadActions,
     onToggleExpandCollapsed: () -> Unit,
     onCommentFile: (() -> Unit)?,
     onClickLine: ((DiffHunk, Int, DiffLine) -> Unit)?,
@@ -1499,16 +1865,6 @@ private fun PullReviewFilePage(
                                 color = MaterialTheme.colorScheme.error,
                                 fontWeight = FontWeight.Bold
                             )
-                            if (onCommentFile != null) {
-                                IconButton(onClick = onCommentFile, modifier = Modifier.size(30.dp)) {
-                                    Icon(
-                                        Lucide.MessageSquarePlus,
-                                        contentDescription = strings.commentOnFile,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
                         }
                         Text(
                             text = file.filename,
@@ -1535,12 +1891,13 @@ private fun PullReviewFilePage(
 
             // File-level comments
             val fileComments = commentsByLine[null].orEmpty()
-            if (fileComments.isNotEmpty()) {
+            val fileThreads = threadsByLine[null].orEmpty()
+            if (fileComments.isNotEmpty() || fileThreads.isNotEmpty()) {
                 item(key = "review_file_comments_${file.filename}", contentType = "review_comment_block") {
                     ReviewInlineCommentBlock(
                         comments = fileComments,
-                        isResolved = threadsByLine[null]?.all { it.isResolved } == true && threadsByLine[null]?.isNotEmpty() == true,
-                        isOutdated = threadsByLine[null]?.any { it.isOutdated } == true,
+                        threads = fileThreads,
+                        threadActions = threadActions,
                         onEditPending = onEditPendingComment,
                         onDeletePending = onDeletePendingComment,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
@@ -1681,11 +2038,11 @@ private fun PullReviewFilePage(
                                 }
                             }
 
-                            if (matchingComments.isNotEmpty()) {
+                            if (matchingComments.isNotEmpty() || matchingThreads.isNotEmpty()) {
                                 ReviewInlineCommentBlock(
                                     comments = matchingComments,
-                                    isResolved = matchingThreads.isNotEmpty() && matchingThreads.all { it.isResolved },
-                                    isOutdated = matchingThreads.any { it.isOutdated },
+                                    threads = matchingThreads,
+                                    threadActions = threadActions,
                                     onEditPending = onEditPendingComment,
                                     onDeletePending = onDeletePendingComment,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -1700,31 +2057,75 @@ private fun PullReviewFilePage(
 }
 
 @Composable
-private fun ReviewInlineCommentBlock(
+internal fun ReviewInlineCommentBlock(
     comments: List<PullReviewComment>,
-    isResolved: Boolean,
-    isOutdated: Boolean,
+    threads: List<PullReviewThread>,
+    threadActions: ReviewThreadActions,
     onEditPending: (PullReviewComment) -> Unit,
     onDeletePending: (PullReviewComment) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val publishedThreads = remember(threads) { actionablePublishedThreads(threads) }
+    val publishedCommentIds = remember(publishedThreads) {
+        publishedThreads.flatMap { it.comments }.mapTo(HashSet()) { it.id }
+    }
+    val standaloneComments = remember(comments, publishedCommentIds) {
+        comments.filter { it.id !in publishedCommentIds }
+    }
+    val pendingActionsEnabled = !threadActions.globalBusy &&
+        threadActions.busyThreadId == null &&
+        threadActions.resolvingThreadId == null
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        publishedThreads.forEach { thread ->
+            ReviewThreadCommentCard(
+                thread = thread,
+                threadActions = threadActions,
+                onEditPending = onEditPending,
+                onDeletePending = onDeletePending
+            )
+        }
+        if (standaloneComments.isNotEmpty()) {
+            ReviewPendingCommentsCard(
+                comments = standaloneComments,
+                canEdit = threadActions.pendingReviewCanUpdate,
+                canDelete = threadActions.pendingReviewCanDelete,
+                enabled = pendingActionsEnabled,
+                onEditPending = onEditPending,
+                onDeletePending = onDeletePending
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewThreadCommentCard(
+    thread: PullReviewThread,
+    threadActions: ReviewThreadActions,
+    onEditPending: (PullReviewComment) -> Unit,
+    onDeletePending: (PullReviewComment) -> Unit
+) {
     val strings = appStrings()
     val graphitePalette = LocalGraphitePalette.current
     val colorScheme = MaterialTheme.colorScheme
+    val permissions = reviewThreadActionPermissions(thread, threadActions.enabled)
+    val composerVisible = permissions.canReply && threadActions.replyState.threadId == thread.id
     Card(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         ),
-        modifier = modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (isResolved || isOutdated) {
+            if (thread.isResolved || thread.isOutdated) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (isResolved) {
+                    if (thread.isResolved) {
                         ExpressiveStatusPill(
                             label = strings.reviewModeResolvedBadge,
                             containerColor = Color(0xFF16A34A).copy(alpha = 0.16f),
@@ -1735,7 +2136,7 @@ private fun ReviewInlineCommentBlock(
                             icon = Lucide.Check
                         )
                     }
-                    if (isOutdated) {
+                    if (thread.isOutdated) {
                         ExpressiveStatusPill(
                             label = strings.reviewModeOutdatedBadge,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -1744,49 +2145,298 @@ private fun ReviewInlineCommentBlock(
                     }
                 }
             }
-            comments.forEachIndexed { idx, comment ->
-                if (idx > 0) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        UserAvatar(comment.author.avatarUrl, comment.author.login, sizeDp = 20)
-                        Text(
-                            text = "@${comment.author.login}",
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                        if (comment.isPending) {
-                            ExpressiveStatusPill(
-                                label = strings.reviewModePendingBadge,
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+            val threadBusy = threadActions.globalBusy ||
+                threadActions.busyThreadId != null ||
+                threadActions.resolvingThreadId != null
+            ReviewInlineComments(
+                comments = thread.comments,
+                canEdit = threadActions.pendingReviewCanUpdate,
+                canDelete = threadActions.pendingReviewCanDelete,
+                enabled = !threadBusy,
+                onEditPending = onEditPending,
+                onDeletePending = onDeletePending
+            )
+            val showReplyAction = permissions.canReply && !composerVisible
+            if (showReplyAction || permissions.resolutionAction != null) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (showReplyAction) {
+                        TextButton(
+                            enabled = !threadBusy,
+                            onClick = { threadActions.onReplyClick(thread) },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Icon(
+                                Lucide.MessageSquare,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(
+                                text = strings.reviewModeReplyAction,
+                                style = MaterialTheme.typography.labelMedium
                             )
                         }
-                        Spacer(Modifier.weight(1f))
-                        if (comment.isPending && comment.viewerCanUpdate) {
-                            IconButton(onClick = { onEditPending(comment) }, modifier = Modifier.size(26.dp)) {
-                                Icon(
-                                    Lucide.Pencil,
-                                    contentDescription = strings.reviewModeEditCommentDesc,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        }
-                        if (comment.isPending && comment.viewerCanDelete) {
-                            IconButton(onClick = { onDeletePending(comment) }, modifier = Modifier.size(26.dp)) {
-                                Icon(
-                                    Lucide.Trash2,
-                                    contentDescription = strings.reviewModeDeleteCommentDesc,
-                                    tint = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        }
                     }
-                    GitHubMarkdown(comment.body)
+                    Spacer(Modifier.weight(1f))
+                    when (permissions.resolutionAction) {
+                        ReviewThreadResolutionAction.RESOLVE,
+                        ReviewThreadResolutionAction.UNRESOLVE -> {
+                            val action = permissions.resolutionAction
+                            val resolvingThread = threadActions.resolvingThreadId == thread.id
+                            TextButton(
+                                enabled = !threadBusy,
+                                onClick = { threadActions.onToggleResolved(thread) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                if (resolvingThread) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(14.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    Icon(
+                                        if (action == ReviewThreadResolutionAction.UNRESOLVE) {
+                                            Lucide.Undo2
+                                        } else {
+                                            Lucide.CircleCheck
+                                        },
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = if (action == ReviewThreadResolutionAction.UNRESOLVE) {
+                                        strings.reviewModeUnresolveAction
+                                    } else {
+                                        strings.reviewModeResolveAction
+                                    },
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        }
+                        null -> Unit
+                    }
+                }
+            }
+            if (composerVisible) {
+                ReviewThreadReplyComposer(
+                    thread = thread,
+                    threadActions = threadActions,
+                    canReply = permissions.canReply
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewPendingCommentsCard(
+    comments: List<PullReviewComment>,
+    canEdit: Boolean,
+    canDelete: Boolean,
+    enabled: Boolean,
+    onEditPending: (PullReviewComment) -> Unit,
+    onDeletePending: (PullReviewComment) -> Unit
+) {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ReviewInlineComments(
+                comments = comments,
+                canEdit = canEdit,
+                canDelete = canDelete,
+                enabled = enabled,
+                onEditPending = onEditPending,
+                onDeletePending = onDeletePending
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewInlineComments(
+    comments: List<PullReviewComment>,
+    canEdit: Boolean,
+    canDelete: Boolean,
+    enabled: Boolean,
+    onEditPending: (PullReviewComment) -> Unit,
+    onDeletePending: (PullReviewComment) -> Unit
+) {
+    val strings = appStrings()
+    comments.forEachIndexed { idx, comment ->
+        if (idx > 0) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                UserAvatar(comment.author.avatarUrl, comment.author.login, sizeDp = 20)
+                Text(
+                    text = "@${comment.author.login}",
+                    style = MaterialTheme.typography.labelMedium
+                )
+                if (comment.isPending) {
+                    ExpressiveStatusPill(
+                        label = strings.reviewModePendingBadge,
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                ReviewPendingCommentActions(
+                    canEdit = comment.isPending && canEdit && comment.viewerCanUpdate,
+                    canDelete = comment.isPending && canDelete && comment.viewerCanDelete,
+                    enabled = enabled,
+                    iconSize = 26.dp,
+                    onEdit = { onEditPending(comment) },
+                    onDelete = { onDeletePending(comment) }
+                )
+            }
+            GitHubMarkdown(comment.body)
+        }
+    }
+}
+
+@Composable
+internal fun ReviewPendingCommentActions(
+    canEdit: Boolean,
+    canDelete: Boolean,
+    enabled: Boolean,
+    iconSize: Dp = 28.dp,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val strings = appStrings()
+    if (canEdit) {
+        IconButton(
+            enabled = enabled,
+            onClick = onEdit,
+            modifier = Modifier.size(iconSize)
+        ) {
+            Icon(
+                Lucide.Pencil,
+                contentDescription = strings.reviewModeEditCommentDesc,
+                modifier = Modifier.size(14.dp)
+            )
+        }
+    }
+    if (canDelete) {
+        IconButton(
+            enabled = enabled,
+            onClick = onDelete,
+            modifier = Modifier.size(iconSize)
+        ) {
+            Icon(
+                Lucide.Trash2,
+                contentDescription = strings.reviewModeDeleteCommentDesc,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(14.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReviewThreadReplyComposer(
+    thread: PullReviewThread,
+    threadActions: ReviewThreadActions,
+    canReply: Boolean
+) {
+    val strings = appStrings()
+    val reply = threadActions.replyState
+    val replyBusy = threadActions.globalBusy || threadActions.busyThreadId != null
+    val density = LocalDensity.current
+    var composerSize by remember(thread.id) { mutableStateOf(IntSize.Zero) }
+    val bringIntoViewRequester = remember(thread.id) { BringIntoViewRequester() }
+    val imeBottom = WindowInsets.ime.getBottom(density)
+    val toolbarClearancePx = with(density) { 96.dp.toPx() }
+    LaunchedEffect(thread.id, reply.threadId, imeBottom > 0, composerSize) {
+        if (reply.threadId != null && composerSize.height > 0) {
+            bringIntoViewRequester.bringIntoView(
+                Rect(
+                    left = 0f,
+                    top = 0f,
+                    right = composerSize.width.toFloat(),
+                    bottom = composerSize.height + toolbarClearancePx
+                )
+            )
+        }
+    }
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        modifier = Modifier
+            .fillMaxWidth()
+            .onSizeChanged { composerSize = it }
+            .bringIntoViewRequester(bringIntoViewRequester)
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (reply.errorMessage != null) {
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = reply.errorMessage,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = reply.body,
+                onValueChange = threadActions.onReplyBodyChange,
+                enabled = !reply.isSubmitting && !replyBusy,
+                label = { Text(strings.reviewModeReplyTitle) },
+                minLines = 2,
+                maxLines = 6,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    enabled = !reply.isSubmitting && !replyBusy,
+                    onClick = threadActions.onCancelReply
+                ) {
+                    Text(strings.cancel)
+                }
+                Spacer(Modifier.width(6.dp))
+                Button(
+                    enabled = canReply && reply.canSubmit && !replyBusy,
+                    onClick = { threadActions.onSubmitReply(thread) }
+                ) {
+                    if (reply.isSubmitting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text(strings.issueCommentPost)
                 }
             }
         }
@@ -1843,19 +2493,21 @@ private fun ReviewCommentComposerOverlay(
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxSize().imePadding()
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        tonalElevation = 0.dp
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .statusBarsPadding()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            IconButton(enabled = !isSubmitting, onClick = onDismiss) {
-                                Icon(Lucide.X, contentDescription = strings.closeEditor)
-                            }
-                            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = when {
                                         isEditingPending -> strings.reviewModeEditCommentTitle
@@ -1863,6 +2515,7 @@ private fun ReviewCommentComposerOverlay(
                                         else -> strings.fileCommentTitle(filePath.substringAfterLast('/'))
                                     },
                                     style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -1874,120 +2527,79 @@ private fun ReviewCommentComposerOverlay(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            TextButton(
-                                enabled = !isSubmitting,
-                                onClick = { isPreviewMode = !isPreviewMode }
-                            ) {
-                                Icon(
-                                    if (isPreviewMode) Lucide.Pencil else Lucide.Eye,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
+                            if (isAttachingMedia) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            } else {
+                                MaxxingHeaderIconButton(
+                                    icon = Lucide.Paperclip,
+                                    contentDescription = strings.editorAttachMedia,
+                                    enabled = !isSubmitting && !isPreviewMode,
+                                    onClick = onAttachMedia
                                 )
-                                Spacer(Modifier.width(4.dp))
-                                Text(if (isPreviewMode) strings.writeMode else strings.previewMode, maxLines = 1, softWrap = false)
                             }
-                            IconButton(
-                                enabled = !isSubmitting && !isAttachingMedia && !isPreviewMode,
-                                onClick = onAttachMedia
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        if (errorMessage != null) {
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
-                                if (isAttachingMedia) {
-                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                } else {
-                                    Icon(
-                                        Lucide.Paperclip,
-                                        contentDescription = strings.editorAttachMedia,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                            Button(
-                                enabled = canSave && !isSubmitting && !isAttachingMedia,
-                                onClick = onSave,
-                                modifier = Modifier.padding(end = 4.dp)
-                            ) {
-                                if (isSubmitting) {
-                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                } else {
-                                    Text(saveLabel, maxLines = 1, softWrap = false)
-                                }
+                                Text(
+                                    text = errorMessage,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                )
                             }
                         }
-                    }
-                }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    if (errorMessage != null) {
-                        Surface(
-                            shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = errorMessage,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        if (supportsSuggestion) {
+                            MaxxingDockConnectedPillGroup(
+                                items = ComposerMode.entries,
+                                selectedPredicate = { mode == it },
+                                labelProvider = { m ->
+                                    when (m) {
+                                        ComposerMode.COMMENT -> strings.reviewModeCommentMode
+                                        ComposerMode.SUGGESTION -> strings.reviewModeSuggestionMode
+                                    }
+                                },
+                                iconProvider = { m ->
+                                    when (m) {
+                                        ComposerMode.COMMENT -> Lucide.MessageSquare
+                                        ComposerMode.SUGGESTION -> Lucide.Sparkles
+                                    }
+                                },
+                                onSelect = { if (!isSubmitting) onModeChange(it) },
+                                fillEqualWidth = true,
+                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                             )
                         }
-                    }
 
-                    if (supportsSuggestion) {
-                        MaxxingConnectedButtonGroup(
-                            options = ComposerMode.entries,
-                            selected = mode,
-                            onSelect = onModeChange,
-                            enabled = !isSubmitting,
-                            labelProvider = { m ->
-                                when (m) {
-                                    ComposerMode.COMMENT -> strings.reviewModeCommentMode
-                                    ComposerMode.SUGGESTION -> strings.reviewModeSuggestionMode
-                                }
-                            },
-                            iconProvider = { m ->
-                                when (m) {
-                                    ComposerMode.COMMENT -> Lucide.MessageSquare
-                                    ComposerMode.SUGGESTION -> Lucide.Sparkles
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-
-                    if (!isEditingPending) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            FilterChip(
-                                selected = saveAsPending,
-                                enabled = !isSubmitting,
-                                onClick = { onSaveAsPendingChange(true) },
-                                label = { Text(strings.reviewModeAddPendingAction) },
-                                leadingIcon = if (saveAsPending) {
-                                    { Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(15.dp)) }
-                                } else null
-                            )
-                            FilterChip(
-                                selected = !saveAsPending,
-                                enabled = !isSubmitting,
-                                onClick = { onSaveAsPendingChange(false) },
-                                label = { Text(strings.reviewModePostSingleAction) },
-                                leadingIcon = if (!saveAsPending) {
-                                    { Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(15.dp)) }
-                                } else null
+                        if (!isEditingPending) {
+                            MaxxingDockConnectedPillGroup(
+                                items = listOf(true, false),
+                                selectedPredicate = { saveAsPending == it },
+                                labelProvider = { pending ->
+                                    if (pending) strings.reviewModeAddPendingAction else strings.reviewModePostSingleAction
+                                },
+                                iconProvider = { pending ->
+                                    if (saveAsPending == pending) Lucide.Check else null
+                                },
+                                onSelect = { if (!isSubmitting) onSaveAsPendingChange(it) },
+                                fillEqualWidth = true,
+                                unselectedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                             )
                         }
-                    }
 
                     if (isPreviewMode) {
                         val previewMarkdown = if (mode == ComposerMode.SUGGESTION && supportsSuggestion) {
@@ -2060,6 +2672,7 @@ private fun ReviewCommentComposerOverlay(
                             onValueChange = onSuggestedCodeChange,
                             enabled = !isSubmitting,
                             label = { Text(strings.reviewModeSuggestedCodeLabel) },
+                            shape = RoundedCornerShape(18.dp),
                             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                             minLines = 3,
                             maxLines = 12,
@@ -2071,6 +2684,7 @@ private fun ReviewCommentComposerOverlay(
                             onValueChange = onSuggestionNoteChange,
                             enabled = !isSubmitting,
                             label = { Text(strings.reviewModeSuggestionNoteLabel) },
+                            shape = RoundedCornerShape(18.dp),
                             minLines = 2,
                             maxLines = 6,
                             modifier = Modifier.fillMaxWidth()
@@ -2081,11 +2695,56 @@ private fun ReviewCommentComposerOverlay(
                             onValueChange = onCommentBodyChange,
                             enabled = !isSubmitting,
                             label = { Text(strings.diffCommentBodyLabel) },
+                            shape = RoundedCornerShape(18.dp),
                             minLines = 6,
                             maxLines = 16,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
+                }
+                }
+
+                // MD3E Floating Bottom Dock: [←] [Preview/Write] + detached circle [Send]
+                val submitEnabled = canSave && !isSubmitting && !isAttachingMedia
+                MaxxingDockAppearTransition(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                ) {
+                    MaxxingDockThreeSlotBar(
+                        onBack = onDismiss,
+                        backEnabled = !isSubmitting,
+                        centerContent = {
+                            MaxxingDockPillButton(
+                                label = if (isPreviewMode) strings.writeMode else strings.previewMode,
+                                leadingIcon = if (isPreviewMode) Lucide.Pencil else Lucide.Eye,
+                                enabled = !isSubmitting,
+                                containerColor = if (isPreviewMode) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                },
+                                contentColor = if (isPreviewMode) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                                },
+                                onClick = { isPreviewMode = !isPreviewMode }
+                            )
+                        },
+                        rightContent = {
+                            MaxxingDockCircleButton(
+                                icon = Lucide.Send,
+                                contentDescription = saveLabel,
+                                enabled = submitEnabled,
+                                onClick = onSave,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    )
                 }
             }
         }

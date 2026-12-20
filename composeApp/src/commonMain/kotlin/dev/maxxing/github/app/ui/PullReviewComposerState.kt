@@ -2,6 +2,7 @@ package dev.maxxing.github.app.ui
 
 import dev.maxxing.github.model.DiffHunk
 import dev.maxxing.github.model.PullReviewComment
+import dev.maxxing.github.model.PullReviewThread
 
 internal enum class ComposerMode {
     COMMENT,
@@ -73,3 +74,105 @@ internal data class ReviewCommentComposerState(
         return ReviewCommentComposerState()
     }
 }
+
+/**
+ * Inline reply composer for a published pull request review thread.
+ *
+ * Mirrors [ReviewCommentComposerState]: the body survives a failed submit for retry, while a
+ * successful submit or explicit cancel clears it. Edits and cancel are ignored while submitting.
+ */
+internal data class ReviewThreadReplyState(
+    val threadId: String? = null,
+    val body: String = "",
+    val isSubmitting: Boolean = false,
+    val errorMessage: String? = null
+) {
+    val canSubmit: Boolean get() = !threadId.isNullOrBlank() && body.isNotBlank() && !isSubmitting
+
+    fun open(threadId: String): ReviewThreadReplyState {
+        if (threadId.isBlank()) return this
+        return if (isSubmitting || this.threadId == threadId) this else ReviewThreadReplyState(threadId = threadId)
+    }
+
+    fun updateBody(value: String): ReviewThreadReplyState {
+        if (threadId.isNullOrBlank() || isSubmitting) return this
+        return copy(body = value, errorMessage = null)
+    }
+
+    fun beginSubmit(): ReviewThreadReplyState {
+        if (!canSubmit) return this
+        return copy(isSubmitting = true, errorMessage = null)
+    }
+
+    fun failSubmit(message: String): ReviewThreadReplyState {
+        if (threadId.isNullOrBlank()) return this
+        return copy(isSubmitting = false, errorMessage = message)
+    }
+
+    fun succeedSubmit(): ReviewThreadReplyState = ReviewThreadReplyState()
+
+    fun cancel(): ReviewThreadReplyState {
+        if (threadId.isNullOrBlank() || isSubmitting) return this
+        return ReviewThreadReplyState()
+    }
+}
+
+internal enum class ReviewModeBackAction {
+    NONE,
+    CANCEL_REPLY,
+    DISMISS
+}
+
+internal data class ReviewModeBackDecision(
+    val enabled: Boolean,
+    val action: ReviewModeBackAction
+)
+
+/**
+ * Single source of truth for Review Mode predictive-back wiring. A blocking overlay disables the
+ * Review Mode container so the overlay handles back itself. A visible reply composer cancels only
+ * itself; a hidden composer (another file or revoked permission) must not swallow back. While a
+ * reply is submitting, back is consumed without cancelling the in-flight request.
+ */
+internal fun reviewModeBackDecision(
+    hasBlockingOverlay: Boolean,
+    replyState: ReviewThreadReplyState,
+    replyComposerVisible: Boolean,
+    dismissBlocked: Boolean = false
+): ReviewModeBackDecision = when {
+    hasBlockingOverlay -> ReviewModeBackDecision(
+        enabled = false,
+        action = ReviewModeBackAction.NONE
+    )
+    replyState.threadId != null && replyState.isSubmitting -> ReviewModeBackDecision(
+        enabled = true,
+        action = ReviewModeBackAction.NONE
+    )
+    replyState.threadId != null && replyComposerVisible -> ReviewModeBackDecision(
+        enabled = true,
+        action = ReviewModeBackAction.CANCEL_REPLY
+    )
+    dismissBlocked -> ReviewModeBackDecision(
+        enabled = true,
+        action = ReviewModeBackAction.NONE
+    )
+    else -> ReviewModeBackDecision(
+        enabled = true,
+        action = ReviewModeBackAction.DISMISS
+    )
+}
+
+internal data class ReviewThreadActions(
+    val enabled: Boolean,
+    val busyThreadId: String? = null,
+    val resolvingThreadId: String? = null,
+    val globalBusy: Boolean = false,
+    val pendingReviewCanUpdate: Boolean = false,
+    val pendingReviewCanDelete: Boolean = false,
+    val replyState: ReviewThreadReplyState = ReviewThreadReplyState(),
+    val onReplyClick: (PullReviewThread) -> Unit = {},
+    val onReplyBodyChange: (String) -> Unit = {},
+    val onCancelReply: () -> Unit = {},
+    val onSubmitReply: (PullReviewThread) -> Unit = {},
+    val onToggleResolved: (PullReviewThread) -> Unit = {}
+)

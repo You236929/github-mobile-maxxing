@@ -297,23 +297,24 @@ fun IssuesPullsScreen(
 
                             when {
                                 pageLoading && pageItems.isEmpty() -> {
-                                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .padding(bottom = if (expressiveUiEnabled) MaxxingDockBottomInset else 0.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
                                         MaxxingLoadingState(message = strings.fetchingIssuesAndPrs)
                                     }
                                 }
 
                                 pageError != null && pageItems.isEmpty() -> {
-                                    Column(
-                                        modifier = Modifier.fillMaxSize().padding(24.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center
-                                    ) {
-                                        Text(pageError, color = MaterialTheme.colorScheme.error)
-                                        Spacer(Modifier.height(10.dp))
-                                        FilledTonalButton(onClick = { loadItems(forceRefresh = true) }) {
-                                            Text(strings.retry)
-                                        }
-                                    }
+                                    MaxxingCenteredEmptyState(
+                                        icon = Lucide.CircleDot,
+                                        title = pageError,
+                                        actionLabel = strings.retry,
+                                        onAction = { loadItems(forceRefresh = true) },
+                                        iconTint = MaterialTheme.colorScheme.error
+                                    )
                                 }
 
                                 pageItems.isEmpty() -> {

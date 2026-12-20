@@ -261,13 +261,24 @@ data class PullReviewThread(
     val subjectType: String = "LINE",
     val isResolved: Boolean = false,
     val isOutdated: Boolean = false,
+    val viewerCanReply: Boolean = false,
+    val viewerCanResolve: Boolean = false,
+    val viewerCanUnresolve: Boolean = false,
     val comments: List<PullReviewComment> = emptyList()
+)
+
+@Serializable
+data class PullReviewThreadResolution(
+    val threadId: String,
+    val isResolved: Boolean
 )
 
 @Serializable
 data class PendingPullReview(
     val id: String,
     val body: String = "",
+    val viewerCanUpdate: Boolean = false,
+    val viewerCanDelete: Boolean = false,
     val comments: List<PullReviewComment> = emptyList()
 )
 

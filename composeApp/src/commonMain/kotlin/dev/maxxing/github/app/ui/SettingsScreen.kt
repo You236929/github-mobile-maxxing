@@ -697,17 +697,20 @@ private fun SettingsSubPageScaffold(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val strings = appStrings()
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
     Column(modifier = Modifier.fillMaxSize()) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = if (expressiveUiEnabled) 20.dp else 12.dp, vertical = if (expressiveUiEnabled) 14.dp else 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(Lucide.ArrowLeft, contentDescription = strings.back)
+                if (!expressiveUiEnabled) {
+                    IconButton(onClick = onBack) {
+                        Icon(Lucide.ArrowLeft, contentDescription = strings.back)
+                    }
                 }
                 Text(
                     text = title,

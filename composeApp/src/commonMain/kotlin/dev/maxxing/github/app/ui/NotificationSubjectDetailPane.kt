@@ -161,7 +161,12 @@ internal fun NotificationSubjectDetailPane(
                 thread.repoName,
                 run.id,
                 forceRefresh = forceRefresh
-            ).onSuccess { openedRunJobs = it }
+            ).onSuccess { loadedJobs ->
+                openedRunJobs = loadedJobs
+                scope.launch {
+                    container.repository.preloadJobLogs(thread.repoOwner, thread.repoName, loadedJobs)
+                }
+            }
                 .onFailure { onMessage(strings.errorMessage(it, strings.failedLoadJobs)) }
             jobsLoading = false
         }
@@ -169,13 +174,19 @@ internal fun NotificationSubjectDetailPane(
 
     fun openJobLogs(job: WorkflowJobSummary) {
         openedLogJob = job
+        val preloaded = container.repository.peekJobLogs(thread.repoOwner, thread.repoName, job.id)
+        if (preloaded != null) {
+            openedJobLogs = preloaded
+            logsLoading = false
+            return
+        }
         openedJobLogs = null
         scope.launch {
             logsLoading = true
             container.repository.getJobLogs(thread.repoOwner, thread.repoName, job.id)
-                .onSuccess { openedJobLogs = it }
-                .onFailure { onMessage(strings.errorMessage(it, strings.failedLoadLogs)) }
-            logsLoading = false
+                .onSuccess { if (openedLogJob?.id == job.id) openedJobLogs = it }
+                .onFailure { if (openedLogJob?.id == job.id) onMessage(strings.errorMessage(it, strings.failedLoadLogs)) }
+            if (openedLogJob?.id == job.id) logsLoading = false
         }
     }
 
@@ -217,17 +228,19 @@ internal fun NotificationSubjectDetailPane(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { openUrlInBrowser(thread.htmlFallbackUrlFor(container.repository.activeWebBaseUrl())) }) {
-                Icon(Lucide.ExternalLink, contentDescription = strings.openInBrowser, modifier = Modifier.size(18.dp))
-            }
-            IconButton(
+            MaxxingHeaderIconButton(
+                icon = Lucide.ExternalLink,
+                contentDescription = strings.openInBrowser,
+                onClick = { openUrlInBrowser(thread.htmlFallbackUrlFor(container.repository.activeWebBaseUrl())) }
+            )
+            MaxxingHeaderIconButton(
+                icon = Lucide.RefreshCw,
+                contentDescription = strings.refresh,
                 onClick = {
                     val run = openedRun
                     if (run != null) openRun(run, forceRefresh = true) else loadDetails(forceRefresh = true)
                 }
-            ) {
-                Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
-            }
+            )
         }
 
         if (openedLogJob != null) {

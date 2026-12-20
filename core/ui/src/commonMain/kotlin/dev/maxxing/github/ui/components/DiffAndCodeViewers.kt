@@ -1,5 +1,17 @@
 package dev.maxxing.github.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,31 +24,44 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -58,6 +83,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.ArrowLeft
@@ -69,6 +95,8 @@ import com.composables.icons.lucide.ListChecks
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Maximize2
 import com.composables.icons.lucide.MessageSquarePlus
+import com.composables.icons.lucide.MoveHorizontal
+import com.composables.icons.lucide.WrapText
 import com.composables.icons.lucide.X
 import dev.maxxing.github.model.DiffLine
 import dev.maxxing.github.model.DiffLineKind
@@ -415,6 +443,7 @@ fun DiffLineRow(
  * editor visual hierarchy with horizontal scroll / line wrap toggle, prev/next file switching,
  * and optional inline PR review comment support.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MaxxingFullScreenDiffViewer(
     file: PullFileChange,
@@ -476,6 +505,7 @@ fun MaxxingFullScreenDiffViewer(
         FileChangeStatus.RENAMED -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.primary
     }
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     MaxxingPredictiveBackContainer(
         enabled = backEnabled,
@@ -487,193 +517,364 @@ fun MaxxingFullScreenDiffViewer(
             modifier = Modifier.fillMaxSize()
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                    Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            IconButton(onClick = onDismiss) {
-                                Icon(Lucide.X, contentDescription = strings.closeDiffViewer)
-                            }
-                            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
-                                Text(
-                                    text = file.filename.substringAfterLast('/'),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "+${file.additions} / -${file.deletions} · ${file.filename}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            ExpressiveStatusPill(
-                                label = strings.fileStatusBadge(file.status),
-                                containerColor = statusColor.copy(alpha = 0.2f),
-                                contentColor = MaterialTheme.colorScheme.onSurface
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    tonalElevation = 0.dp
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = file.filename.substringAfterLast('/'),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            TextButton(onClick = { wrapLines = !wrapLines }) {
-                                Text(if (wrapLines) strings.diffScrollMode else strings.diffWrapMode, maxLines = 1, softWrap = false)
-                            }
-                            if (onOpenReviewMode != null) {
-                                TextButton(onClick = onOpenReviewMode) {
-                                    Icon(
-                                        imageVector = Lucide.ListChecks,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(15.dp)
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Text(strings.reviewModeTitle, maxLines = 1, softWrap = false)
-                                }
-                            }
-                            if (onCommentFile != null) {
-                                IconButton(onClick = onCommentFile) {
-                                    Icon(
-                                        imageVector = Lucide.MessageSquarePlus,
-                                        contentDescription = strings.commentOnFile,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
+                            Text(
+                                text = "+${file.additions} / -${file.deletions} · ${file.filename}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
+                        ExpressiveStatusPill(
+                            label = strings.fileStatusBadge(file.status),
+                            containerColor = statusColor.copy(alpha = 0.2f),
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
                     }
                 }
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val hasMultiFileNav = files.size > 1 && onSelectFile != null
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                        val minRowWidth = maxWidth
+                        val unifiedScrollWidth = maxOf(minRowWidth, measuredContentWidthDp)
+                        val rowModifier = if (wrapLines) Modifier.fillMaxWidth() else Modifier.width(unifiedScrollWidth)
+                        val listModifier = if (wrapLines) {
+                            Modifier.fillMaxSize()
+                        } else {
+                            Modifier.fillMaxSize().horizontalScroll(hScroll)
+                        }
 
-                BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    val minRowWidth = maxWidth
-                    val unifiedScrollWidth = maxOf(minRowWidth, measuredContentWidthDp)
-                    val rowModifier = if (wrapLines) Modifier.fillMaxWidth() else Modifier.width(unifiedScrollWidth)
-                    val listModifier = if (wrapLines) {
-                        Modifier.fillMaxSize()
-                    } else {
-                        Modifier.fillMaxSize().horizontalScroll(hScroll)
-                    }
-
-                    SelectionContainer(modifier = Modifier.fillMaxSize()) {
-                        LazyColumn(
-                            state = listState,
-                            modifier = listModifier,
-                            contentPadding = PaddingValues(vertical = 8.dp)
-                        ) {
-                            if (file.hunks.isEmpty()) {
-                                item(key = "fs_empty_${file.filename}") {
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        modifier = rowModifier
-                                    ) {
-                                        Text(
-                                            text = if (file.patch == null) {
-                                                strings.diffBinaryOrLarge
-                                            } else {
-                                                strings.diffEmptyPatch
-                                            },
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(20.dp)
-                                        )
-                                    }
-                                }
-                            } else {
-                                file.hunks.forEachIndexed { hunkIdx, hunk ->
-                                    val wordHighlights = hunkWordHighlights.getOrElse(hunkIdx) { emptyMap() }
-                                    item(key = "fs_hunk_${file.filename}_$hunkIdx", contentType = "fs_diff_hunk") {
+                        SelectionContainer(modifier = Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = listState,
+                                modifier = listModifier,
+                                contentPadding = PaddingValues(
+                                    top = 8.dp,
+                                    bottom = (if (hasMultiFileNav) 160.dp else 104.dp) + navBottom
+                                )
+                            ) {
+                                if (file.hunks.isEmpty()) {
+                                    item(key = "fs_empty_${file.filename}") {
                                         Surface(
-                                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                            color = MaterialTheme.colorScheme.surfaceContainerLow,
                                             modifier = rowModifier
                                         ) {
                                             Text(
-                                                text = hunk.header,
-                                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                maxLines = if (wrapLines) Int.MAX_VALUE else 1,
-                                                softWrap = wrapLines,
-                                                overflow = if (wrapLines) TextOverflow.Clip else TextOverflow.Visible,
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                                text = if (file.patch == null) {
+                                                    strings.diffBinaryOrLarge
+                                                } else {
+                                                    strings.diffEmptyPatch
+                                                },
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(20.dp)
                                             )
                                         }
                                     }
-                                    itemsIndexed(
-                                        items = hunk.lines,
-                                        key = { lineIdx, _ -> "fs_line_${file.filename}_${hunkIdx}_$lineIdx" },
-                                        contentType = { _, _ -> "fs_diff_line" }
-                                    ) { lineIdx, line ->
-                                        DiffLineRow(
-                                            line = line,
-                                            lineDigits = lineDigits,
-                                            wrapLines = wrapLines,
-                                            fontSizeSp = 12.5f,
-                                            lineHeightSp = 19f,
-                                            verticalPaddingDp = 2.5f,
-                                            inlineHighlightRanges = wordHighlights[lineIdx].orEmpty(),
-                                            modifier = rowModifier,
-                                            onClick = if (onCommentLine != null && line.kind != DiffLineKind.META) {
-                                                { onCommentLine(line) }
-                                            } else null
-                                        )
+                                } else {
+                                    file.hunks.forEachIndexed { hunkIdx, hunk ->
+                                        val wordHighlights = hunkWordHighlights.getOrElse(hunkIdx) { emptyMap() }
+                                        item(key = "fs_hunk_${file.filename}_$hunkIdx", contentType = "fs_diff_hunk") {
+                                            Surface(
+                                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                                modifier = rowModifier
+                                            ) {
+                                                Text(
+                                                    text = hunk.header,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                    maxLines = if (wrapLines) Int.MAX_VALUE else 1,
+                                                    softWrap = wrapLines,
+                                                    overflow = if (wrapLines) TextOverflow.Clip else TextOverflow.Visible,
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                                )
+                                            }
+                                        }
+                                        itemsIndexed(
+                                            items = hunk.lines,
+                                            key = { lineIdx, _ -> "fs_line_${file.filename}_${hunkIdx}_$lineIdx" },
+                                            contentType = { _, _ -> "fs_diff_line" }
+                                        ) { lineIdx, line ->
+                                            DiffLineRow(
+                                                line = line,
+                                                lineDigits = lineDigits,
+                                                wrapLines = wrapLines,
+                                                fontSizeSp = 12.5f,
+                                                lineHeightSp = 19f,
+                                                verticalPaddingDp = 2.5f,
+                                                inlineHighlightRanges = wordHighlights[lineIdx].orEmpty(),
+                                                modifier = rowModifier,
+                                                onClick = if (onCommentLine != null && line.kind != DiffLineKind.META) {
+                                                    { onCommentLine(line) }
+                                                } else null
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
-                }
 
-                if ((files.size > 1 && onSelectFile != null) || onCommentLine != null) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .navigationBarsPadding()
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            if (files.size > 1 && onSelectFile != null) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    FilledTonalButton(
-                                        enabled = hasPrev,
-                                        onClick = { if (hasPrev) onSelectFile(files[currentIndex - 1]) },
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    // Two-tier MD3E Floating Bottom Dock with unified vertical spring transition
+                    MaxxingFloatingDockTransition(
+                        visible = backEnabled,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        // Tier 2 (upper): File navigation pill [←] [3 / 25] [→]
+                        if (hasMultiFileNav) {
+                            val navLeadShape = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+                            val navMidShape = RoundedCornerShape(6.dp)
+                            val navTrailShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp)
+                            val counterShape = when {
+                                hasPrev && hasNext -> navMidShape
+                                hasPrev -> navTrailShape
+                                hasNext -> navLeadShape
+                                else -> CircleShape
+                            }
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                tonalElevation = 3.dp,
+                                shadowElevation = 3.dp
+                            ) {
+                                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                    Row(
+                                        modifier = Modifier
+                                            .animateContentSize(
+                                                animationSpec = spring(dampingRatio = 0.85f, stiffness = 520f)
+                                            )
+                                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
                                     ) {
-                                        Icon(Lucide.ArrowLeft, contentDescription = null, modifier = Modifier.size(15.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text(strings.diffPrevFile, maxLines = 1, softWrap = false)
-                                    }
-                                    Text(
-                                        text = "${currentIndex + 1} / ${files.size}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    FilledTonalButton(
-                                        enabled = hasNext,
-                                        onClick = { if (hasNext) onSelectFile(files[currentIndex + 1]) },
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                    ) {
-                                        Text(strings.diffNextFile, maxLines = 1, softWrap = false)
-                                        Spacer(Modifier.width(4.dp))
-                                        Icon(Lucide.ArrowRight, contentDescription = null, modifier = Modifier.size(15.dp))
+                                        AnimatedVisibility(
+                                            visible = hasPrev,
+                                            enter = expandHorizontally(spring(dampingRatio = 0.85f, stiffness = 520f)) + fadeIn(),
+                                            exit = shrinkHorizontally(spring(dampingRatio = 0.85f, stiffness = 520f)) + fadeOut()
+                                        ) {
+                                            Surface(
+                                                onClick = { if (hasPrev) onSelectFile(files[currentIndex - 1]) },
+                                                shape = navLeadShape,
+                                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.size(38.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = Lucide.ArrowLeft,
+                                                        contentDescription = strings.diffPrevFile,
+                                                        modifier = Modifier.size(17.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        Surface(
+                                            shape = counterShape,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.height(38.dp)
+                                        ) {
+                                            Box(
+                                                modifier = Modifier.padding(horizontal = 16.dp).widthIn(min = 64.dp),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = "${currentIndex + 1} / ${files.size}",
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    maxLines = 1,
+                                                    softWrap = false
+                                                )
+                                            }
+                                        }
+                                        AnimatedVisibility(
+                                            visible = hasNext,
+                                            enter = expandHorizontally(spring(dampingRatio = 0.85f, stiffness = 520f)) + fadeIn(),
+                                            exit = shrinkHorizontally(spring(dampingRatio = 0.85f, stiffness = 520f)) + fadeOut()
+                                        ) {
+                                            Surface(
+                                                onClick = { if (hasNext) onSelectFile(files[currentIndex + 1]) },
+                                                shape = navTrailShape,
+                                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.size(38.dp)
+                                            ) {
+                                                Box(contentAlignment = Alignment.Center) {
+                                                    Icon(
+                                                        imageVector = Lucide.ArrowRight,
+                                                        contentDescription = strings.diffNextFile,
+                                                        modifier = Modifier.size(17.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
-                            } else if (onCommentLine != null) {
-                                Text(
-                                    text = strings.diffTapLineHint,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
                             }
                         }
+
+                        // Tier 1 (bottom): [←] [Comment] + detached circle [Wrap/Scroll toggle]
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+                        ) {
+                            val backPillShape = RoundedCornerShape(
+                                topStart = 22.dp,
+                                bottomStart = 22.dp,
+                                topEnd = 6.dp,
+                                bottomEnd = 6.dp
+                            )
+                            val trailingPillShape = RoundedCornerShape(
+                                topStart = 6.dp,
+                                bottomStart = 6.dp,
+                                topEnd = 22.dp,
+                                bottomEnd = 22.dp
+                            )
+
+                            HorizontalFloatingToolbar(
+                                expanded = true,
+                                colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                                    toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    toolbarContentColor = MaterialTheme.colorScheme.onSurface
+                                ),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                                modifier = Modifier.height(56.dp)
+                            ) {
+                                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Surface(
+                                            onClick = onDismiss,
+                                            shape = backPillShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.size(44.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    imageVector = Lucide.ArrowLeft,
+                                                    contentDescription = strings.closeDiffViewer,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+
+                                        if (onCommentFile != null) {
+                                            Surface(
+                                                onClick = onCommentFile,
+                                                shape = trailingPillShape,
+                                                color = MaterialTheme.colorScheme.primaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                modifier = Modifier.height(44.dp)
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier
+                                                        .padding(horizontal = 16.dp)
+                                                        .widthIn(min = 112.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Lucide.MessageSquarePlus,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(18.dp)
+                                                    )
+                                                    Text(
+                                                        text = strings.reviewCommentLabel,
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 1,
+                                                        softWrap = false
+                                                    )
+                                                }
+                                            }
+                                        } else {
+                                            Surface(
+                                                shape = trailingPillShape,
+                                                color = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                modifier = Modifier.height(44.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .padding(horizontal = 16.dp)
+                                                        .widthIn(min = 112.dp, max = 200.dp),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    Text(
+                                                        text = file.filename.substringAfterLast('/'),
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Surface(
+                                onClick = { wrapLines = !wrapLines },
+                                shape = CircleShape,
+                                color = if (wrapLines) {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                contentColor = if (wrapLines) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                tonalElevation = 3.dp,
+                                shadowElevation = 3.dp,
+                                modifier = Modifier.size(56.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (wrapLines) Lucide.WrapText else Lucide.MoveHorizontal,
+                                        contentDescription = if (wrapLines) strings.diffScrollMode else strings.diffWrapMode,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
                     }
                 }
             }
