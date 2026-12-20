@@ -61,6 +61,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -74,6 +75,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -1467,12 +1470,15 @@ internal fun ReviewModeFloatingToolbar(
 ) {
     val strings = appStrings()
     val smoothSpring = spring<androidx.compose.ui.unit.IntSize>(dampingRatio = 0.88f, stiffness = 480f)
-    val viewedLeadShape = if (canComment) {
-        RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+    val viewedShapes = if (canComment) {
+        ButtonGroupDefaults.connectedLeadingButtonShapes()
     } else {
-        CircleShape
+        ToggleButtonShapes(
+            shape = CircleShape,
+            pressedShape = RoundedCornerShape(12.dp),
+            checkedShape = CircleShape
+        )
     }
-    val commentTrailShape = RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp)
 
     MaxxingDockAppearTransition(visible = visible, modifier = modifier) {
         Surface(
@@ -1515,62 +1521,54 @@ internal fun ReviewModeFloatingToolbar(
                         }
                     }
 
-                    // Connected Pill pair: [Viewed] + [Comment] with tight 2.dp gap
+                    // Connected Pill pair: [Viewed] + [Comment] with tight 2.dp gap and M3E checked shape morph
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
                     ) {
-                        Surface(
-                            onClick = onToggleViewedAndNext,
+                        ToggleButton(
+                            checked = isCurrentViewed,
+                            onCheckedChange = { onToggleViewedAndNext() },
                             enabled = !actionBusy,
-                            shape = viewedLeadShape,
-                            color = if (isCurrentViewed) {
-                                MaterialTheme.colorScheme.secondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                            contentColor = if (isCurrentViewed) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onPrimary
-                            },
+                            shapes = viewedShapes,
+                            colors = FilledTonalToggleButtonDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                                checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            ),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
                             modifier = Modifier.height(40.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp)
-                            ) {
-                                Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text(
-                                    text = if (isCurrentViewed) strings.reviewModeViewedBadge else strings.reviewModeMarkViewedAndNext,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    softWrap = false
-                                )
-                            }
+                            Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = if (isCurrentViewed) strings.reviewModeViewedBadge else strings.reviewModeMarkViewedAndNext,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
 
                         if (canComment) {
-                            Surface(
-                                onClick = onFileComment,
+                            ToggleButton(
+                                checked = false,
+                                onCheckedChange = { onFileComment() },
                                 enabled = !actionBusy,
-                                shape = commentTrailShape,
-                                color = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                                colors = FilledTonalToggleButtonDefaults.colors(
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                ),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                                 modifier = Modifier.height(40.dp)
                             ) {
-                                Box(
-                                    modifier = Modifier.padding(horizontal = 12.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Lucide.MessageSquarePlus,
-                                        contentDescription = strings.commentOnFile,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                                Icon(
+                                    imageVector = Lucide.MessageSquarePlus,
+                                    contentDescription = strings.commentOnFile,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                         }
                     }
@@ -2720,17 +2718,8 @@ private fun ReviewCommentComposerOverlay(
                             MaxxingDockPillButton(
                                 label = if (isPreviewMode) strings.writeMode else strings.previewMode,
                                 leadingIcon = if (isPreviewMode) Lucide.Pencil else Lucide.Eye,
+                                expanded = isPreviewMode,
                                 enabled = !isSubmitting,
-                                containerColor = if (isPreviewMode) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                },
-                                contentColor = if (isPreviewMode) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                },
                                 onClick = { isPreviewMode = !isPreviewMode }
                             )
                         },

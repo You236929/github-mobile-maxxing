@@ -874,27 +874,20 @@ fun <T> MaxxingDockConnectedPillGroup(
         Row(
             modifier = rowModifier,
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
         ) {
             items.forEachIndexed { index, item ->
                 val selected = selectedPredicate(item)
-                val restShape = when {
-                    items.size <= 1 -> RoundedCornerShape(20.dp)
-                    index == 0 -> RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-                    index == items.lastIndex -> RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 20.dp, bottomEnd = 20.dp)
-                    else -> RoundedCornerShape(6.dp)
+                val shapes = when {
+                    items.size <= 1 -> ToggleButtonShapes(
+                        shape = CircleShape,
+                        pressedShape = RoundedCornerShape(12.dp),
+                        checkedShape = CircleShape
+                    )
+                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    index == items.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                 }
-                val pressedShape = when {
-                    items.size <= 1 -> RoundedCornerShape(14.dp)
-                    index == 0 -> RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp, topEnd = 12.dp, bottomEnd = 12.dp)
-                    index == items.lastIndex -> RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp, topEnd = 20.dp, bottomEnd = 20.dp)
-                    else -> RoundedCornerShape(12.dp)
-                }
-                val shapes = ToggleButtonShapes(
-                    shape = restShape,
-                    pressedShape = pressedShape,
-                    checkedShape = restShape
-                )
                 ToggleButton(
                     checked = selected,
                     onCheckedChange = { onSelect(item) },
@@ -953,7 +946,11 @@ fun MaxxingDockConnectedPillItem(
     icon: ImageVector? = null
 ) {
     val shapes = when {
-        count <= 1 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+        count <= 1 -> ToggleButtonShapes(
+            shape = CircleShape,
+            pressedShape = RoundedCornerShape(12.dp),
+            checkedShape = CircleShape
+        )
         index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
         index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
@@ -995,14 +992,16 @@ fun MaxxingDockConnectedRow(
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        content = content
-    )
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            content = content
+        )
+    }
 }
 
 @Composable
